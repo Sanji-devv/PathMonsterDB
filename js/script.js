@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     window.templatesData = templatesData;
     const supportedTemplates = ['Celestial', 'Fiendish'];
+    let quickBuildTemplate = '';
 
     const crToXp = {
         "1/8": "50", "1/6": "65", "1/4": "100", "1/3": "135", "1/2": "200",
@@ -255,20 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isCelestial = appliedTemplate === 'Celestial';
         const templateHd = parseInt(document.getElementById('in-hd-amount')?.value, 10) || 1;
 
-        const templateSelect = document.getElementById('in-template-select');
-        const applyTemplateButton = document.getElementById('btn-apply-template');
-        const clearTemplateButton = document.getElementById('btn-clear-template');
-        const templateStatus = document.getElementById('template-quick-status');
-        if (templateSelect && applyTemplateButton) {
-            applyTemplateButton.disabled = !templateSelect.value || templateSelect.value === appliedTemplate;
-            applyTemplateButton.textContent = appliedTemplate ? 'Replace Template' : 'Apply Template';
-        }
-        if (clearTemplateButton) clearTemplateButton.disabled = !appliedTemplate;
-        if (templateStatus) {
-            templateStatus.textContent = appliedTemplate
-                ? `${appliedTemplate} Creature template applied. CR increases by +1 at 5 or more HD.`
-                : 'No template applied.';
-        }
+        updateQuickTemplateControls();
 
         // Magic Items Modifiers (Pathfinder 1e Stacking Rules)
         const itemMods = (window.CharacterState && typeof window.CharacterState.getMagicItemModifiers === 'function')
@@ -806,20 +794,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const appliedTemplateInput = document.getElementById('in-template-applied');
     const applyTemplateButton = document.getElementById('btn-apply-template');
     const clearTemplateButton = document.getElementById('btn-clear-template');
+    function updateQuickTemplateControls() {
+        if (applyTemplateButton && templateSelect) {
+            applyTemplateButton.disabled = !supportedTemplates.includes(templateSelect.value) ||
+                templateSelect.value === quickBuildTemplate;
+            applyTemplateButton.textContent = quickBuildTemplate ? 'Replace Quick Template' : 'Add to Quick Creature';
+        }
+        if (clearTemplateButton) clearTemplateButton.disabled = !quickBuildTemplate;
+    }
+
     if (applyTemplateButton && templateSelect && appliedTemplateInput) {
         applyTemplateButton.addEventListener('click', () => {
             if (!supportedTemplates.includes(templateSelect.value)) return;
-            appliedTemplateInput.value = templateSelect.value;
-            updatePreview();
+            quickBuildTemplate = templateSelect.value;
+            updateQuickTemplateControls();
         });
     }
-    if (clearTemplateButton && appliedTemplateInput) {
+    if (clearTemplateButton && templateSelect) {
         clearTemplateButton.addEventListener('click', () => {
-            appliedTemplateInput.value = '';
-            if (templateSelect) templateSelect.value = '';
-            updatePreview();
+            quickBuildTemplate = '';
+            templateSelect.value = '';
+            updateQuickTemplateControls();
         });
     }
+    if (templateSelect) templateSelect.addEventListener('change', updateQuickTemplateControls);
 
     // -------------------------
     // 3. EVENT LISTENERS
@@ -829,15 +827,18 @@ document.addEventListener('DOMContentLoaded', () => {
         // for ALL inputs, textareas, selects, and dynamically added children with zero latency!
         const controlsPanel = document.getElementById('controls-panel') || document.querySelector('.controls-panel') || document.body;
 
-        controlsPanel.addEventListener('input', () => {
+        controlsPanel.addEventListener('input', e => {
+            if (e.target.closest('#tab-quick-creator')) return;
             updatePreview();
         });
 
-        controlsPanel.addEventListener('change', () => {
+        controlsPanel.addEventListener('change', e => {
+            if (e.target.closest('#tab-quick-creator')) return;
             updatePreview();
         });
 
         document.querySelectorAll('input, textarea, select').forEach(el => {
+            if (el.closest('#tab-quick-creator')) return;
             el.addEventListener('input', updatePreview);
             el.addEventListener('change', updatePreview);
         });
@@ -2331,6 +2332,8 @@ document.addEventListener('DOMContentLoaded', () => {
             updateSaveButtonLabels();
 
             // 9. Trigger Full Paper Update
+            if (templateSelect) templateSelect.value = quickBuildTemplate;
+            updateQuickTemplateControls();
             updatePreview();
         } catch (e) {
             console.error("Error loading state", e);
@@ -2352,8 +2355,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 400);
     }
 
+    let editorHasUserChanges = false;
+
     // Reset sheet to clean default state with default theme
     function resetToBlankSheet() {
+        editorHasUserChanges = false;
+        quickBuildTemplate = '';
         currentEditingIndex = null;
         currentEditingMonsterId = null;
         originalLoadedName = '';
@@ -2473,6 +2480,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Clear LocalStorage Drafts
         localStorage.removeItem('pf_monster_creator_current_draft');
         localStorage.removeItem('pf_monster_creator_save');
+        const quickCreatorStatus = document.getElementById('quick-creator-status');
+        if (quickCreatorStatus) quickCreatorStatus.textContent = '';
+        updateQuickTemplateControls();
 
         // Preserve and apply the user's saved/active theme
         const activeTheme = (localStorage.getItem('pf_creator_theme') && localStorage.getItem('pf_creator_theme') !== 'theme-default') ? localStorage.getItem('pf_creator_theme') : 'theme-parchment';
@@ -2495,10 +2505,165 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.resetToBlankSheet = resetToBlankSheet;
 
+    const quickCreatureForm = document.getElementById('quick-creature-form');
+    const quickCreatorStatus = document.getElementById('quick-creator-status');
+    const quickCrInput = document.getElementById('quick-cr');
+    const quickXpInput = document.getElementById('quick-xp');
+    const quickTypeInput = document.getElementById('quick-type');
+    const quickHdSizeInput = document.getElementById('quick-hd-size');
+
+    if (quickCrInput && quickXpInput) {
+        quickCrInput.addEventListener('input', () => {
+            const estimatedXp = crToXp[quickCrInput.value.trim()];
+            if (estimatedXp) quickXpInput.value = estimatedXp;
+        });
+    }
+    if (quickTypeInput && quickHdSizeInput) {
+        quickTypeInput.addEventListener('change', () => {
+            const hitDie = creatureTypes[quickTypeInput.value]?.hit_die;
+            if (hitDie) quickHdSizeInput.value = String(hitDie);
+        });
+    }
+
+    if (quickCreatureForm) {
+        quickCreatureForm.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!quickCreatureForm.reportValidity()) return;
+
+            if (typeof window.resetToBlankSheet !== 'function' || typeof window.deserializeState !== 'function') {
+                const message = 'Quick creature creation is unavailable. Refresh the page and try again.';
+                console.error(message);
+                if (quickCreatorStatus) quickCreatorStatus.textContent = message;
+                return;
+            }
+
+            const name = document.getElementById('quick-name').value.trim();
+            const challengeRating = document.getElementById('quick-cr').value.trim();
+            const xp = document.getElementById('quick-xp').value.trim();
+            const alignment = document.getElementById('quick-alignment').value.trim() || 'N';
+            const size = document.getElementById('quick-size').value;
+            const type = document.getElementById('quick-type').value;
+            const hd = parseInt(document.getElementById('quick-hd').value, 10);
+            const hdSize = document.getElementById('quick-hd-size').value;
+            const subtypeValues = document.getElementById('quick-subtypes').value
+                .split(',').map(value => value.trim()).filter(Boolean);
+            const chosenTemplate = supportedTemplates.includes(quickBuildTemplate) ? quickBuildTemplate : '';
+            const hasExistingSheet = Boolean(
+                editorHasUserChanges || document.getElementById('in-name')?.value.trim() ||
+                currentEditingMonsterId || currentEditingIndex !== null
+            );
+
+            if (hasExistingSheet && !confirm('Creating this creature will replace the current editor sheet. Continue?')) {
+                return;
+            }
+
+            const abilityScores = {
+                str: document.getElementById('quick-str').value,
+                dex: document.getElementById('quick-dex').value,
+                con: document.getElementById('quick-con').value,
+                int: document.getElementById('quick-int').value,
+                wis: document.getElementById('quick-wis').value,
+                cha: document.getElementById('quick-cha').value
+            };
+            const typeData = creatureTypes[type] || creatureTypes.Humanoid;
+            const babMultiplier = typeData.bab === 'Fast' ? 1 : (typeData.bab === 'Slow' ? 0.5 : 0.75);
+            const baseAttack = Math.floor(hd * babMultiplier);
+            const modifier = score => Math.floor((parseInt(score, 10) - 10) / 2);
+            const saveBonus = (save, score) => {
+                const isGoodSave = typeData.good_saves.includes(save);
+                const base = isGoodSave ? 2 + Math.floor(hd / 2) : Math.floor(hd / 3);
+                const total = base + modifier(score);
+                return `${total >= 0 ? '+' : ''}${total}`;
+            };
+            const sizeMeasures = {
+                Fine: ['0 ft.', '0 ft.'], Diminutive: ['1 ft.', '0 ft.'], Tiny: ['2.5 ft.', '5 ft.'],
+                Small: ['5 ft.', '5 ft.'], Medium: ['5 ft.', '5 ft.'], Large: ['10 ft.', '10 ft.'],
+                Huge: ['15 ft.', '15 ft.'], Gargantuan: ['20 ft.', '20 ft.'], Colossal: ['30 ft.', '30 ft.']
+            };
+            const [space, reach] = sizeMeasures[size] || sizeMeasures.Medium;
+            const meleeAttack = document.getElementById('quick-melee').value.trim();
+
+            const creatureState = {
+                basic: {
+                    stat_type: 'monster',
+                    'in-name': name,
+                    'in-cr': challengeRating,
+                    'in-xp': xp,
+                    'in-visibility': 'public',
+                    'in-alignment': alignment,
+                    'in-size': size,
+                    'in-type': type,
+                    'in-template-select': chosenTemplate,
+                    'in-template-applied': chosenTemplate,
+                    'in-init-extra': '0',
+                    'in-str': abilityScores.str,
+                    'in-dex': abilityScores.dex,
+                    'in-con': abilityScores.con,
+                    'in-int': abilityScores.int,
+                    'in-wis': abilityScores.wis,
+                    'in-cha': abilityScores.cha,
+                    'in-hd-amount': String(hd),
+                    'in-hd-size': hdSize,
+                    'in-hp-extra': '0',
+                    'in-ac-natural': document.getElementById('quick-natural-armor').value,
+                    'in-fort': saveBonus('Fortitude', abilityScores.con),
+                    'in-ref': saveBonus('Reflex', abilityScores.dex),
+                    'in-will': saveBonus('Will', abilityScores.wis),
+                    'in-speed': document.getElementById('quick-speed').value.trim() || '30 ft.',
+                    'in-space': space,
+                    'in-reach': reach,
+                    'in-bab': String(baseAttack),
+                    'in-feats': '',
+                    'in-languages': '',
+                    'in-environment': '',
+                    'in-organization': ''
+                },
+                html: {},
+                dynamic: {
+                    subtypes: subtypeValues,
+                    senses: [],
+                    skills: [],
+                    slas: [],
+                    abilities: [],
+                    melee: meleeAttack ? [{ mode: 'raw', rawText: meleeAttack }] : [],
+                    ranged: [],
+                    magic_items: [],
+                    spells: []
+                }
+            };
+
+            window.resetToBlankSheet();
+            quickBuildTemplate = chosenTemplate;
+            if (templateSelect) templateSelect.value = chosenTemplate;
+            window.deserializeState(creatureState);
+
+            if (quickCreatorStatus) {
+                quickCreatorStatus.textContent = `${name} created from the average creature baseline.`;
+            }
+            const coreTab = document.querySelector('.tab-btn[data-tab="tab-core"]');
+            if (coreTab) coreTab.click();
+            const formContent = document.querySelector('.form-content');
+            if (formContent) formContent.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const auth = window.PathMonsterDBAuth || window.PathGMAuth;
+            if (auth && typeof auth.showToast === 'function') {
+                auth.showToast(`${name} created. Continue editing its statblock.`, 'success');
+            }
+        });
+    }
+
     // Attach autoSave draft to form inputs
     const editorFormContainer = document.getElementById('controls-panel') || document.querySelector('.controls-panel') || document.body;
-    editorFormContainer.addEventListener('input', autoSave);
-    editorFormContainer.addEventListener('change', autoSave);
+    editorFormContainer.addEventListener('input', e => {
+        if (e.target.closest('#tab-quick-creator')) return;
+        editorHasUserChanges = true;
+        autoSave();
+    });
+    editorFormContainer.addEventListener('change', e => {
+        if (e.target.closest('#tab-quick-creator')) return;
+        editorHasUserChanges = true;
+        autoSave();
+    });
 
     // Load on start (used for receiving monsters from Database page or restoring active draft)
     const urlParams = new URLSearchParams(window.location.search);
@@ -2514,6 +2679,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeDraft = localStorage.getItem('pf_monster_creator_current_draft');
         if (saved) {
             deserializeState(saved);
+            editorHasUserChanges = true;
             localStorage.removeItem('pf_monster_creator_save');
             sessionStorage.removeItem('pf_monster_creator_save');
             localStorage.setItem('pf_monster_creator_current_draft', saved);
@@ -2526,6 +2692,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     resetToBlankSheet();
                 } else {
                     deserializeState(activeDraft);
+                    editorHasUserChanges = true;
                 }
             } catch (e) {
                 resetToBlankSheet();

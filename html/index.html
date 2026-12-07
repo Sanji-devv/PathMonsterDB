@@ -12,7 +12,7 @@
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="icon" type="image/png" href="../assets/logo.png">
-    <link rel="stylesheet" href="../css/style.css?v=8">
+    <link rel="stylesheet" href="../css/style.css?v=9">
     <link rel="stylesheet" href="../css/themes.css?v=8">
 
     <script>
@@ -244,6 +244,7 @@
                 <button type="button" class="tab-btn" data-tab="tab-offense">⚔️ Offense</button>
                 <button type="button" class="tab-btn" data-tab="tab-stats">🧠 Stats</button>
                 <button type="button" class="tab-btn" data-tab="tab-details">📜 Details</button>
+                <button type="button" class="tab-btn" data-tab="tab-quick-creator">⚡ Quick Creature</button>
             </nav>
 
             <div class="form-content">
@@ -326,32 +327,6 @@
                                         Subtype</button>
                                 </div>
                             </div>
-                            <section class="form-section" id="template-quick-apply">
-                                <h2>Quick Template</h2>
-                                <div class="form-group">
-                                    <label for="in-template-select">Pathfinder 1e Simple Template</label>
-                                    <select id="in-template-select">
-                                        <option value="">Choose a template...</option>
-                                        <option value="Celestial">Celestial Creature</option>
-                                        <option value="Fiendish">Fiendish Creature (infernal)</option>
-                                    </select>
-                                </div>
-                                <div class="form-row">
-                                    <button type="button" id="btn-apply-template" class="btn-dashed-add" disabled>
-                                        Apply Template
-                                    </button>
-                                    <button type="button" id="btn-clear-template" class="btn-dashed-add" disabled>
-                                        Remove Template
-                                    </button>
-                                </div>
-                                <small id="template-quick-status" aria-live="polite">No template applied.</small>
-                                <small>
-                                    Applies CR, outsider subtype, darkvision, DR, resistances, SR, and smite.
-                                    <a href="https://aonprd.com/MonsterTemplates.aspx?ItemName=Celestial"
-                                        target="_blank" rel="noopener noreferrer">PF1e rule reference</a>
-                                </small>
-                                <input type="hidden" id="in-template-applied" value="">
-                            </section>
                         </div>
 
                         <div id="npc-inputs" style="display: none;">
@@ -803,6 +778,154 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- QUICK CREATURE CREATOR -->
+                <div id="tab-quick-creator" class="tab-pane" style="display:none;">
+                    <form id="quick-creature-form">
+                    <section class="form-section quick-creator-section">
+                        <h2>Quick Creature Creator</h2>
+                        <p class="quick-creator-intro">
+                            Start from an average CR 1 creature, adjust the essentials, and continue editing the full
+                            statblock in the other tabs.
+                        </p>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quick-name">Name</label>
+                                <input type="text" id="quick-name" value="New Creature" pattern=".*\S.*" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quick-cr">CR</label>
+                                <input type="text" id="quick-cr" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-xp">XP</label>
+                                <input type="text" id="quick-xp" value="400" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quick-alignment">Alignment</label>
+                                <input type="text" id="quick-alignment" value="N">
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-size">Size</label>
+                                <select id="quick-size">
+                                    <option>Fine</option>
+                                    <option>Diminutive</option>
+                                    <option>Tiny</option>
+                                    <option>Small</option>
+                                    <option selected>Medium</option>
+                                    <option>Large</option>
+                                    <option>Huge</option>
+                                    <option>Gargantuan</option>
+                                    <option>Colossal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quick-type">Creature Type</label>
+                                <select id="quick-type">
+                                    <option>Aberration</option>
+                                    <option>Animal</option>
+                                    <option>Construct</option>
+                                    <option>Dragon</option>
+                                    <option>Fey</option>
+                                    <option selected>Humanoid</option>
+                                    <option>Magical Beast</option>
+                                    <option>Monstrous Humanoid</option>
+                                    <option>Ooze</option>
+                                    <option>Outsider</option>
+                                    <option>Plant</option>
+                                    <option>Undead</option>
+                                    <option>Vermin</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-subtypes">Subtypes</label>
+                                <input type="text" id="quick-subtypes" placeholder="e.g. fire, good">
+                            </div>
+                        </div>
+
+                        <div class="quick-creator-subsection">
+                            <h3>Average Ability Scores</h3>
+                            <div class="quick-creator-ability-grid">
+                                <label>STR<input type="number" id="quick-str" value="10" min="1" required></label>
+                                <label>DEX<input type="number" id="quick-dex" value="10" min="1" required></label>
+                                <label>CON<input type="number" id="quick-con" value="10" min="1" required></label>
+                                <label>INT<input type="number" id="quick-int" value="10" min="1" required></label>
+                                <label>WIS<input type="number" id="quick-wis" value="10" min="1" required></label>
+                                <label>CHA<input type="number" id="quick-cha" value="10" min="1" required></label>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quick-hd">Hit Dice</label>
+                                <input type="number" id="quick-hd" value="1" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-hd-size">Die Size</label>
+                                <select id="quick-hd-size">
+                                    <option value="4">d4</option>
+                                    <option value="6">d6</option>
+                                    <option value="8" selected>d8</option>
+                                    <option value="10">d10</option>
+                                    <option value="12">d12</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-natural-armor">Natural AC</label>
+                                <input type="number" id="quick-natural-armor" value="0" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quick-speed">Speed</label>
+                                <input type="text" id="quick-speed" value="30 ft.">
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-melee">Starting Melee Attack</label>
+                                <input type="text" id="quick-melee" value="slam +0 (1d4)">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section quick-creator-section" id="template-quick-apply">
+                        <h2>Quick Template</h2>
+                        <p class="quick-creator-help">Optionally apply a simple template to the creature you create.</p>
+                        <div class="form-group">
+                            <label for="in-template-select">Pathfinder 1e Simple Template</label>
+                            <select id="in-template-select">
+                                <option value="">Choose a template...</option>
+                                <option value="Celestial">Celestial Creature</option>
+                                <option value="Fiendish">Fiendish Creature (infernal)</option>
+                            </select>
+                        </div>
+                        <div class="quick-creator-template-actions">
+                            <button type="button" id="btn-apply-template" class="btn-dashed-add" disabled>
+                                Add to Quick Creature
+                            </button>
+                            <button type="button" id="btn-clear-template" class="btn-dashed-add" disabled>
+                                Remove Template
+                            </button>
+                        </div>
+                        <input type="hidden" id="in-template-applied" value="">
+                    </section>
+
+                    <p id="quick-creator-status" class="quick-creator-status" role="status" aria-live="polite"></p>
+                    <button type="submit" id="btn-quick-create-creature" class="quick-creator-submit">
+                        Create Creature &amp; Open Editor
+                    </button>
+                    </form>
+                </div>
             </div>
         </aside>
 
@@ -1131,7 +1254,7 @@
     <script src="../js/spells.js?v=8"></script>
     <script src="../js/inventory.js?v=8"></script>
     <script src="../js/auth.js?v=8"></script>
-    <script src="../js/script.js?v=8"></script>
+    <script src="../js/script.js?v=9"></script>
 </body>
 
 </html>

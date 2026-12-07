@@ -583,13 +583,14 @@
         .search-filter-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             width: 100%;
             margin-bottom: 4px;
         }
         .search-filter-row .search-input-wrap {
             position: relative;
             flex: 1;
+            min-width: 0;
         }
         .search-filter-row .search-input-wrap input {
             width: 100%;
@@ -616,11 +617,20 @@
             font-size: 1.1rem;
             pointer-events: none;
         }
+        .search-filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
         #btn-toggle-filters {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
-            padding: 10px 18px;
+            width: 132px;
+            height: 42px;
+            padding: 0 12px;
             background: rgba(212,175,55,0.12);
             border: 1px solid rgba(212,175,55,0.35);
             border-radius: 8px;
@@ -633,6 +643,14 @@
             font-family: inherit;
             letter-spacing: 0.3px;
             position: relative;
+            box-sizing: border-box;
+        }
+        .search-reset-btn {
+            width: 132px;
+            min-width: 132px;
+            height: 42px;
+            padding: 0 10px;
+            font-size: 13px;
         }
         #btn-toggle-filters:hover { background: rgba(212,175,55,0.22); border-color: rgba(212,175,55,0.65); }
         #btn-toggle-filters.has-filters {
@@ -679,6 +697,44 @@
         }
         .aft-remove:hover { color: #f87171; }
 
+        .folder-select-sleek,
+        .btn-create-folder-sleek {
+            height: 40px;
+            min-height: 40px;
+            box-sizing: border-box;
+        }
+
+        .btn-banner-action {
+            min-height: 36px;
+            justify-content: center;
+        }
+
+        @media (max-width: 680px) {
+            .search-filter-row {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .search-filter-row .search-input-wrap {
+                flex: 1 1 100%;
+            }
+
+            .search-filter-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            #btn-toggle-filters,
+            .search-reset-btn {
+                width: 100%;
+                min-width: 0;
+                height: 44px;
+                font-size: 13px;
+            }
+        }
+
         /* Hide old .filters panel */
         .filters { display: none !important; }
     </style>
@@ -715,8 +771,6 @@
                 <button id="btn-import-db-json" class="btn-hdr btn-hdr-blue"
                     title="Import Monsters from JSON file into Database">Import All (JSON)</button>
                 <input type="file" id="file-import-db-json" accept=".json" style="display:none;" multiple>
-                <button id="btn-reset-filters" class="btn-hdr btn-hdr-subtle" title="Reset all search filters">🔄 Reset
-                    Filters</button>
                 <a href="index.html" class="btn-hdr btn-hdr-blue" title="Back to Monster Creator">⬅ Back to Editor</a>
             </div>
             <div class="user-profile-slot" id="user-profile-container"></div>
@@ -886,10 +940,14 @@
                     <span class="search-icon">🔍</span>
                     <input type="text" id="filter-name" placeholder="Search by name...">
                 </div>
-                <button type="button" id="btn-toggle-filters" title="Open Filters">
-                    ⚙ Filters
-                    <span class="filter-btn-badge" id="filter-btn-badge">0</span>
-                </button>
+                <div class="search-filter-actions">
+                    <button type="button" id="btn-toggle-filters" title="Open Filters">
+                        ⚙ Filters
+                        <span class="filter-btn-badge" id="filter-btn-badge">0</span>
+                    </button>
+                    <button type="button" id="btn-reset-filters" class="btn-hdr btn-hdr-subtle search-reset-btn"
+                        title="Reset all search filters">🔄 Reset Filters</button>
+                </div>
             </div>
             <!-- Active filter tags row -->
             <div class="active-filter-tags" id="active-filter-tags"></div>

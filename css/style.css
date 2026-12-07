@@ -469,6 +469,119 @@ body {
     font-weight: 700;
 }
 
+#quick-creature-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.quick-creator-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quick-creator-section h2,
+.quick-creator-intro,
+.quick-creator-help {
+    margin: 0;
+}
+
+.quick-creator-intro,
+.quick-creator-help {
+    color: var(--on-surface-variant);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.quick-creator-subsection {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quick-creator-subsection h3 {
+    margin: 0;
+    color: var(--primary);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.quick-creator-ability-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.quick-creator-ability-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--on-surface-variant);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.quick-creator-ability-grid input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.quick-creator-template-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.quick-creator-template-actions .btn-dashed-add {
+    min-height: 42px;
+    margin: 0;
+}
+
+.quick-creator-template-actions .btn-dashed-add:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.quick-creator-status {
+    margin: 0;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.quick-creator-status:empty {
+    display: none;
+}
+
+.quick-creator-submit {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quick-creator-submit:hover {
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    transform: translateY(-1px);
+}
+
+.quick-creator-submit:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 /* Form Container */
 .form-content {
     flex: 1;
