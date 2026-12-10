@@ -38,7 +38,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'Zombie': { str: 2, dex: -2, con: 0, int: 0, wis: 10, cha: 10, natAc: 2, cr: 0, size: 0 }
     };
     window.templatesData = templatesData;
-    const supportedTemplates = ['Celestial', 'Fiendish'];
+    // Templates are defined in data/template.json and interpreted by js/templates.js.
+    const isSupportedTemplate = name => !!(name && window.PMDBTemplates && window.PMDBTemplates.find(name));
     let quickBuildTemplate = '';
 
     const crToXp = {
@@ -247,14 +248,38 @@ document.addEventListener('DOMContentLoaded', () => {
             return { name: String(f || ''), description: '' };
         }).filter(f => f.name);
         const featNames = currentFeats.map(f => f.name.toLowerCase());
+        // Template layer (data/template.json via js/templates.js). `tpl` is null when no template applies.
         const appliedTemplateInput = document.getElementById('in-template-applied');
-        const appliedTemplate = appliedTemplateInput && supportedTemplates.includes(appliedTemplateInput.value)
-            ? appliedTemplateInput.value
-            : '';
-        window.activeTemplates = appliedTemplate ? [appliedTemplate] : [];
-        const isFiendish = appliedTemplate === 'Fiendish';
-        const isCelestial = appliedTemplate === 'Celestial';
-        const templateHd = parseInt(document.getElementById('in-hd-amount')?.value, 10) || 1;
+        const tplBaseAbilities = {};
+        ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
+            tplBaseAbilities[stat] = parseInt(document.getElementById(`in-${stat}`)?.value, 10);
+        });
+        const tplResolved = window.PMDBTemplates
+            ? window.PMDBTemplates.resolve(appliedTemplateInput ? appliedTemplateInput.value : '', {
+                hd: document.getElementById('in-hd-amount')?.value,
+                size: document.getElementById('in-size')?.value,
+                cr: document.getElementById('in-cr')?.value,
+                alignment: document.getElementById('in-alignment')?.value,
+                type: document.getElementById('in-type')?.value,
+                speed: document.getElementById('in-speed')?.value,
+                abilities: tplBaseAbilities
+            })
+            : null;
+        const tpl = tplResolved && tplResolved.active ? tplResolved : null;
+        window.activeTemplateEffects = tpl;
+        window.activeTemplates = tpl ? tpl.names.slice() : [];
+        const appliedTemplate = tpl ? tpl.names.join(', ') : '';
+        const templateHd = tpl ? tpl.hd : (parseInt(document.getElementById('in-hd-amount')?.value, 10) || 1);
+
+        // Template-granted feats (e.g. skeleton Improved Initiative, zombie Toughness)
+        if (tpl) {
+            tpl.feats.forEach(feat => {
+                if (!featNames.includes(feat.toLowerCase())) {
+                    currentFeats.push({ name: feat, description: '' });
+                    featNames.push(feat.toLowerCase());
+                }
+            });
+        }
 
         updateQuickTemplateControls();
 
@@ -287,26 +312,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 } else {
                     let text = sanitizeText(input.value);
-                    if (field === 'alignment' && (isCelestial || isFiendish)) {
-                        const alignment = text.trim().toUpperCase();
-                        const validAlignments = isCelestial ? ['LG', 'NG', 'CG'] : ['LE', 'NE', 'CE'];
-                        if (!validAlignments.includes(alignment)) {
-                            text = isCelestial ? 'NG' : 'NE';
-                        }
+                    if (field === 'alignment' && tpl && tpl.alignment) {
+                        text = tpl.alignment;
                     } else if (field === 'fort') {
                         let baseVal = parseInt(text) || 0;
                         if (featNames.some(f => f.includes('great fortitude'))) baseVal += 2;
                         baseVal += (itemMods.saves_resistance || itemMods.fort_resistance || 0);
+                        if (tpl) baseVal += tpl.saveDelta.fort;
                         text = formatMod(baseVal);
                     } else if (field === 'ref') {
                         let baseVal = parseInt(text) || 0;
                         if (featNames.some(f => f.includes('lightning reflexes'))) baseVal += 2;
                         baseVal += (itemMods.saves_resistance || itemMods.ref_resistance || 0);
+                        if (tpl) baseVal += tpl.saveDelta.ref;
                         text = formatMod(baseVal);
                     } else if (field === 'will') {
                         let baseVal = parseInt(text) || 0;
                         if (featNames.some(f => f.includes('iron will'))) baseVal += 2;
                         baseVal += (itemMods.saves_resistance || itemMods.will_resistance || 0);
+                        if (tpl) baseVal += tpl.saveDelta.will;
                         text = formatMod(baseVal);
                     }
                     output.textContent = text;
@@ -314,18 +338,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Template Aggregation
-        let tempMods = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, natAc: 0, cr: 0, size: 0 };
-        (window.activeTemplates || []).forEach(t => {
-            const td = (typeof templatesData !== 'undefined' ? templatesData[t] : (window.templatesData ? window.templatesData[t] : null));
-            if (td) {
-                tempMods.str += td.str || 0; tempMods.dex += td.dex || 0; tempMods.con += td.con || 0;
-                tempMods.int += td.int || 0; tempMods.wis += td.wis || 0; tempMods.cha += td.cha || 0;
-                tempMods.natAc += td.natAc || 0;
-                tempMods.cr += (t === 'Celestial' || t === 'Fiendish') ? (templateHd >= 5 ? 1 : 0) : (td.cr || 0);
-                tempMods.size += td.size || 0;
-            }
-        });
+        // Template movement modes (e.g. half-dragon wings, ghost flight)
+        if (tpl && tpl.speedExtras.length) {
+            const outSpeedEl = document.getElementById('out-speed');
+            if (outSpeedEl) outSpeedEl.textContent = [outSpeedEl.textContent.trim(), ...tpl.speedExtras].filter(Boolean).join(', ');
+        }
 
         // CR update
         const crInput = document.getElementById('in-cr');
@@ -333,7 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let finalCr = 1;
         if (crInput && outCr) {
             let baseCrStr = crInput.value.trim() || '1';
-            const effectiveCr = tempMods.cr ? shiftChallengeRating(baseCrStr, tempMods.cr) : baseCrStr;
+            const effectiveCr = tpl ? tpl.cr : baseCrStr;
             finalCr = parseChallengeRating(effectiveCr);
             if (Number.isFinite(finalCr)) {
                 outCr.textContent = effectiveCr;
@@ -353,14 +370,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const outMod = document.getElementById(`out-${stat}-mod`);
             if (input && outScore && outMod) {
                 let score = parseInt(input.value);
+                if (tpl) score = tpl.abilities[stat] === null ? NaN : tpl.abilities[stat];
                 if (!isNaN(score)) {
-                    score += tempMods[stat] + (itemMods[stat] || 0);
+                    score += (itemMods[stat] || 0);
                     const mod = calculateModifier(score);
                     mods[stat] = mod;
                     outScore.textContent = score;
                     outMod.textContent = `(${formatMod(mod)})`;
                 } else {
-                    outScore.textContent = "-";
+                    outScore.textContent = (tpl && tpl.removed.includes(stat)) ? "—" : "-";
                     outMod.textContent = "";
                     mods[stat] = 0;
                 }
@@ -369,11 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const sizeOpts = ['Fine', 'Diminutive', 'Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan', 'Colossal'];
         let baseSizeVal = document.getElementById('in-size').value;
-        let sizeIdx = sizeOpts.indexOf(baseSizeVal);
-        if (sizeIdx !== -1) {
-            sizeIdx = Math.max(0, Math.min(sizeOpts.length - 1, sizeIdx + tempMods.size));
-        }
-        const size = sizeIdx !== -1 ? sizeOpts[sizeIdx] : baseSizeVal;
+        const size = (tpl && sizeOpts.includes(baseSizeVal)) ? tpl.size : baseSizeVal;
         const sizeData = sizeMods[size] || { ac_atk: 0, cmb_cmd: 0 };
         const outSize = document.getElementById('out-size');
         if (outSize) {
@@ -388,13 +402,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (s.value && s.value !== '-') subtypes.push(s.value);
         });
         const displayedSubtypes = [...subtypes];
-        const templateSubtype = isCelestial ? 'good' : (isFiendish ? 'evil' : '');
-        if (templateSubtype && !displayedSubtypes.some(subtype => subtype.toLowerCase() === templateSubtype)) {
-            displayedSubtypes.push(templateSubtype);
+        if (tpl) {
+            tpl.subtypes.forEach(templateSubtype => {
+                if (!displayedSubtypes.some(subtype => subtype.toLowerCase() === templateSubtype.toLowerCase())) {
+                    displayedSubtypes.push(templateSubtype);
+                }
+            });
+            if (tpl.augmented) displayedSubtypes.unshift(`augmented ${tpl.augmented}`);
         }
         const outType = document.getElementById('out-type');
         if (outType) {
-            const displayedType = templateSubtype ? 'outsider' : typeVal.toLowerCase();
+            const displayedType = tpl ? tpl.type : typeVal.toLowerCase();
             if (displayedSubtypes.length > 0) {
                 outType.textContent = `${displayedType} (${displayedSubtypes.join(', ')})`;
             } else {
@@ -423,17 +441,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 sensesArr.push(senseName + (senseDist ? ` ${senseDist}` : ''));
             }
         });
-        if ((isCelestial || isFiendish) && !sensesArr.some(sense => /\bdarkvision\b/i.test(sense))) {
-            sensesArr.push('darkvision 60 ft.');
+        if (tpl) {
+            tpl.senses.forEach(sense => {
+                const senseKey = sense.split(/\s+\d/)[0].trim().toLowerCase();
+                if (!sensesArr.some(existing => existing.toLowerCase().startsWith(senseKey))) sensesArr.push(sense);
+            });
         }
         const outSenses = document.getElementById('out-senses');
         if (outSenses) outSenses.textContent = sensesArr.length > 0 ? sensesArr.join(', ') : '';
 
         // Hit Points (Auto Calc)
         const hdAmt = templateHd;
-        const hdSize = parseInt(document.getElementById('in-hd-size').value) || 8;
+        const hdSize = (tpl && tpl.hdSize) ? tpl.hdSize : (parseInt(document.getElementById('in-hd-size').value) || 8);
 
-        const creatureType = document.getElementById('in-type') ? document.getElementById('in-type').value.toLowerCase() : '';
+        const creatureType = tpl ? tpl.type : (document.getElementById('in-type') ? document.getElementById('in-type').value.toLowerCase() : '');
         const hpModStat = (creatureType.includes('undead')) ? mods['cha'] : mods['con'];
 
         let hpBonus = hdAmt * hpModStat;
@@ -456,14 +477,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const outHp = document.getElementById('out-hp');
         if (outHp) {
             let bonusStr = totalHpBonus > 0 ? `+${totalHpBonus}` : (totalHpBonus < 0 ? `${totalHpBonus}` : '');
-            outHp.textContent = `${avgHp} (${hdAmt}d${hdSize}${bonusStr})`;
+            const hpExtrasStr = tpl && tpl.hpExtras.length ? `; ${tpl.hpExtras.join(', ')}` : '';
+            outHp.textContent = `${avgHp} (${hdAmt}d${hdSize}${bonusStr})${hpExtrasStr}`;
         }
 
         // Armor Class (Auto Calc)
         const inAcArmorEl = document.getElementById('in-ac-armor');
         let acArmor = inAcArmorEl ? (parseInt(inAcArmorEl.value) || 0) : (itemMods.ac_armor || 0);
         let acShield = parseInt(document.getElementById('in-ac-shield').value) || 0;
-        let acNat = (parseInt(document.getElementById('in-ac-natural').value) || 0) + tempMods.natAc + (itemMods.ac_natural || 0);
+        const baseNatAc = (tpl && tpl.replaceNatAc) ? 0 : (parseInt(document.getElementById('in-ac-natural').value) || 0);
+        let acNat = baseNatAc + (tpl ? tpl.natAc : 0);
+        if (tpl && tpl.natAcMin !== null && baseNatAc >= tpl.natAcMin) acNat = Math.max(tpl.natAcMin, acNat);
+        acNat += (itemMods.ac_natural || 0);
         let acDef = (parseInt(document.getElementById('in-ac-deflection').value) || 0) + (itemMods.ac_deflection || 0);
         let acDodge = parseInt(document.getElementById('in-ac-dodge').value) || 0;
 
@@ -472,7 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const defAbsText = document.getElementById('in-def-abilities') ? document.getElementById('in-def-abilities').value.toLowerCase() : '';
-        const isIncorporeal = subtypes.map(s => s.toLowerCase()).includes('incorporeal') || /\bincorporeal\b/.test(defAbsText);
+        const isIncorporeal = subtypes.concat(tpl ? tpl.subtypes : []).map(s => s.toLowerCase()).includes('incorporeal') || /\bincorporeal\b/.test(defAbsText);
 
         if (isIncorporeal) {
             const chaBonus = Math.max(1, mods['cha'] || 0);
@@ -552,11 +577,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const outSA = document.getElementById('out-special-attacks');
         if (inSA && outSA) {
             outSA.innerHTML = sanitizeText(inSA.value.trim());
-            const smite = isCelestial
-                ? 'Smite evil 1/day (+Cha to attacks and +HD damage against evil foes)'
-                : (isFiendish ? 'Smite good 1/day (+Cha to attacks and +HD damage against good foes)' : '');
-            if (smite && !/\bsmite\s+(evil|good)\b/i.test(inSA.value)) {
-                outSA.innerHTML += `${outSA.innerHTML ? '; ' : ''}${smite}`;
+            if (tpl) {
+                const existingSA = inSA.value.toLowerCase();
+                tpl.specialAttacks.forEach(attack => {
+                    // "Smite evil 1/day (...)" -> "smite evil": skip if the user already wrote it
+                    const key = attack.split('(')[0].replace(/\d+\/day/i, '').trim().toLowerCase();
+                    if (!existingSA.includes(key)) outSA.innerHTML += `${outSA.innerHTML ? '; ' : ''}${sanitizeText(attack)}`;
+                });
             }
         }
 
@@ -591,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let dr = document.getElementById('in-dr')?.value.trim() || '';
         let immune = document.getElementById('in-immune')?.value.trim() || '';
         let resist = document.getElementById('in-resist')?.value.trim() || '';
-        const weaknesses = document.getElementById('in-weaknesses')?.value.trim();
+        let weaknesses = document.getElementById('in-weaknesses')?.value.trim() || '';
         let sr = document.getElementById('in-sr')?.value.trim() || '';
 
         let immunitiesToAdd = [];
@@ -600,54 +627,52 @@ document.addEventListener('DOMContentLoaded', () => {
         if (lowerType.includes('construct') && !immune.toLowerCase().includes('construct traits')) immunitiesToAdd.push('construct traits');
         if (subtypes.map(s => s.toLowerCase()).includes('swarm') && !immune.toLowerCase().includes('swarm traits')) immunitiesToAdd.push('swarm traits');
 
+        if (tpl) {
+            tpl.immune.forEach(immunity => {
+                if (!immune.toLowerCase().includes(immunity.toLowerCase())) immunitiesToAdd.push(immunity);
+            });
+        }
+
         if (immunitiesToAdd.length > 0) {
             if (immune && !immune.endsWith(',')) immune += ', ';
             immune += immunitiesToAdd.join(', ');
         }
 
-        const templateResistances = [];
-        if (isFiendish || isCelestial) {
-            let resVal = 5;
-            if (hdAmt >= 5 && hdAmt <= 10) resVal = 10;
-            if (hdAmt >= 11) resVal = 15;
+        // Merge "<list>" text with template tokens, skipping ones already present
+        const mergeTokens = (text, tokens) => {
+            const parts = text ? text.split(/,(?![^\(]*\))/).map(value => value.trim()).filter(Boolean) : [];
+            (tokens || []).forEach(token => {
+                if (!parts.some(part => part.toLowerCase() === token.toLowerCase())) parts.push(token);
+            });
+            return parts.join(', ');
+        };
 
-            if (isFiendish) templateResistances.push(`cold ${resVal}`, `fire ${resVal}`);
-            if (isCelestial) templateResistances.push(`acid ${resVal}`, `cold ${resVal}`, `electricity ${resVal}`);
-        }
-
-        if (templateResistances.length > 0) {
+        if (tpl && Object.keys(tpl.resist).length > 0) {
+            // Energy resistance: keep the higher value per energy type
             const resistances = resist ? resist.split(',').map(value => value.trim()).filter(Boolean) : [];
-            templateResistances.forEach(templateResistance => {
-                const match = templateResistance.match(/^(acid|cold|electricity|fire)\s+(\d+)$/i);
-                const existingIndex = resistances.findIndex(value => {
-                    const existing = value.match(/^(acid|cold|electricity|fire)\s+(\d+)$/i);
-                    return existing && match && existing[1].toLowerCase() === match[1].toLowerCase();
-                });
+            Object.entries(tpl.resist).forEach(([energy, amount]) => {
+                const existingIndex = resistances.findIndex(value => new RegExp(`^${energy}\\s+\\d+$`, 'i').test(value));
                 if (existingIndex < 0) {
-                    resistances.push(templateResistance);
-                } else {
-                    const existingValue = resistances[existingIndex].match(/^(acid|cold|electricity|fire)\s+(\d+)$/i);
-                    if (match && existingValue && parseInt(existingValue[2], 10) < parseInt(match[2], 10)) {
-                        resistances[existingIndex] = templateResistance;
-                    }
+                    resistances.push(`${energy} ${amount}`);
+                } else if (parseInt(resistances[existingIndex].match(/\d+/)[0], 10) < amount) {
+                    resistances[existingIndex] = `${energy} ${amount}`;
                 }
             });
             resist = resistances.join(', ');
         }
 
-        if (isFiendish || isCelestial) {
-            let srVal = Math.floor(finalCr) + 5;
-            const existingSr = sr.match(/^\+?(\d+)$/);
-            if (srVal > 0 && (!existingSr || parseInt(existingSr[1], 10) < srVal)) sr = String(srVal);
-            const templateDr = hdAmt >= 11
-                ? `10/${isCelestial ? 'evil' : 'good'}`
-                : (hdAmt >= 5 ? `5/${isCelestial ? 'evil' : 'good'}` : '');
-            if (templateDr && !dr.split(',').some(value => value.trim().toLowerCase() === templateDr)) {
-                dr = [dr, templateDr].filter(Boolean).join(', ');
+        if (tpl) {
+            if (tpl.srCrPlus) {
+                const srVal = Math.floor(finalCr) + tpl.srCrPlus;
+                const existingSr = sr.match(/^\+?(\d+)$/);
+                if (srVal > 0 && (!existingSr || parseInt(existingSr[1], 10) < srVal)) sr = String(srVal);
             }
+            dr = mergeTokens(dr, tpl.dr);
+            defAbs = mergeTokens(defAbs, tpl.defensive);
+            weaknesses = mergeTokens(weaknesses, tpl.weaknesses);
         }
 
-        const isInc = subtypes.map(s => s.toLowerCase()).includes('incorporeal') || defAbs.toLowerCase().includes('incorporeal');
+        const isInc = subtypes.concat(tpl ? tpl.subtypes : []).map(s => s.toLowerCase()).includes('incorporeal') || defAbs.toLowerCase().includes('incorporeal');
         if (isInc && !defAbs.toLowerCase().includes('incorporeal')) {
             if (defAbs && !defAbs.endsWith(',')) defAbs += ', ';
             defAbs += 'incorporeal';
@@ -682,7 +707,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const inAura = document.getElementById('in-aura');
         const outAura = document.getElementById('out-aura');
         const wrapAura = document.getElementById('wrap-aura');
-        const auraVal = inAura ? inAura.value.trim() : '';
+        const auraVal = mergeTokens(inAura ? inAura.value.trim() : '', tpl ? tpl.aura : []);
         if (outAura) {
             if (auraVal) {
                 const auraTokens = auraVal.split(/,(?![^\(]*\))/).map(t => t.trim()).filter(Boolean);
@@ -702,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const inSQ = document.getElementById('in-sq');
         const outSQ = document.getElementById('out-sq');
         const wrapSQ = document.getElementById('wrap-sq');
-        const sqVal = inSQ ? inSQ.value.trim() : '';
+        const sqVal = mergeTokens(inSQ ? inSQ.value.trim() : '', tpl ? tpl.sq : []);
         if (outSQ) {
             if (sqVal) {
                 const sqTokens = sqVal.split(/,(?![^\(]*\))/).map(t => t.trim()).filter(Boolean);
@@ -796,7 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearTemplateButton = document.getElementById('btn-clear-template');
     function updateQuickTemplateControls() {
         if (applyTemplateButton && templateSelect) {
-            applyTemplateButton.disabled = !supportedTemplates.includes(templateSelect.value) ||
+            applyTemplateButton.disabled = !isSupportedTemplate(templateSelect.value) ||
                 templateSelect.value === quickBuildTemplate;
             applyTemplateButton.textContent = quickBuildTemplate ? 'Replace Quick Template' : 'Add to Quick Creature';
         }
@@ -805,7 +830,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (applyTemplateButton && templateSelect && appliedTemplateInput) {
         applyTemplateButton.addEventListener('click', () => {
-            if (!supportedTemplates.includes(templateSelect.value)) return;
+            if (!isSupportedTemplate(templateSelect.value)) return;
             quickBuildTemplate = templateSelect.value;
             updateQuickTemplateControls();
         });
@@ -818,6 +843,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     if (templateSelect) templateSelect.addEventListener('change', updateQuickTemplateControls);
+
+    // Once data/template.json is loaded: fill the Quick Build dropdown and re-render
+    // (a saved/draft creature may already carry templates in #in-template-applied).
+    if (window.PMDBTemplates && window.PMDBTemplates.ready) {
+        window.PMDBTemplates.ready.then(templates => {
+            if (templateSelect) {
+                const current = templateSelect.value;
+                templateSelect.replaceChildren(new Option('Choose a template...', ''));
+                const kinds = { simple: 'Simple templates', acquired: 'Acquired templates', inherited: 'Inherited templates' };
+                Object.entries(kinds).forEach(([kind, label]) => {
+                    const group = document.createElement('optgroup');
+                    group.label = label;
+                    templates.filter(t => (t.kind || 'simple') === kind)
+                        .forEach(t => group.appendChild(new Option(`${t.name} (${t.crLabel || 'CR ±'})`, t.name)));
+                    if (group.children.length) templateSelect.appendChild(group);
+                });
+                templateSelect.value = isSupportedTemplate(current) ? current : '';
+            }
+            updateQuickTemplateControls();
+            updatePreview();
+        });
+    }
 
     // -------------------------
     // 3. EVENT LISTENERS
@@ -1231,12 +1278,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // Melee & Ranged Attacks — render
     function renderAttacks() {
         const bab = parseInt(document.getElementById('in-bab').value) || 0;
-        const size = document.getElementById('in-size').value;
+        const baseSize = document.getElementById('in-size').value;
+        const baseStrScore = parseInt(document.getElementById('in-str').value);
+        const baseDexScore = parseInt(document.getElementById('in-dex').value);
+        const modOf = score => isNaN(score) ? 0 : Math.floor((score - 10) / 2);
+
+        // Templates (Advanced, Giant, Vampire...) change Str/Dex and size; CALC rows use the
+        // templated values directly, RAW rows get the difference added to their numbers.
+        const tplFx = window.activeTemplateEffects;
+        const size = tplFx ? tplFx.size : baseSize;
         const sizeData = sizeMods[size] || { ac_atk: 0, cmb_cmd: 0 };
-        const strScore = parseInt(document.getElementById('in-str').value);
-        const dexScore = parseInt(document.getElementById('in-dex').value);
-        const strMod = isNaN(strScore) ? 0 : Math.floor((strScore - 10) / 2);
-        const dexMod = isNaN(dexScore) ? 0 : Math.floor((dexScore - 10) / 2);
+        const strScore = tplFx ? (tplFx.abilities.str === null ? NaN : tplFx.abilities.str) : baseStrScore;
+        const dexScore = tplFx ? (tplFx.abilities.dex === null ? NaN : tplFx.abilities.dex) : baseDexScore;
+        const strMod = modOf(strScore);
+        const dexMod = modOf(dexScore);
+        const rawSizeAtkDelta = sizeData.ac_atk - ((sizeMods[baseSize] || { ac_atk: 0 }).ac_atk);
+        const rawStrDelta = strMod - modOf(baseStrScore);
+        const rawDexDelta = dexMod - modOf(baseDexScore);
 
         function applyPAtoRaw(text, rawEl, babVal, isMelee) {
             if (!text) return text;
@@ -1282,15 +1340,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const newAtkStr = atkStr.split('/').map(v => {
                     const val = parseInt(v);
                     if (isNaN(val)) return v;
-                    const newVal = val + currentPenalty + wfBonus + babDiff;
+                    const tplAtkDelta = (isMelee ? rawStrDelta : rawDexDelta) + rawSizeAtkDelta;
+                    const newVal = val + currentPenalty + wfBonus + babDiff + tplAtkDelta;
                     return (newVal >= 0 && !v.startsWith('-') && v !== '0' && (v.startsWith('+') || newVal > 0) ? '+' : '') + newVal;
                 }).join('/');
 
                 let newDmgVal = 0;
+                const tplDmgDelta = isMelee ? rawStrDelta : 0;
                 if (sign && dmgVal) {
-                    newDmgVal = parseInt(sign + dmgVal) + paBonus + wsBonus;
+                    newDmgVal = parseInt(sign + dmgVal) + paBonus + wsBonus + tplDmgDelta;
                 } else {
-                    newDmgVal = paBonus + wsBonus;
+                    newDmgVal = paBonus + wsBonus + tplDmgDelta;
                 }
 
                 let newDmgStr = diceStr;
@@ -2547,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const hdSize = document.getElementById('quick-hd-size').value;
             const subtypeValues = document.getElementById('quick-subtypes').value
                 .split(',').map(value => value.trim()).filter(Boolean);
-            const chosenTemplate = supportedTemplates.includes(quickBuildTemplate) ? quickBuildTemplate : '';
+            const chosenTemplate = isSupportedTemplate(quickBuildTemplate) ? quickBuildTemplate : '';
             const hasExistingSheet = Boolean(
                 editorHasUserChanges || document.getElementById('in-name')?.value.trim() ||
                 currentEditingMonsterId || currentEditingIndex !== null
@@ -4146,7 +4206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!modal) {
                 const modalHtml = `
                 <div id="skill-calculator-modal" class="settings-modal-overlay" style="z-index: 9999;">
-                    <div class="settings-modal-card" style="max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;">
+                    <div class="settings-modal-card" style="max-width: 680px; max-height: calc(85vh / var(--ui-zoom, 1)); display: flex; flex-direction: column; overflow: hidden;">
                         <div class="settings-modal-header" style="flex-shrink: 0;">
                             <div class="settings-modal-title">
                                 <h3>🧮 Pathfinder 1e Skill Calculator</h3>
@@ -5130,6 +5190,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     statblockPaper.style.setProperty('--sb-base-font-size', '14px');
                 }
                 applyZoom(100);
+                if (window.PMDB && typeof window.PMDB.setUiScale === 'function') window.PMDB.setUiScale(100);
                 updateSamplePreview();
                 renderThemeSwatches('all');
             }

@@ -62,8 +62,8 @@ body {
     background: var(--bg-workspace);
     color: var(--on-surface);
     overflow: hidden;
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh / var(--ui-zoom, 1));
+    height: calc(100dvh / var(--ui-zoom, 1));
     width: 100%;
     max-width: 100%;
     -webkit-font-smoothing: antialiased;
@@ -347,8 +347,8 @@ body {
    ========================================================================== */
 .app-workspace {
     display: flex;
-    height: calc(100vh - var(--header-height));
-    height: calc(100dvh - var(--header-height));
+    height: calc(calc(100vh / var(--ui-zoom, 1)) - var(--header-height));
+    height: calc(calc(100dvh / var(--ui-zoom, 1)) - var(--header-height));
     width: 100%;
     max-width: 100%;
     overflow: hidden;
@@ -1501,8 +1501,8 @@ select {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
     background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -1734,8 +1734,8 @@ select {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -2569,8 +2569,8 @@ select {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
@@ -2591,7 +2591,7 @@ select {
     right: 0;
     bottom: 0;
     width: 320px;
-    max-width: 86vw;
+    max-width: calc(86vw / var(--ui-zoom, 1));
     background: #141622;
     border-left: 1px solid rgba(242, 202, 80, 0.3);
     box-shadow: -10px 0 40px rgba(0, 0, 0, 0.85);
@@ -2966,15 +2966,15 @@ body.mobile-drawer-open {
 
     html, body {
         overflow-x: hidden;
-        min-height: 100vh;
-        min-height: 100dvh;
+        min-height: calc(100vh / var(--ui-zoom, 1));
+        min-height: calc(100dvh / var(--ui-zoom, 1));
     }
 
     body {
         display: flex;
         flex-direction: column;
-        height: 100vh;
-        height: 100dvh;
+        height: calc(100vh / var(--ui-zoom, 1));
+        height: calc(100dvh / var(--ui-zoom, 1));
     }
 
     .app-header {
@@ -3130,7 +3130,7 @@ body.mobile-drawer-open {
         right: 8px;
         left: 8px;
         margin: 0 auto;
-        max-width: calc(100vw - 16px);
+        max-width: calc(calc(100vw / var(--ui-zoom, 1)) - 16px);
         justify-content: center;
         align-items: center;
         overflow-x: auto;
@@ -3246,7 +3246,7 @@ body.mobile-drawer-open {
     }
 
     .pf-header-row h1 {
-        font-size: clamp(20px, 5.5vw, 28px) !important;
+        font-size: clamp(20px, calc(5.5vw / var(--ui-zoom, 1)), 28px) !important;
         word-break: break-word !important;
         overflow-wrap: anywhere !important;
         line-height: 1.15 !important;
@@ -3581,7 +3581,7 @@ body.mobile-drawer-open {
     }
 
     .pf-header-row h1 {
-        font-size: clamp(20px, 5.5vw, 28px);
+        font-size: clamp(20px, calc(5.5vw / var(--ui-zoom, 1)), 28px);
         word-break: break-word;
         overflow-wrap: anywhere;
         line-height: 1.15;
@@ -3981,11 +3981,11 @@ body.mobile-drawer-open {
 
     .assign-modal-body {
         padding: 12px 14px !important;
-        max-height: calc(88dvh - 120px) !important;
+        max-height: calc(calc(88dvh / var(--ui-zoom, 1)) - 120px) !important;
     }
 
     .assign-folders-list {
-        max-height: calc(88dvh - 280px) !important;
+        max-height: calc(calc(88dvh / var(--ui-zoom, 1)) - 280px) !important;
     }
 
     .assign-folder-item {
@@ -4032,9 +4032,9 @@ body.mobile-drawer-open {
     .info-modal-content,
     .auth-modal-card,
     .assign-folder-modal-card {
-        width: calc(100vw - 20px) !important;
-        max-width: calc(100vw - 20px) !important;
-        max-height: 88dvh !important;
+        width: calc(calc(100vw / var(--ui-zoom, 1)) - 20px) !important;
+        max-width: calc(calc(100vw / var(--ui-zoom, 1)) - 20px) !important;
+        max-height: calc(88dvh / var(--ui-zoom, 1)) !important;
         padding: 14px !important;
         border-radius: 14px !important;
         margin: auto !important;
@@ -4054,7 +4054,7 @@ body.mobile-drawer-open {
     .info-modal-body,
     .auth-modal-body {
         padding: 10px 2px !important;
-        max-height: calc(88dvh - 120px) !important;
+        max-height: calc(calc(88dvh / var(--ui-zoom, 1)) - 120px) !important;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
     }
@@ -4178,9 +4178,9 @@ body.mobile-drawer-open {
     /* Mobile Drawer */
     .mobile-drawer {
         width: 320px;
-        max-width: 86vw;
-        height: 100dvh;
-        max-height: 100dvh;
+        max-width: calc(86vw / var(--ui-zoom, 1));
+        height: calc(100dvh / var(--ui-zoom, 1));
+        max-height: calc(100dvh / var(--ui-zoom, 1));
         padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
     }
 
@@ -4196,8 +4196,8 @@ body.mobile-drawer-open {
 
     /* Toast Notifications on Mobile */
     .pathgm-toast {
-        width: 90vw !important;
-        max-width: 90vw !important;
+        width: calc(90vw / var(--ui-zoom, 1)) !important;
+        max-width: calc(90vw / var(--ui-zoom, 1)) !important;
         text-align: center !important;
         box-sizing: border-box !important;
         padding: 12px 18px !important;

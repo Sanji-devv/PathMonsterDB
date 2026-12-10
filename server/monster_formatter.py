@@ -1,6 +1,8 @@
 import re
 import json
 
+from server.templates import resolve as resolve_templates, merge_tokens, merge_resist
+
 CR_STEPS = ['1/8', '1/6', '1/4', '1/3', '1/2'] + [str(value) for value in range(1, 31)]
 CR_STEP_VALUES = {'1/8': 0.125, '1/6': 1 / 6, '1/4': 0.25, '1/3': 1 / 3, '1/2': 0.5}
 CR_XP = {
@@ -427,69 +429,94 @@ def format_monster_from_state(state):
         except Exception:
             return default
 
-    applied_template = basic.get('in-template-applied', '')
-    if applied_template in ('Celestial', 'Fiendish'):
-        template_hd = safe_int(hd_amount, 1)
-        if template_hd >= 5:
-            cr = shift_challenge_rating(cr, 1)
-            xp = CR_XP.get(str(cr), xp)
-        alignment_options = ('LG', 'NG', 'CG') if applied_template == 'Celestial' else ('LE', 'NE', 'CE')
-        alignment = str(alignment or '').upper()
-        if alignment not in alignment_options:
-            alignment = 'NG' if applied_template == 'Celestial' else 'NE'
-        mtype = 'Outsider'
-
-        if not re.search(r'\bdarkvision\b', str(senses_str), re.I):
-            senses_str = ', '.join(filter(None, [str(senses_str).strip(), 'darkvision 60 ft.']))
-
-        special_attacks = str(get_val('in-special-attacks', 'SpecialAttacks', '') or '').strip()
-        smite = 'Smite evil 1/day (+Cha to attacks and +HD damage against evil foes)' if applied_template == 'Celestial' else 'Smite good 1/day (+Cha to attacks and +HD damage against good foes)'
-        if not re.search(r'\bsmite\s+(evil|good)\b', special_attacks, re.I):
-            special_attacks = '; '.join(filter(None, [special_attacks, smite]))
-    else:
-        special_attacks = str(get_val('in-special-attacks', 'SpecialAttacks', '') or '').strip()
-
+    # ---- Templates (data/template.json, same rules as js/templates.js) ----
+    special_attacks = str(get_val('in-special-attacks', 'SpecialAttacks', '') or '').strip()
     dr_value = str(get_val('in-dr', 'DR', '') or '').strip()
     resist_value = str(get_val('in-resist', 'Resist', '') or '').strip()
     sr_value = str(get_val('in-sr', 'SR', '') or '').strip()
-    if applied_template in ('Celestial', 'Fiendish'):
-        energy_resistance = 5 if template_hd <= 4 else (10 if template_hd <= 10 else 15)
-        energies = ('acid', 'cold', 'electricity') if applied_template == 'Celestial' else ('cold', 'fire')
-        resist_tokens = [value.strip() for value in resist_value.split(',') if value.strip()]
-        for energy in energies:
-            addition = f'{energy} {energy_resistance}'
-            existing_index = next(
-                (index for index, value in enumerate(resist_tokens)
-                 if re.match(rf'^{energy}\s+\d+$', value, re.I)),
-                -1
-            )
-            if existing_index < 0:
-                resist_tokens.append(addition)
-            else:
-                existing_amount = safe_int(re.search(r'\d+', resist_tokens[existing_index]).group(), 0)
-                if existing_amount < energy_resistance:
-                    resist_tokens[existing_index] = addition
-        resist_value = ', '.join(resist_tokens)
+    speed_value = get_val('in-speed', 'Speed', '30 ft.') or '30 ft.'
+    aura_value = clean_tag_val(get_val('in-aura', 'Aura', ''))
+    sq_value = clean_tag_val(get_val('in-sq', 'SQ', ''))
+    immune_value = clean_tag_val(get_val('in-immune', 'Immune', ''))
+    def_abs_value = clean_tag_val(get_val('in-def-abilities', 'DefensiveAbilities', ''))
+    weaknesses_value = clean_tag_val(get_val('in-weaknesses', 'Weaknesses', ''))
+    feats_value = clean_tag_val(get_val('in-feats', 'Feats', ''))
+    template_subtypes = []
 
-        template_dr = ''
-        if template_hd >= 11:
-            template_dr = f"10/{'evil' if applied_template == 'Celestial' else 'good'}"
-        elif template_hd >= 5:
-            template_dr = f"5/{'evil' if applied_template == 'Celestial' else 'good'}"
-        if template_dr and template_dr.lower() not in [value.strip().lower() for value in dr_value.split(',')]:
-            dr_value = ', '.join(filter(None, [dr_value, template_dr]))
+    tpl = resolve_templates(basic.get('in-template-applied', ''), {
+        'hd': hd_amount, 'size': size, 'cr': cr, 'alignment': alignment, 'type': mtype,
+        'speed': speed_value,
+        'abilities': {'str': str_val, 'dex': dex_val, 'con': con_val,
+                      'int': int_val, 'wis': wis_val, 'cha': cha_val},
+    })
+    ac_natural_replaced = False
+    template_nat_ac = 0
+    if tpl['active']:
+        cr = tpl['cr']
+        xp = CR_XP.get(str(cr), xp)
+        if tpl['alignment']:
+            alignment = tpl['alignment']
+        mtype = tpl['type'].title() if tpl['type'] else mtype
+        size = tpl['size']
+        abil = tpl['abilities']
+        str_val, dex_val, con_val, int_val, wis_val, cha_val = [
+            '-' if abil[a] is None else str(abil[a]) for a in ('str', 'dex', 'con', 'int', 'wis', 'cha')
+        ]
+        hd_amount = str(tpl['hd'])
+        hd_size = str(tpl['hd_size'] or hd_size)
+        hd_str = f"{hd_amount}d{hd_size}"
+        ac_natural_replaced = tpl['replace_nat_ac']
+        template_nat_ac = tpl['nat_ac']
 
-        sr_match = re.fullmatch(r'\+?(\d+)', sr_value)
-        template_sr = int(parse_challenge_rating(cr) or 0) + 5
-        if not sr_match or int(sr_match.group(1)) < template_sr:
-            sr_value = str(template_sr)
+        fort = f"{safe_int(fort) + tpl['save_delta']['fort']:+d}"
+        ref = f"{safe_int(ref) + tpl['save_delta']['ref']:+d}"
+        will = f"{safe_int(will) + tpl['save_delta']['will']:+d}"
 
-    if applied_template in ('Celestial', 'Fiendish'):
-        template_subtype = 'good' if applied_template == 'Celestial' else 'evil'
-    else:
-        template_subtype = ''
+        sense_parts = [s.strip() for s in str(senses_str or '').split(',') if s.strip()]
+        for sense in tpl['senses']:
+            key = re.split(r'\s+\d', sense)[0].strip().lower()
+            if not any(p.lower().startswith(key) for p in sense_parts):
+                sense_parts.append(sense)
+        senses_str = ', '.join(sense_parts)
 
-    ac_natural = safe_int(basic.get('in-ac-natural'))
+        for attack in tpl['specialAttacks']:
+            key = re.sub(r'\d+/day', '', attack.split('(')[0], flags=re.I).strip().lower()
+            if key not in special_attacks.lower():
+                special_attacks = '; '.join(filter(None, [special_attacks, attack]))
+
+        if tpl['resist']:
+            resist_value = merge_resist(resist_value, tpl['resist'])
+        dr_value = merge_tokens(dr_value, tpl['dr'])
+        if tpl['sr_cr_plus']:
+            sr_match = re.fullmatch(r'\+?(\d+)', sr_value)
+            template_sr = int(parse_challenge_rating(cr) or 0) + tpl['sr_cr_plus']
+            if not sr_match or int(sr_match.group(1)) < template_sr:
+                sr_value = str(template_sr)
+
+        if tpl['speed_extras']:
+            speed_value = ', '.join([speed_value] + tpl['speed_extras'])
+        aura_value = merge_tokens(aura_value, tpl['aura'])
+        sq_value = merge_tokens(sq_value, tpl['sq'])
+        immune_value = merge_tokens(immune_value, tpl['immune'])
+        def_abs_value = merge_tokens(def_abs_value, tpl['defensive'])
+        weaknesses_value = merge_tokens(weaknesses_value, tpl['weaknesses'])
+        feats_value = merge_tokens(feats_value, tpl['feats'])
+        template_subtypes = ([f"augmented {tpl['augmented']}"] if tpl['augmented'] else []) + tpl['subtypes']
+
+        # HP follows the editor preview: average die + per-HD bonus (Cha for undead, else Con) + Toughness
+        hd_n, die = tpl['hd'], safe_int(hd_size, 8)
+        hp_stat = abil['cha'] if tpl['type'] == 'undead' else abil['con']
+        per_hd = 0 if hp_stat is None else (hp_stat - 10) // 2
+        toughness = max(3, hd_n) if re.search(r'\btoughness\b', feats_value, re.I) else 0
+        bonus = hd_n * per_hd + toughness + safe_int(basic.get('in-hp-extra'), 0)
+        hp_val = str(max(1, int(hd_n * (die / 2 + 0.5)) + bonus))
+        hd_str = f"{hd_n}d{die}" + (f"{bonus:+d}" if bonus else '')
+
+    base_natural = 0 if ac_natural_replaced else safe_int(basic.get('in-ac-natural'))
+    ac_natural = base_natural + template_nat_ac
+    nat_min = tpl['nat_ac_min'] if tpl['active'] else None
+    if nat_min is not None and base_natural >= nat_min:
+        ac_natural = max(nat_min, ac_natural)
     ac_armor = safe_int(basic.get('in-ac-armor'))
     ac_shield = safe_int(basic.get('in-ac-shield'))
     ac_deflection = safe_int(basic.get('in-ac-deflection'))
@@ -537,7 +564,10 @@ def format_monster_from_state(state):
     else:
         st1 = ''
         st2 = ''
-    if template_subtype and template_subtype not in (str(st1).lower(), str(st2).lower()):
+    for template_subtype in template_subtypes:
+        existing = [s.strip().lower() for s in f'{st1},{st2}'.split(',') if s.strip()]
+        if template_subtype.lower() in existing:
+            continue
         if not st1:
             st1 = template_subtype
         elif not st2:
@@ -577,7 +607,7 @@ def format_monster_from_state(state):
         "subtype2": st2,
         "Init": get_val('in-init', 'Init', '+0') or '+0',
         "Senses": senses_str,
-        "Aura": clean_tag_val(get_val('in-aura', 'Aura', '')),
+        "Aura": aura_value,
         "AC": str(total_ac),
         "AC_Touch": str(touch_ac),
         "AC_Flat-footed": str(ff_ac),
@@ -586,14 +616,14 @@ def format_monster_from_state(state):
         "Fort": fort,
         "Ref": ref,
         "Will": will,
-        "Speed": get_val('in-speed', 'Speed', '30 ft.') or '30 ft.',
+        "Speed": speed_value,
         "Melee": melee_str,
         "Ranged": ranged_str,
         "Space": get_val('in-space', 'Space', '5 ft.') or '5 ft.',
         "Reach": get_val('in-reach', 'Reach', '5 ft.') or '5 ft.',
         "SpecialAttacks": clean_tag_val(special_attacks),
-        "DefensiveAbilities": clean_tag_val(get_val('in-def-abilities', 'DefensiveAbilities', '')),
-        "Weaknesses": clean_tag_val(get_val('in-weaknesses', 'Weaknesses', '')),
+        "DefensiveAbilities": def_abs_value,
+        "Weaknesses": weaknesses_value,
         "Organization": get_val('in-organization', 'Organization', ''),
         "Str": str(str_val),
         "Dex": str(dex_val),
@@ -604,12 +634,12 @@ def format_monster_from_state(state):
         "BaseAtk": get_val('in-bab', 'BaseAtk', '0') or '0',
         "CMB": get_val('in-cmb', 'CMB', '+0') or '+0',
         "CMD": get_val('in-cmd', 'CMD', '10') or '10',
-        "Feats": clean_tag_val(get_val('in-feats', 'Feats', '')),
+        "Feats": feats_value,
         "Skills": skills_str,
         "Languages": clean_tag_val(get_val('in-languages', 'Languages', '')),
-        "SQ": clean_tag_val(get_val('in-sq', 'SQ', '')),
+        "SQ": sq_value,
         "DR": dr_value,
-        "Immune": clean_tag_val(get_val('in-immune', 'Immune', '')),
+        "Immune": immune_value,
         "Resist": clean_tag_val(resist_value),
         "SR": sr_value,
         "Environment": get_val('in-environment', 'Environment', ''),

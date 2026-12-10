@@ -7,7 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Apply Active Theme
     const savedTheme = (localStorage.getItem('pf_creator_theme') && localStorage.getItem('pf_creator_theme') !== 'theme-default') ? localStorage.getItem('pf_creator_theme') : 'theme-parchment';
-    document.body.className = savedTheme;
+    // Swap only the theme-* class so layout classes on <body> (e.g. "shell", "ui-light") survive.
+    Array.from(document.body.classList)
+        .filter(c => c.startsWith('theme-'))
+        .forEach(c => document.body.classList.remove(c));
+    document.body.classList.add(savedTheme);
     document.documentElement.className = savedTheme;
 
     let currentPage = 1;
@@ -1592,6 +1596,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.removeItem('pf_creator_font_size');
                 localStorage.removeItem('pf_creator_scale');
                 document.documentElement.className = 'theme-parchment';
+                if (window.PMDB && typeof window.PMDB.setUiScale === 'function') window.PMDB.setUiScale(100);
 
                 updateSamplePreview();
                 renderThemeSwatches('all');

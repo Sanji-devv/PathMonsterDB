@@ -12,8 +12,9 @@
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
         rel="stylesheet">
     <link rel="icon" type="image/png" href="../assets/logo.png">
-    <link rel="stylesheet" href="../css/style.css?v=9">
+    <link rel="stylesheet" href="../css/style.css?v=10">
     <link rel="stylesheet" href="../css/themes.css?v=8">
+    <link rel="stylesheet" href="../css/shell.css?v=3">
 
     <script>
         // Track last visited page and apply saved theme immediately
@@ -23,6 +24,11 @@
             const savedTheme = localStorage.getItem('pf_creator_theme') || 'theme-parchment';
             if (savedTheme && savedTheme !== 'theme-default') {
                 document.documentElement.className = savedTheme;
+            }
+            // Interface size (Settings > Interface Size) - applied before first paint
+            const savedUiScale = parseFloat(localStorage.getItem('pf_ui_scale'));
+            if (savedUiScale >= 80 && savedUiScale <= 160 && savedUiScale !== 100 && window.CSS && CSS.supports('zoom', '1.1')) {
+                document.documentElement.style.setProperty('--ui-zoom', String(savedUiScale / 100));
             }
             const savedUiTheme = localStorage.getItem('pf_app_ui_theme');
             if (savedUiTheme === 'ui-light') {
@@ -48,41 +54,57 @@
     <script src="../js/vendor/jspdf.umd.min.js"></script>
 </head>
 
-<body>
-    <!-- Top Modern Navigation Bar -->
+<body class="shell page-creator">
+    <!-- Top Bar -->
     <header class="app-header">
         <div class="header-left">
             <a href="index.html" class="brand-container" title="PathMonsterDB Home">
                 <img src="../assets/logo.png" alt="PathMonsterDB Logo" class="brand-logo-img">
-                <span class="brand-name">PathMonsterDB</span>
+                <span class="brand-text">
+                    <span class="brand-name">PathMonsterDB</span>
+                    <span class="brand-sub">Pathfinder 1e Forge</span>
+                </span>
             </a>
 
-            <nav class="header-nav">
-                <a href="#" class="nav-pill active" title="Monster Creator & Statblock Editor">
-                    <span>Monster Creator</span>
+            <nav class="header-nav" aria-label="Primary">
+                <a href="#" class="nav-pill active" data-ico="quill" title="Monster Creator & Statblock Editor" aria-current="page">
+                    <span>Creator</span>
                 </a>
-                <a href="database.html" class="nav-pill" title="Search Monster Database">
-                    <span>Monster Database</span>
+                <a href="database.html" class="nav-pill" data-ico="book" title="Search Monster Database">
+                    <span>Bestiary</span>
                 </a>
             </nav>
         </div>
 
         <div class="header-right">
-            <!-- Action Buttons -->
-            <div class="header-actions">
-                <button type="button" id="btn-new-sheet" class="btn-hdr btn-hdr-emerald" title="Clear and start fresh">New</button>
-                <button type="button" id="btn-save-as-new" class="btn-hdr btn-hdr-emerald"
-                    title="Save as a Brand New Creature (New Entry)">Save as New</button>
-                <button type="button" id="btn-save-database" class="btn-hdr btn-hdr-blue"
-                    title="Save creature to local database">Save</button>
-                <button type="button" id="btn-export-png" class="btn-hdr btn-hdr-subtle"
-                    title="Export statblock as high-res PNG image">PNG</button>
-                <button type="button" id="btn-export-pdf" class="btn-hdr btn-hdr-subtle"
-                    title="Export statblock as PDF document">PDF</button>
-                <button type="button" id="btn-save-json" class="btn-hdr btn-hdr-subtle"
-                    title="Download Active Creature Sheet as JSON">JSON</button>
-                <button type="button" id="btn-load-json" class="btn-hdr btn-hdr-subtle"
-                    title="Upload Creature Sheet from JSON File">LOAD</button>
+            <!-- Command Bar: grouped actions. Add more with PMDB.addCommand({...}) -->
+            <div class="header-actions cmdbar" id="cmdbar">
+                <div class="cmd-group" data-group="sheet">
+                    <button type="button" id="btn-new-sheet" class="btn-hdr cmd" data-ico="plus" title="Clear and start fresh">New</button>
+                    <button type="button" id="btn-load-json" class="btn-hdr cmd" data-ico="upload"
+                        title="Upload Creature Sheet from JSON File">Load</button>
+                </div>
+
+                <div class="cmd-group" data-group="save">
+                    <button type="button" id="btn-save-database" class="btn-hdr cmd cmd-primary" data-ico="save"
+                        title="Save creature to local database">Save</button>
+                    <button type="button" id="btn-save-as-new" class="btn-hdr cmd" data-ico="copy"
+                        title="Save as a Brand New Creature (New Entry)">Save as New</button>
+                </div>
+
+                <div class="cmd-group cmd-menu" data-group="export">
+                    <button type="button" class="cmd cmd-menu-toggle" data-ico="download" aria-haspopup="menu"
+                        aria-expanded="false" title="Export this statblock">Export<span class="cmd-caret" data-ico="chevron"></span></button>
+                    <div class="cmd-menu-list" role="menu">
+                        <div class="cmd-menu-heading">Export statblock</div>
+                        <button type="button" id="btn-export-png" class="btn-hdr cmd" role="menuitem" data-ico="image" data-hint="Image"
+                            title="Export statblock as high-res PNG image">PNG</button>
+                        <button type="button" id="btn-export-pdf" class="btn-hdr cmd" role="menuitem" data-ico="file" data-hint="A4 document"
+                            title="Export statblock as PDF document">PDF</button>
+                        <button type="button" id="btn-save-json" class="btn-hdr cmd" role="menuitem" data-ico="braces" data-hint="Data file"
+                            title="Download Active Creature Sheet as JSON">JSON</button>
+                    </div>
+                </div>
                 <input type="file" id="file-load-json" accept=".json,application/json" style="position:fixed;top:-1000px;left:-1000px;opacity:0;width:1px;height:1px;pointer-events:none;">
             </div>
 
@@ -90,8 +112,8 @@
             <div class="user-profile-slot" id="user-profile-container"></div>
 
             <!-- Settings Icon Button -->
-            <button type="button" id="btn-settings-panel" class="btn-hdr-icon"
-                title="Panel Settings (Font & Scale)" onclick="if(window.openSettingsModal) window.openSettingsModal();">⚙️</button>
+            <button type="button" id="btn-settings-panel" class="btn-hdr-icon" data-ico="sliders" aria-label="Appearance settings"
+                title="Appearance & Display Settings" onclick="if(window.openSettingsModal) window.openSettingsModal();"></button>
 
             <!-- Mobile Hamburger Menu Button -->
             <button type="button" id="btn-mobile-menu" class="btn-mobile-menu" aria-label="Open Mobile Menu"
@@ -221,8 +243,12 @@
             <!-- Sidebar Panel Subheader -->
             <div class="sidebar-panel-header">
                 <div class="sidebar-title-row">
-                    <h1 class="sidebar-title">Basic Information</h1>
-                </div>
+                    <!-- Live creature summary (painted by js/shell.js) -->
+                    <div class="creature-ident">
+                        <span class="pane-eyebrow" id="shell-pane-eyebrow">Core</span>
+                        <h1 class="sidebar-title is-empty" id="shell-creature-name">Unnamed creature</h1>
+                        <div class="creature-meta" id="shell-creature-meta" aria-live="polite"></div>
+                    </div>
 
                 <!-- Monster vs NPC Segmented Toggle -->
                 <div class="stat-type-toggle">
@@ -235,16 +261,22 @@
                     <button type="button" id="btn-type-npc" class="type-toggle-btn"
                         onclick="document.getElementById('type-npc').click();">NPC</button>
                 </div>
+                </div>
             </div>
 
-            <!-- Tab Navigation Bar -->
-            <nav class="tabs-nav">
-                <button type="button" class="tab-btn active" data-tab="tab-core">📌 Core</button>
-                <button type="button" class="tab-btn" data-tab="tab-defense">🛡️ Defense</button>
-                <button type="button" class="tab-btn" data-tab="tab-offense">⚔️ Offense</button>
-                <button type="button" class="tab-btn" data-tab="tab-stats">🧠 Stats</button>
-                <button type="button" class="tab-btn" data-tab="tab-details">📜 Details</button>
-                <button type="button" class="tab-btn" data-tab="tab-quick-creator">⚡ Quick Creature</button>
+            <!-- Editor Rail (vertical on desktop, horizontal strip on mobile).
+                 Add tools with PMDB.addRailTool({...}) — they land in #rail-tools-slot. -->
+            <nav class="tabs-nav" aria-label="Editor sections">
+                <button type="button" class="tab-btn active" data-tab="tab-core" data-ico="core" title="Identity, type & ability scores"><span class="tab-label">Core</span></button>
+                <button type="button" class="tab-btn" data-tab="tab-defense" data-ico="shield" title="AC, HP, saves & defenses"><span class="tab-label">Defense</span></button>
+                <button type="button" class="tab-btn" data-tab="tab-offense" data-ico="sword" title="Speed, attacks & SLAs"><span class="tab-label">Offense</span></button>
+                <button type="button" class="tab-btn" data-tab="tab-stats" data-ico="stats" title="BAB, CMB/CMD, feats & skills"><span class="tab-label">Stats</span></button>
+                <button type="button" class="tab-btn" data-tab="tab-details" data-ico="scroll" title="Special abilities, spells & ecology"><span class="tab-label">Details</span></button>
+                <div class="rail-sep" role="separator"></div>
+                <div class="rail-label">Tools</div>
+                <button type="button" class="tab-btn" data-tab="tab-quick-creator" data-ico="bolt" title="Build a creature from an average baseline"><span class="tab-label">Quick Build</span></button>
+                <button type="button" class="tab-btn" data-tab="tab-templates" data-ico="layers" title="Apply Pathfinder 1e templates"><span class="tab-label">Templates</span><span class="rail-badge" aria-hidden="true"></span></button>
+                <div id="rail-tools-slot" style="display: contents;"></div>
             </nav>
 
             <div class="form-content">
@@ -926,6 +958,27 @@
                     </button>
                     </form>
                 </div>
+
+                <!-- TEMPLATE WORKSHOP (cards rendered by js/shell.js; extend with PMDB.registerTemplate) -->
+                <div id="tab-templates" class="tab-pane" style="display:none;">
+                    <section class="form-section">
+                        <h2>Template Workshop</h2>
+                        <p class="tw-intro">
+                            Layer Pathfinder 1e templates onto the creature in the editor. Templates stack, update
+                            the statblock instantly and are saved with the creature. Rules live in
+                            <code>data/template.json</code>.
+                        </p>
+                        <div class="tw-active" id="tw-active" role="status" aria-live="polite"></div>
+                        <div class="tw-filter" id="tw-filter" role="group" aria-label="Filter templates">
+                            <button type="button" class="tw-chip active" data-kind="all">All</button>
+                            <button type="button" class="tw-chip" data-kind="simple">Simple</button>
+                            <button type="button" class="tw-chip" data-kind="acquired">Acquired</button>
+                            <button type="button" class="tw-chip" data-kind="inherited">Inherited</button>
+                        </div>
+                        <div class="tw-grid" id="tw-grid"></div>
+                        <input type="hidden" id="tw-sync" value="">
+                    </section>
+                </div>
             </div>
         </aside>
 
@@ -1104,7 +1157,7 @@
 
         <!-- Floating Zoom, Copy & Edit Tool Controls in Bottom Right -->
         <div class="preview-tools" id="preview-tools">
-            <button type="button" id="btn-preview-back-edit" class="btn-tool-accent" title="Back to Form Editor">✏️ Edit</button>
+            <button type="button" id="btn-preview-back-edit" class="btn-tool-accent" title="Back to Form Editor">Edit</button>
             <div class="tool-divider"></div>
             <button type="button" id="btn-zoom-out" class="btn-tool" title="Zoom Out Preview">➖</button>
             <span id="zoom-indicator" class="zoom-indicator">100%</span>
@@ -1127,13 +1180,35 @@
                     title="Close" onclick="if(window.closeSettingsModal) window.closeSettingsModal();">&times;</button>
             </div>
 
-            <div class="settings-modal-body" style="max-height: 75vh; overflow-y: auto;">
+            <div class="settings-modal-body" style="max-height: calc(75vh / var(--ui-zoom, 1)); overflow-y: auto;">
                 <!-- SECTION 0: APP UI THEME (Dark / Light) -->
                 <div class="form-group" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
                     <label style="font-weight: 700; color: var(--primary); margin-bottom: 8px; display: block;">Application UI Mode</label>
                     <div style="display: flex; gap: 8px;">
                         <button type="button" id="btn-ui-mode-dark" class="btn-ui-mode active">Dark UI</button>
                         <button type="button" id="btn-ui-mode-light" class="btn-ui-mode">Light UI</button>
+                    </div>
+                </div>
+
+                <!-- SECTION 0B: INTERFACE SIZE (whole app, both pages) — handled by js/shell.js -->
+                <div class="form-group ui-scale-group"
+                    style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <label for="setting-ui-scale" style="font-weight: 700; color: var(--primary);">Interface Size</label>
+                        <span id="setting-ui-scale-badge" class="ui-scale-badge">100%</span>
+                    </div>
+                    <p class="ui-scale-hint">Scales every button, text and panel of the app proportionally (Creator &amp; Bestiary). Exports are not affected.</p>
+                    <div class="ui-scale-presets">
+                        <button type="button" class="btn-ui-scale-preset" data-scale="90">Small</button>
+                        <button type="button" class="btn-ui-scale-preset active" data-scale="100">Normal</button>
+                        <button type="button" class="btn-ui-scale-preset" data-scale="115">Large</button>
+                        <button type="button" class="btn-ui-scale-preset" data-scale="130">X-Large</button>
+                        <button type="button" class="btn-ui-scale-preset" data-scale="150">Huge</button>
+                    </div>
+                    <div class="ui-scale-row">
+                        <button type="button" id="btn-ui-scale-down" class="ui-scale-step" title="Smaller (Ctrl+Alt+-)" aria-label="Smaller">A−</button>
+                        <input type="range" id="setting-ui-scale" min="80" max="160" step="5" value="100" style="flex: 1;">
+                        <button type="button" id="btn-ui-scale-up" class="ui-scale-step" title="Larger (Ctrl+Alt+=)" aria-label="Larger">A+</button>
                     </div>
                 </div>
 
@@ -1209,7 +1284,7 @@
                 <!-- SECTION 3: FONT SIZE & PRESETS -->
                 <div class="form-group" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <label style="font-weight: 700; color: var(--primary);">Base Font Size</label>
+                        <label style="font-weight: 700; color: var(--primary);">Statblock Font Size <span style="font-weight: 500; opacity: 0.7; font-size: 0.85em;">(paper &amp; exports)</span></label>
                         <span id="setting-font-size-badge" style="color: var(--primary); font-weight: 800; font-size: 13px; background: rgba(242,202,80,0.15); padding: 2px 8px; border-radius: 4px;">14 px</span>
                     </div>
                     <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
@@ -1254,7 +1329,9 @@
     <script src="../js/spells.js?v=8"></script>
     <script src="../js/inventory.js?v=8"></script>
     <script src="../js/auth.js?v=8"></script>
-    <script src="../js/script.js?v=9"></script>
+    <script src="../js/templates.js?v=1"></script>
+    <script src="../js/script.js?v=11"></script>
+    <script src="../js/shell.js?v=3"></script>
 </body>
 
 </html>
