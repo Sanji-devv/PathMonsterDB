@@ -1,5 +1,6 @@
 import os
 import sys
+import socket
 import socketserver
 import threading
 import time
@@ -41,15 +42,48 @@ for idx_arg, arg in enumerate(sys.argv[1:], 1):
 
 HTTP_SERVER = None
 
+
+class AppServer(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+    # On Windows SO_REUSEADDR lets a second server silently share a busy port;
+    # without it the bind fails and the loop below moves to the next port.
+    allow_reuse_address = os.name != 'nt'
+    request_queue_size = 64
+
+
+class DualStackServer(AppServer):
+    """Listens on IPv6 and IPv4 at once. Browsers resolve "localhost" to ::1
+    first; with an IPv4-only server every new connection on Windows waited
+    ~2 s for the IPv6 attempt to be refused before falling back."""
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        try:
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        except (AttributeError, OSError):
+            pass
+        super().server_bind()
+
+
+def _make_server(port):
+    if socket.has_ipv6:
+        try:
+            return DualStackServer(("::", port), PathMonsterDBRequestHandler)
+        except OSError as e:
+            # port busy: let the caller try the next one; anything else
+            # (IPv6 disabled on this machine): fall back to IPv4 only
+            if getattr(e, 'errno', None) in (98, 10048, 48) or getattr(e, 'winerror', None) == 10048:
+                raise
+    return AppServer(("", port), PathMonsterDBRequestHandler)
+
+
 def start_server(ready_event):
     global PORT, HTTP_SERVER
     os.chdir(BASE_DIR)
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
-    socketserver.ThreadingTCPServer.daemon_threads = True
-    
+
     for _ in range(20):
         try:
-            HTTP_SERVER = socketserver.ThreadingTCPServer(("", PORT), PathMonsterDBRequestHandler)
+            HTTP_SERVER = _make_server(PORT)
             break
         except OSError:
             PORT += 1

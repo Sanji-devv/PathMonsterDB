@@ -1,7 +1,10 @@
 import http.server
 import json
+import os
+import shutil
 import urllib.request
 from urllib.parse import urlparse, parse_qs
+from server import static_files
 from server.data_manager import (
     BASE_DIR,
     search_monsters,
@@ -24,11 +27,19 @@ from server.auth import (
     login_user,
     logout_user,
     get_user_by_token,
-    get_authenticated_user_from_headers
+    get_authenticated_user_from_headers,
+    get_token_from_headers,
+    update_account
 )
 
 class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
-    protocol_version = "HTTP/1.0"
+    # HTTP/1.1 keeps the browser's connections open between requests (a page
+    # load is ~30 requests). Every response therefore carries Content-Length,
+    # and requests with a body (POST/DELETE) close their connection afterwards
+    # so an unread body can never be mistaken for the next request.
+    protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True
+    timeout = 30  # idle keep-alive connections are released after 30 s
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
@@ -50,14 +61,111 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
         # Avoid slow reverse DNS lookup on Windows
         return str(self.client_address[0])
 
+    def parse_request(self):
+        # one handler instance serves several requests on a kept-alive connection
+        self._cache_control = None
+        return super().parse_request()
+
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
-        self.send_header('Pragma', 'no-cache')
-        self.send_header('Expires', '0')
+        # API answers are never cached (they depend on the signed-in user and on
+        # live data); static files set their own policy (ETag revalidation).
+        policy = getattr(self, '_cache_control', None)
+        if policy:
+            self.send_header('Cache-Control', policy)
+        else:
+            self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            self.send_header('Pragma', 'no-cache')
+            self.send_header('Expires', '0')
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        if self.close_connection and self.request_version == 'HTTP/1.1':
+            self.send_header('Connection', 'close')
         super().end_headers()
+
+    def _send_bytes(self, body, status_code=200, content_type='application/json; charset=utf-8', headers=None):
+        """Send a complete response; text bodies over 1 KB are gzipped when the client accepts it."""
+        if isinstance(body, str):
+            body = body.encode('utf-8')
+        body = body or b''
+        compressed = False
+        if (len(body) >= static_files.GZIP_MIN_BYTES and static_files.is_compressible(content_type)
+                and static_files.accepts_gzip(self.headers.get('Accept-Encoding', ''))):
+            body = static_files.gzip_bytes(body, level=5)
+            compressed = True
+        self.send_response(status_code)
+        self.send_header('Content-Type', content_type)
+        if compressed:
+            self.send_header('Content-Encoding', 'gzip')
+        if static_files.is_compressible(content_type):
+            self.send_header('Vary', 'Accept-Encoding')
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(body)
+        self.wfile.flush()
+
+    def _send_not_found(self):
+        self._send_bytes(b'404 Not Found', 404, 'text/plain; charset=utf-8')
+
+    def _serve_static(self, url_path):
+        target = static_files.resolve(BASE_DIR, url_path)
+        if not target:
+            self._send_not_found()
+            return
+        fs_path, rel_path = target
+        try:
+            st = os.stat(fs_path)
+        except OSError:
+            self._send_not_found()
+            return
+        etag = static_files.etag_for(st)
+        self._cache_control = static_files.cache_policy(rel_path)
+        ctype = self.guess_type(fs_path)
+        compressible = static_files.is_compressible(ctype)
+        common = {'ETag': etag, 'Last-Modified': static_files.last_modified(st)}
+        if compressible:
+            common['Vary'] = 'Accept-Encoding'
+
+        if static_files.etag_matches(self.headers.get('If-None-Match'), etag):
+            self.send_response(304)
+            for k, v in common.items():
+                self.send_header(k, v)
+            self.end_headers()
+            return
+
+        use_gzip = (compressible and static_files.GZIP_MIN_BYTES <= st.st_size <= static_files.GZIP_MAX_SOURCE_BYTES
+                    and static_files.accepts_gzip(self.headers.get('Accept-Encoding', '')))
+        if use_gzip:
+            data = static_files.gzipped_file(fs_path, st)
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Encoding', 'gzip')
+            for k, v in common.items():
+                self.send_header(k, v)
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            if self.command != 'HEAD':
+                self.wfile.write(data)
+            return
+
+        with open(fs_path, 'rb') as f:
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            for k, v in common.items():
+                self.send_header(k, v)
+            self.send_header('Content-Length', str(st.st_size))
+            self.end_headers()
+            if self.command != 'HEAD':
+                shutil.copyfileobj(f, self.wfile)
+
+    def do_HEAD(self):
+        try:
+            self._serve_static(urlparse(self.path).path)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            self.close_connection = True
 
     def do_OPTIONS(self):
         self.send_response(200)
@@ -77,12 +185,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
             body = data.encode('utf-8')
         else:
             body = data
-        self.send_response(status_code)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-        self.wfile.flush()
+        self._send_bytes(body, status_code)
 
     def do_GET(self):
         try:
@@ -132,18 +235,12 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
             elif parsed_url.path.startswith('/api/folders/') and parsed_url.path.endswith('/monsters'):
                 self._handle_get_folder_monsters(parsed_url.path)
             else:
-                super().do_GET()
+                self._serve_static(parsed_url.path)
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
-            pass
+            self.close_connection = True
 
     def _handle_scrape_status(self):
-        body = get_scrape_status()
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-        self.wfile.flush()
+        self._send_bytes(get_scrape_status())
 
     def _handle_auth_me(self):
         user = get_authenticated_user_from_headers(self.headers)
@@ -156,32 +253,19 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
         qs = parse_qs(query)
         target_url = qs.get('url', [''])[0]
         if not target_url:
-            self.send_response(400)
-            self.send_header('Content-Length', '0')
-            self.end_headers()
+            self._send_bytes(b'', 400, 'text/plain; charset=utf-8')
             return
             
         try:
             req = urllib.request.Request(target_url, headers={'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(req, timeout=10) as response:
                 html = response.read().decode('utf-8', errors='ignore')
-                html_bytes = html.encode('utf-8')
-                self.send_response(200)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.send_header('Content-Length', str(len(html_bytes)))
-                self.end_headers()
-                self.wfile.write(html_bytes)
-                self.wfile.flush()
+            self._send_bytes(html.encode('utf-8'), 200, 'text/html; charset=utf-8')
         except Exception as e:
-            err_bytes = str(e).encode('utf-8')
-            self.send_response(500)
-            self.send_header('Content-Type', 'text/plain; charset=utf-8')
-            self.send_header('Content-Length', str(len(err_bytes)))
-            self.end_headers()
-            self.wfile.write(err_bytes)
-            self.wfile.flush()
+            self._send_bytes(str(e).encode('utf-8'), 500, 'text/plain; charset=utf-8')
 
     def do_POST(self):
+        self.close_connection = True
         try:
             parsed_url = urlparse(self.path)
             if parsed_url.path == '/api/auth/register':
@@ -190,6 +274,8 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
                 self._handle_auth_login()
             elif parsed_url.path == '/api/auth/logout':
                 self._handle_auth_logout()
+            elif parsed_url.path == '/api/auth/account':
+                self._handle_auth_account()
             elif parsed_url.path.startswith('/api/favorite/'):
                 user = get_authenticated_user_from_headers(self.headers)
                 length = int(self.headers.get('Content-Length', 0))
@@ -201,12 +287,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
                     body, status_code = toggle_favorite(idx, user=user)
                 except ValueError:
                     body, status_code = toggle_favorite(idx_str, user=user)
-                self.send_response(status_code)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                self.wfile.flush()
+                self._send_bytes(body, status_code)
             elif parsed_url.path == '/api/save':
                 self._handle_save()
             elif parsed_url.path in ('/api/database/import', '/api/import'):
@@ -248,6 +329,23 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
         res, status_code = login_user(data)
         self._send_json(res, status_code)
 
+    def _handle_auth_account(self):
+        length = int(self.headers.get('Content-Length', 0))
+        raw = self.rfile.read(length).decode('utf-8') if length > 0 else "{}"
+        user = get_authenticated_user_from_headers(self.headers)
+        if not user:
+            self._send_json({"status": "error", "message": "Unauthorized"}, 401)
+            return
+        try:
+            data = json.loads(raw)
+            if not isinstance(data, dict):
+                raise ValueError
+        except Exception:
+            self._send_json({"status": "error", "message": "Invalid JSON"}, 400)
+            return
+        res, status_code = update_account(user, data, get_token_from_headers(self.headers))
+        self._send_json(res, status_code)
+
     def _handle_auth_logout(self):
         auth_header = self.headers.get('Authorization', '')
         token = auth_header[7:].strip() if auth_header.startswith('Bearer ') else ''
@@ -264,6 +362,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
         self._send_json(res, status_code)
 
     def do_DELETE(self):
+        self.close_connection = True
         try:
             user = get_authenticated_user_from_headers(self.headers)
             length = int(self.headers.get('Content-Length', 0))
@@ -277,12 +376,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
                 except ValueError:
                     target_arg = target_str
                 body, status_code = delete_monster(target_arg, user=user)
-                self.send_response(status_code)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                self.wfile.flush()
+                self._send_bytes(body, status_code)
             elif parsed_url.path.startswith('/api/folders/'):
                 self._handle_delete_folder(parsed_url.path)
             else:
@@ -292,13 +386,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def _handle_search(self, query_string):
         user = get_authenticated_user_from_headers(self.headers)
-        body = search_monsters(query_string, user=user)
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-        self.wfile.flush()
+        self._send_bytes(search_monsters(query_string, user=user))
 
     def _handle_save(self):
         try:
@@ -306,12 +394,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
             length = int(self.headers.get('Content-Length', 0))
             raw = self.rfile.read(length)
             body = save_monster_from_json(raw, user=user)
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Content-Length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            self.wfile.flush()
+            self._send_bytes(body)
         except Exception as e:
             print("Error saving monster:", e)
             self.send_error(500, str(e))
@@ -322,29 +405,17 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
             if status_code != 200:
                 self.send_error(status_code, "Spells data not found")
                 return
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Content-Length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            self.wfile.flush()
+            self._send_bytes(body)
         except Exception as e:
             print(f"Error handling spell search: {e}")
-            self.send_response(500)
-            self.end_headers()
+            self._send_json({"status": "error", "message": str(e)}, 500)
     def _handle_database_export(self, query_string):
         try:
             user = get_authenticated_user_from_headers(self.headers)
             qs = parse_qs(query_string)
             scope = qs.get('scope', ['all'])[0]
             body = export_monsters_dataset(scope=scope, user=user, query_string=query_string)
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Content-Length', str(len(body)))
-            self.send_header('Content-Disposition', f'attachment; filename="pathmonsterdb_{scope}_monsters.json"')
-            self.end_headers()
-            self.wfile.write(body)
-            self.wfile.flush()
+            self._send_bytes(body, headers={'Content-Disposition': f'attachment; filename="pathmonsterdb_{scope}_monsters.json"'})
         except Exception as e:
             print(f"Error handling database export: {e}")
             self.send_error(500, str(e))
@@ -355,12 +426,7 @@ class PathMonsterDBRequestHandler(http.server.SimpleHTTPRequestHandler):
             length = int(self.headers.get('Content-Length', 0))
             raw = self.rfile.read(length)
             body, status_code = import_monsters_from_json(raw, user=user)
-            self.send_response(status_code)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Content-Length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            self.wfile.flush()
+            self._send_bytes(body, status_code)
         except Exception as e:
             print(f"Error handling database import: {e}")
             self.send_error(500, str(e))

@@ -2,6 +2,8 @@ import os
 import json
 import uuid
 import time
+import threading
+from collections import OrderedDict
 from urllib.parse import parse_qs, urlencode
 from server.monster_formatter import parse_cr, format_monster_from_state
 
@@ -14,7 +16,18 @@ SPELLS_FILE = os.path.join(BASE_DIR, 'data', 'spells.json')
 
 GLOBAL_MONSTERS = []
 GLOBAL_SPELLS = []
-SEARCH_CACHE = {}
+# Rendered search responses, keyed by user + normalised query. Bounded LRU so a
+# long session (every filter combination is a new key) cannot grow memory forever.
+SEARCH_CACHE = OrderedDict()
+SEARCH_CACHE_MAX = 400
+_SEARCH_LOCK = threading.Lock()
+# Per-monster values the filters need (parsed CR, 3pp flag, keys...). Keyed by
+# id(monster) and validated against the monster's own fields, so edited or newly
+# saved monsters are recomputed automatically. Cleared on every full reload.
+_DERIVED = {}
+# Signature of the last folder clean-up; the scan is skipped while nothing changed.
+_FOLDERS_VERSION = 0
+_FOLDER_SYNC_SIG = None
 FAVORITES_CACHE = None
 FOLDERS_CACHE = None
 CUSTOM_MONSTERS_MTIME = 0
@@ -36,8 +49,28 @@ ENV_KEYWORDS = {
 }
 
 def clear_cache():
-    global SEARCH_CACHE
-    SEARCH_CACHE.clear()
+    # Every write path (save, import, delete, favourite, folder change) calls
+    # this, so the per-monster derived values are dropped together with the
+    # rendered searches and rebuilt lazily (~15 ms for the full bestiary).
+    with _SEARCH_LOCK:
+        SEARCH_CACHE.clear()
+        _DERIVED.clear()
+
+
+def _search_cache_get(key):
+    with _SEARCH_LOCK:
+        body = SEARCH_CACHE.get(key)
+        if body is not None:
+            SEARCH_CACHE.move_to_end(key)
+        return body
+
+
+def _search_cache_put(key, body):
+    with _SEARCH_LOCK:
+        SEARCH_CACHE[key] = body
+        SEARCH_CACHE.move_to_end(key)
+        while len(SEARCH_CACHE) > SEARCH_CACHE_MAX:
+            SEARCH_CACHE.popitem(last=False)
 
 def check_and_reload_if_modified():
     global CUSTOM_MONSTERS_MTIME, OFFICIAL_MONSTERS_MTIME, GLOBAL_MONSTERS
@@ -179,6 +212,38 @@ def is_monster_favorited(m, user_fav_set):
                 return True
     return False
 
+def _official_fav_names(user_fav_set):
+    """Names an official monster may have to match one of these favourite keys.
+
+    is_monster_favorited() accepts an official monster when a key equals
+    'official:<name>' or starts with 'official:<name>:'; that is the key's rest
+    or any prefix of it ending just before a ':'. Precomputing them turns the
+    per-monster loop over all keys into one set lookup."""
+    names = set()
+    for fk in user_fav_set:
+        if isinstance(fk, str) and fk.startswith('official:'):
+            rest = fk[9:]
+            names.add(rest)
+            pos = rest.find(':')
+            while pos != -1:
+                names.add(rest[:pos])
+                pos = rest.find(':', pos + 1)
+    return names
+
+
+def _is_favorited_fast(m, user_fav_set, official_names, key):
+    """Same result as is_monster_favorited(m, user_fav_set) (key = get_monster_key(m))."""
+    if m.get('IsUserCustom', False):
+        return is_monster_favorited(m, user_fav_set)
+    if key in user_fav_set:
+        return True
+    if m.get('id'):
+        if f"custom:{m['id']}" in user_fav_set or str(m['id']) in user_fav_set:
+            return True
+    name = str(m.get('_m_name') or m.get('Name', '')).lower()
+    return name in official_names or name in user_fav_set
+
+
 def toggle_user_favorite(user_id_or_username, mon_key, monster=None):
     favs = _load_favorites()
     user_key = str(user_id_or_username) if user_id_or_username else 'anon'
@@ -266,7 +331,8 @@ def _load_folders():
     return FOLDERS_CACHE
 
 def _save_folders():
-    global FOLDERS_CACHE
+    global FOLDERS_CACHE, _FOLDERS_VERSION
+    _FOLDERS_VERSION += 1
     if FOLDERS_CACHE is None:
         return
     try:
@@ -287,15 +353,27 @@ def _get_user_folder_key(user):
     user_name = str(user.get('username', '')).lower()
     return user_id if user_id else (user_name if user_name else 'anon')
 
+def _folder_sync_signature(all_folders):
+    return (id(all_folders), _FOLDERS_VERSION, id(GLOBAL_MONSTERS), len(GLOBAL_MONSTERS),
+            CUSTOM_MONSTERS_MTIME, OFFICIAL_MONSTERS_MTIME)
+
+
 def sync_and_clean_folders(user=None):
+    global _FOLDER_SYNC_SIG
     all_folders = _load_folders()
     if not all_folders or not isinstance(all_folders, dict):
         return
-    
+
     check_and_reload_if_modified()
     if not GLOBAL_MONSTERS:
         load_monsters()
-    
+
+    # Folders and monsters unchanged since the last clean-up: nothing to fix.
+    # (Every folder write goes through _save_folders, every monster write moves
+    # the custom/official file mtime, so either change invalidates this.)
+    if _FOLDER_SYNC_SIG == _folder_sync_signature(all_folders):
+        return
+
     custom_monsters_by_id = {}
     for m in GLOBAL_MONSTERS:
         if m.get('IsUserCustom', False):
@@ -356,6 +434,7 @@ def sync_and_clean_folders(user=None):
     if folders_changed:
         _save_folders()
         clear_cache()
+    _FOLDER_SYNC_SIG = _folder_sync_signature(all_folders)
 
 def get_user_folders(user=None):
     sync_and_clean_folders(user)
@@ -526,6 +605,7 @@ def get_folder_monsters(folder_id, user=None):
 def load_monsters():
     global GLOBAL_MONSTERS, CUSTOM_MONSTERS_MTIME, OFFICIAL_MONSTERS_MTIME
     clear_cache()
+    _DERIVED.clear()
     official_list = []
     custom_list = []
 
@@ -641,7 +721,68 @@ def save_monsters():
     save_custom_monsters()
     save_official_monsters()
 
+_3PP_SOURCE_MARKERS = ('3pp', 'tome of horrors', 'tohc', 'frog god', 'necromancer games', 'kobold press',
+                       'rite publishing', 'super genius', 'rogue genius', 'dreamscarred', 'open design')
+
+
+def _derive(m):
+    """Lower-cased / parsed fields the filters use, memoised per monster.
+
+    Invalidated by clear_cache(), which every write path already calls to keep
+    SEARCH_CACHE correct. The stored object reference guards against id() reuse."""
+    hit = _DERIVED.get(id(m))
+    if hit is not None and hit[0] is m:
+        return hit[1]
+
+    m_source = str(m.get('_m_source') or m.get('Source') or '').lower()
+    m_name_raw = str(m.get('Name') or '').lower()
+    m_name = str(m.get('_m_name') or m.get('Name') or '').lower()
+    m_cr = str(m.get('_m_cr') or m.get('CR') or '').lower()
+    m_type = str(m.get('_m_type') or m.get('Type') or '').lower()
+    m_align = str(m.get('_m_align') or m.get('Alignment') or '').lower()
+    align_clean = m_align.replace('/', ' ').replace('or', ' ')
+    d = {
+        'source': m_source,
+        'name_raw': m_name_raw,
+        'name': m_name,
+        'cr': m_cr,
+        'cr_val': parse_cr(m_cr),
+        'type': m_type,
+        'main_type': m_type.split('(')[0].strip(),
+        'size': str(m.get('_m_size') or m.get('Size') or '').lower(),
+        'align': m_align,
+        'align_tokens': [a.strip() for a in align_clean.split() if a.strip()],
+        'env': str(m.get('_m_env') or m.get('Environment') or '').lower(),
+        'search_text': m.get('_m_search_text', f"{m_name} {m_source}"),
+        'is_3pp': (str(m.get('Is3pp', '0')) == '1' or any(k in m_source for k in _3PP_SOURCE_MARKERS)
+                   or '[3pp]' in m_name_raw or '(3pp)' in m_name_raw),
+        'is_npc': str(m.get('CharacterFlag', '0')) == '1',
+        'key': get_monster_key(m),
+        'sort_name': str(m.get('Name') or '').lower(),
+    }
+    _DERIVED[id(m)] = (m, d)
+    return d
+
+
+def _public_copy(m, i, is_fav, key, strip_internal=False):
+    if strip_internal:
+        m_copy = {k: v for k, v in m.items() if not k.startswith('_m_')}
+    else:
+        m_copy = dict(m)
+    m_copy['IsFavorite'] = is_fav
+    m_copy['_global_index'] = i
+    m_copy['monster_key'] = key
+    return m_copy
+
+
 def get_filtered_monsters(query_string, user=None):
+    """Full filtered + sorted list as independent copies (used by exports)."""
+    rows, user_favs = _filter_monsters(query_string, user)
+    return [_public_copy(m, i, _resolve_fav(m, fav, user_favs), d['key']) for i, m, fav, d in rows]
+
+
+def _filter_monsters(query_string, user=None):
+    """Filter + sort without copying: returns (index, monster, is_fav, derived) tuples."""
     check_and_reload_if_modified()
     params = parse_qs(query_string)
     user_id = str(user.get('id', '')) if user else ''
@@ -672,10 +813,16 @@ def get_filtered_monsters(query_string, user=None):
         if target_folder:
             folder_keys = set(target_folder.get('monster_keys', []))
 
+    fav_needed = 'favorites' in category_list
+    fav_names = _official_fav_names(user_favs) if (fav_needed and user_favs) else set()
+    cr_targets = [(c, parse_cr(c)) for c in cr_list]
+    name_tokens = [t for t in name.split() if t] if name else []
+
     filtered = []
     for i, m in enumerate(GLOBAL_MONSTERS):
         is_custom = m.get('IsUserCustom', False)
-        is_npc = str(m.get('CharacterFlag', '0')) == '1'
+        dv = _derive(m)
+        is_npc = dv['is_npc']
         m_vis = str(m.get('Visibility', 'public')).lower()
         m_auth_id = str(m.get('AuthorId', ''))
         m_auth_name = str(m.get('AuthorName', '')).lower()
@@ -694,15 +841,17 @@ def get_filtered_monsters(query_string, user=None):
             if not is_monster_in_folder_keys(m, folder_keys):
                 continue
 
-        is_fav = is_monster_favorited(m, user_favs)
+        # The favourite check is the costliest per-monster test; resolve it now
+        # only when the favourites category filters on it, else later per page.
+        if not user_favs:
+            is_fav = False
+        elif fav_needed:
+            is_fav = _is_favorited_fast(m, user_favs, fav_names, dv['key'])
+        else:
+            is_fav = None
 
-        m_source = str(m.get('_m_source') or m.get('Source') or '').lower()
-        m_name_raw = str(m.get('Name') or '').lower()
-        m_is_3pp = (str(m.get('Is3pp', '0')) == '1' or 
-                    '3pp' in m_source or 'tome of horrors' in m_source or 'tohc' in m_source or 
-                    'frog god' in m_source or 'necromancer games' in m_source or 'kobold press' in m_source or 
-                    'rite publishing' in m_source or 'super genius' in m_source or 'rogue genius' in m_source or 
-                    'dreamscarred' in m_source or 'open design' in m_source or '[3pp]' in m_name_raw or '(3pp)' in m_name_raw)
+        m_name_raw = dv['name_raw']
+        m_is_3pp = dv['is_3pp']
 
         # Category filter (multi OR)
         if category_list:
@@ -733,34 +882,32 @@ def get_filtered_monsters(query_string, user=None):
             if not any(_cat_match(c) for c in category_list):
                 continue
 
-        m_name = str(m.get('_m_name') or m.get('Name') or '').lower()
-        m_cr = str(m.get('_m_cr') or m.get('CR') or '').lower()
-        m_type = str(m.get('_m_type') or m.get('Type') or '').lower()
-        m_size = str(m.get('_m_size') or m.get('Size') or '').lower()
-        m_align = str(m.get('_m_align') or m.get('Alignment') or '').lower()
-        m_env = str(m.get('_m_env') or m.get('Environment') or '').lower()
+        m_cr = dv['cr']
+        m_type = dv['type']
+        m_size = dv['size']
+        m_align = dv['align']
+        m_env = dv['env']
 
         # Name / Keyword filter (tokenized)
-        if name:
-            name_tokens = [t for t in name.split() if t]
-            search_text = m.get('_m_search_text', f"{m_name} {m_source}")
+        if name_tokens:
+            search_text = dv['search_text']
             if not all(tok in search_text for tok in name_tokens):
                 continue
 
         # CR filter (multi OR)
-        if cr_list:
-            def _cr_ok(cr_val_str):
-                t_cr = parse_cr(cr_val_str)
-                m_cr_val2 = parse_cr(m_cr)
+        if cr_targets:
+            m_cr_val2 = dv['cr_val']
+            def _cr_ok(target):
+                cr_val_str, t_cr = target
                 if t_cr >= 0 and m_cr_val2 >= 0:
                     return abs(t_cr - m_cr_val2) <= 0.02
                 return cr_val_str == m_cr or cr_val_str in m_cr
-            if not any(_cr_ok(c) for c in cr_list):
+            if not any(_cr_ok(c) for c in cr_targets):
                 continue
 
         # Creature Type filter – multi OR (strictly isolate Humanoid vs Monstrous Humanoid)
         if mtype_list:
-            main_type = m_type.split('(')[0].strip()
+            main_type = dv['main_type']
             def _type_ok(mt):
                 if mt == 'humanoid':
                     return main_type == 'humanoid'
@@ -778,8 +925,7 @@ def get_filtered_monsters(query_string, user=None):
 
         # Alignment filter (multi OR)
         if alignment_list:
-            align_clean = m_align.replace('/', ' ').replace('or', ' ')
-            align_tokens = [a.strip() for a in align_clean.split() if a.strip()]
+            align_tokens = dv['align_tokens']
             def _align_ok(al):
                 return al in align_tokens or al == m_align or m_align == 'any alignment'
             if not any(_align_ok(al) for al in alignment_list):
@@ -794,28 +940,37 @@ def get_filtered_monsters(query_string, user=None):
                 continue
 
 
-        m_copy = dict(m)
-        m_copy['IsFavorite'] = is_fav
-        m_copy['_global_index'] = i
-        m_copy['monster_key'] = get_monster_key(m)
-        filtered.append(m_copy)
+        filtered.append((i, m, is_fav, dv))
 
+    # Same orderings as before; the CR keys use the raw CR field like the
+    # original copies did (parse_cr(x['CR'])), memoised per call.
     sort_by = params.get('sort', ['default'])[0].lower()
+    if sort_by in ('cr_desc', 'cr_asc'):
+        raw_cr = {}
+        def _raw_cr(row):
+            v = raw_cr.get(row[0])
+            if v is None:
+                v = raw_cr[row[0]] = parse_cr(row[1].get('CR', ''))
+            return v
     if sort_by == 'default' or sort_by == 'name_asc':
-        filtered.sort(key=lambda x: str(x.get('Name') or '').lower())
+        filtered.sort(key=lambda r: r[3]['sort_name'])
     elif sort_by == 'newest':
         filtered.reverse()
     elif sort_by == 'cr_desc':
-        filtered.sort(key=lambda x: parse_cr(x.get('CR', '')), reverse=True)
+        filtered.sort(key=_raw_cr, reverse=True)
     elif sort_by == 'cr_asc':
-        filtered.sort(key=lambda x: (parse_cr(x.get('CR', '')) if parse_cr(x.get('CR', '')) >= 0 else 9999))
+        filtered.sort(key=lambda r: (_raw_cr(r) if _raw_cr(r) >= 0 else 9999))
     elif sort_by == 'name_desc':
-        filtered.sort(key=lambda x: str(x.get('Name') or '').lower(), reverse=True)
+        filtered.sort(key=lambda r: r[3]['sort_name'], reverse=True)
 
-    return filtered
+    return filtered, user_favs
+
+
+def _resolve_fav(m, fav, user_favs):
+    return is_monster_favorited(m, user_favs) if fav is None else fav
 
 def search_monsters(query_string, user=None):
-    global GLOBAL_MONSTERS, SEARCH_CACHE
+    global GLOBAL_MONSTERS
 
     check_and_reload_if_modified()
 
@@ -827,10 +982,11 @@ def search_monsters(query_string, user=None):
     user_fav_key = user_id if user_id else (user_name if user_name else 'anon')
     cache_key = f"{user_fav_key}:{urlencode(cache_params, doseq=True)}"
 
-    if cache_key in SEARCH_CACHE:
-        return SEARCH_CACHE[cache_key]
+    cached = _search_cache_get(cache_key)
+    if cached is not None:
+        return cached
 
-    filtered = get_filtered_monsters(query_string, user=user)
+    filtered, user_favs = _filter_monsters(query_string, user=user)
 
     try:
         page = max(1, int(params.get('page', ['1'])[0]))
@@ -845,7 +1001,10 @@ def search_monsters(query_string, user=None):
     total_count = len(filtered)
     start = (page - 1) * per_page
     end = start + per_page
-    page_data = filtered[start:end]
+    # Only the requested page is copied; internal _m_* search fields are not sent
+    # (the browser never reads them, and they were ~15% of every response).
+    page_data = [_public_copy(m, i, _resolve_fav(m, fav, user_favs), d['key'], strip_internal=True)
+                 for i, m, fav, d in filtered[start:end]]
 
     response = {
         "total_count": total_count,
@@ -855,7 +1014,7 @@ def search_monsters(query_string, user=None):
     }
 
     body = json.dumps(response).encode('utf-8')
-    SEARCH_CACHE[cache_key] = body
+    _search_cache_put(cache_key, body)
     return body
 
 def save_monster_from_json(raw_json_str, user=None):

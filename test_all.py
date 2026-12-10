@@ -360,7 +360,64 @@ def run_tests():
             assert response.status == 200
             me_body = json.loads(response.read().decode('utf-8'))
             assert me_body["user"]["username"] == test_username
+            assert me_body["user"].get("email", "") == ""
             print("  [OK] /api/auth/me validated session bearer token.")
+
+        # --- Optional e-mail (never verified) ---
+        def _post_json(path, payload, token=None):
+            headers = {'Content-Type': 'application/json'}
+            if token:
+                headers['Authorization'] = f"Bearer {token}"
+            req = urllib.request.Request(f"{base_url}{path}", data=json.dumps(payload).encode('utf-8'), headers=headers)
+            try:
+                with urllib.request.urlopen(req) as resp:
+                    return resp.status, json.loads(resp.read().decode('utf-8'))
+            except urllib.error.HTTPError as err:
+                return err.code, json.loads(err.read().decode('utf-8') or '{}')
+
+        print("  [AUTH] Testing Optional E-mail Registration & E-mail Login...")
+        stamp = int(time.time())
+        mail_user = f"Mail_GM_{stamp}"
+        mail_addr = f"Mail.GM.{stamp}@Example.test"
+        st, body = _post_json('/api/auth/register', {"username": mail_user, "email": mail_addr,
+                                                     "password": "MailPass123", "password_confirm": "MailPass123"})
+        assert st == 201 and body["user"]["email"] == mail_addr.lower(), body
+        mail_token = body["token"]
+        st, body = _post_json('/api/auth/login', {"username": mail_addr.upper(), "password": "MailPass123"})
+        assert st == 200 and body["user"]["username"] == mail_user, body
+        st, _ = _post_json('/api/auth/register', {"username": f"Mail_GM2_{stamp}", "email": mail_addr,
+                                                  "password": "MailPass123", "password_confirm": "MailPass123"})
+        assert st == 409, "Duplicate e-mail must be rejected"
+        st, _ = _post_json('/api/auth/register', {"username": f"Mail_GM3_{stamp}", "email": "not-an-email",
+                                                  "password": "MailPass123", "password_confirm": "MailPass123"})
+        assert st == 400, "Malformed e-mail must be rejected"
+        st, _ = _post_json('/api/auth/register', {"username": "bad@name", "password": "MailPass123", "password_confirm": "MailPass123"})
+        assert st == 400, "Usernames may not contain '@'"
+        print("  [OK] E-mail is optional, unique, case-insensitive and usable as login name.")
+
+        print("  [AUTH] Testing Account Update (e-mail & password)...")
+        st, _ = _post_json('/api/auth/account', {"email": "x@y.test"})
+        assert st == 401, "Account update needs a session"
+        st, body = _post_json('/api/auth/account', {"email": ""}, mail_token)
+        assert st == 200 and body["user"]["email"] == "", body
+        st, _ = _post_json('/api/auth/login', {"username": mail_addr, "password": "MailPass123"})
+        assert st == 401, "Removed e-mail must no longer sign in"
+        st, body = _post_json('/api/auth/account', {"email": f"new.{stamp}@example.test"}, mail_token)
+        assert st == 200 and body["user"]["email"] == f"new.{stamp}@example.test"
+        st, _ = _post_json('/api/auth/account', {"current_password": "wrong", "new_password": "NewPass456",
+                                                 "new_password_confirm": "NewPass456"}, mail_token)
+        assert st == 403, "Wrong current password must be rejected"
+        st, _ = _post_json('/api/auth/account', {"current_password": "MailPass123", "new_password": "NewPass456",
+                                                 "new_password_confirm": "NewPass456"}, mail_token)
+        assert st == 200
+        st, _ = _post_json('/api/auth/login', {"username": mail_user, "password": "MailPass123"})
+        assert st == 401, "Old password must stop working"
+        st, _ = _post_json('/api/auth/login', {"username": f"new.{stamp}@example.test", "password": "NewPass456"})
+        assert st == 200
+        with open(users_file, 'r', encoding='utf-8') as f:
+            stored = [u for u in json.load(f) if u["username"] == mail_user][0]
+        assert stored["password"] != "NewPass456" and "$" in stored["password"], "Passwords must be stored hashed"
+        print("  [OK] Account e-mail add/remove and password change verified (stored as PBKDF2 hash).")
 
         # Test Save Monster with Auth Token & Public/Private Visibility Suite
         print("\n  [PRIVACY] Testing Public & Private Custom Monsters & Author Access Control...")
@@ -1066,7 +1123,7 @@ def run_tests():
     assert 'function resetToBlankSheet()' in script_js, "resetToBlankSheet function must exist"
     assert "'in-name': ''" in script_js, "resetToBlankSheet must set empty name"
     assert "theme-parchment" in script_js, "script.js must default to theme-parchment"
-    # 9. Testing users.json Schema (Strictly ONLY username and password)
+    # 9. Testing users.json Schema (username + password, optional e-mail only)
     print("\n9. Testing users.json Schema...")
     with open('data/users.json', 'r', encoding='utf-8') as f:
         users_data = json.load(f)
@@ -1074,8 +1131,9 @@ def run_tests():
     assert isinstance(users_data, list), "users.json must be a list of user objects"
     for user_entry in users_data:
         keys = set(user_entry.keys())
-        assert keys == {"username", "password"}, f"User entry has invalid keys: {keys}. Must only contain 'username' and 'password'."
-    print(f"  [OK] data/users.json verified ({len(users_data)} users). Every record strictly has only 'username' and 'password'.")
+        assert {"username", "password"} <= keys <= {"username", "password", "email"}, \
+            f"User entry has invalid keys: {keys}. Allowed: 'username', 'password' and optional 'email'."
+    print(f"  [OK] data/users.json verified ({len(users_data)} users). Records hold only username, password and optional email.")
 
     # 10. Testing Last Visited Page & Selected Theme Persistence
     print("\n10. Testing Last Visited Page & Selected Theme Persistence...")
@@ -1166,11 +1224,14 @@ def run_tests():
     assert 'id="modal-pdf-progress"' in db_html_content, "database.html must have modal-pdf-progress"
     assert 'id="pdf-progress-dir-badge"' in db_html_content, "database.html must have pdf-progress-dir-badge"
     assert 'id="folder-pdf-stage"' in db_html_content, "database.html must have folder-pdf-stage"
-    assert 'jspdf.umd.min.js' in db_html_content, "database.html must include jspdf vendor library"
-    assert 'html2canvas.min.js' in db_html_content, "database.html must include html2canvas vendor library"
-
     with open('js/database.js', 'r', encoding='utf-8') as f:
         db_js_content = f.read()
+    # PDF / PNG libraries are loaded on demand by database.js (ensureLibrariesLoaded),
+    # not as blocking <script> tags in database.html
+    assert "'../js/vendor/jspdf.umd.min.js'" in db_js_content, "database.js must load the jspdf vendor library on demand"
+    assert "'../js/vendor/html2canvas.min.js'" in db_js_content, "database.js must load the html2canvas vendor library on demand"
+    assert os.path.exists(os.path.join(BASE_DIR, 'js', 'vendor', 'jspdf.umd.min.js'))
+    assert os.path.exists(os.path.join(BASE_DIR, 'js', 'vendor', 'html2canvas.min.js'))
     assert 'function loadFolders()' in db_js_content, "database.js must have loadFolders"
     assert 'function exportFolderToPdf(' in db_js_content, "database.js must have exportFolderToPdf"
     assert 'function exportFolderToPng(' in db_js_content, "database.js must have exportFolderToPng"
@@ -1190,6 +1251,111 @@ def run_tests():
     assert "paPenalty = 0;" in sc_content, "processRow must set paPenalty = 0 for Furious Focus"
     assert "paPenalty === 0) ?" not in sc_content, "Iterative attacks must not re-apply Power Attack penalty when Furious Focus is active"
     print("  [OK] Furious Focus verified: Power Attack negative attack penalties successfully removed across all melee and iterative attacks.")
+
+    # 14. Performance, HTTP caching & static file security
+    print("\n14. Testing Performance, Caching & Static File Security...")
+    import gzip as _gzip
+    PERF_PORT = 8997
+    perf_httpd = socketserver.ThreadingTCPServer(("127.0.0.1", PERF_PORT), PathMonsterDBRequestHandler)
+    perf_httpd.daemon_threads = True
+    threading.Thread(target=perf_httpd.serve_forever, daemon=True).start()
+    time.sleep(0.3)
+
+    def _get(path, headers=None, conn=None, method='GET', body=None):
+        own = conn is None
+        c = conn or http.client.HTTPConnection('127.0.0.1', PERF_PORT, timeout=20)
+        c.request(method, path, body=body, headers=headers or {})
+        r = c.getresponse()
+        data = r.read()
+        hdrs = {k.lower(): v for k, v in r.getheaders()}
+        if own:
+            c.close()
+        return r.status, hdrs, data
+
+    try:
+        # private data and server internals are never served
+        for p in ['/data/users.json', '/data/sessions.json', '/data/favorites.json', '/data/folders.json',
+                  '/data/custom_monsters.json', '/data/USERS.json', '/data/%75sers.json', '/data/',
+                  '/server/auth.py', '/main.py', '/test_all.py', '/.git/config', '/.agents/agents.md',
+                  '/html/../data/users.json', '/js/..%2f..%2fmain.py', '/css/%2e%2e/main.py']:
+            st, _, data = _get(p)
+            assert st == 404, f"{p} must not be served (got {st})"
+            assert b'password' not in data.lower()
+        st, _, _ = _get('/data/users.json', method='HEAD')
+        assert st == 404, "HEAD must not reveal private files"
+        print("  [OK] Account data, per-user data, server code and dot-folders are not served (404).")
+
+        # public files: ETag revalidation (304) and gzip that round-trips exactly
+        st, h_plain, raw = _get('/data/spells.json')
+        assert st == 200 and h_plain.get('content-encoding') is None
+        st, h_gz, gz = _get('/data/spells.json', {'Accept-Encoding': 'gzip, deflate'})
+        assert st == 200 and h_gz.get('content-encoding') == 'gzip' and _gzip.decompress(gz) == raw
+        assert 'accept-encoding' in h_gz.get('vary', '').lower()
+        assert h_gz.get('cache-control') == 'no-cache' and h_gz.get('etag')
+        st, _, data = _get('/data/spells.json', {'If-None-Match': h_gz['etag']})
+        assert st == 304 and data == b'', "unchanged file must revalidate as 304 without a body"
+        st, _, _ = _get('/data/spells.json', {'If-None-Match': '"outdated"'})
+        assert st == 200
+        print(f"  [OK] spells.json gzip {len(raw) // 1024} KB -> {len(gz) // 1024} KB; unchanged files revalidate as 304.")
+
+        # API: gzip, never cached, slim search payload
+        st, h, data = _get('/api/search?page=1&per_page=24', {'Accept-Encoding': 'gzip'})
+        payload = json.loads(_gzip.decompress(data))
+        assert st == 200 and h.get('content-encoding') == 'gzip' and 'no-store' in h.get('cache-control', '')
+        first = payload['data'][0]
+        assert not any(k.startswith('_m_') for k in first), "internal _m_ fields must not be sent"
+        assert all(k in first for k in ('_global_index', 'monster_key', 'IsFavorite'))
+        print("  [OK] API answers are gzipped, uncached, and search results omit internal _m_ fields.")
+
+        # HTTP/1.1 keep-alive, and requests with a body close their connection
+        conn = http.client.HTTPConnection('127.0.0.1', PERF_PORT, timeout=20)
+        for p in ['/css/style.css', '/js/shell.js', '/api/search?page=1&per_page=5', '/html/index.html']:
+            st, _, _ = _get(p, {'Accept-Encoding': 'gzip'}, conn=conn)
+            assert st == 200
+        st, h, _ = _get('/api/not-a-route', {'Content-Type': 'application/json'}, conn=conn, method='POST', body=b'{"a":1}')
+        assert st == 404 and h.get('connection', '').lower() == 'close'
+        conn.close()
+        print("  [OK] Keep-alive serves several requests per connection; POST/DELETE close afterwards.")
+    finally:
+        perf_httpd.shutdown()
+        perf_httpd.server_close()
+
+    # search engine: fast path must equal a plain filter, and stay fast
+    from server import data_manager as _dm
+    _dm.clear_cache()
+    t0 = time.perf_counter()
+    _dm.search_monsters('name=dragon&page=1&per_page=24')
+    _dm.SEARCH_CACHE.clear()
+    t1 = time.perf_counter()
+    _dm.search_monsters('type=undead&cr=5,6,7&page=1&per_page=24')
+    new_query_ms = (time.perf_counter() - t1) * 1000
+    assert new_query_ms < 250, f"uncached search too slow: {new_query_ms:.0f} ms"
+    full = _dm.get_filtered_monsters('type=undead&sort=cr_desc')
+    page = json.loads(_dm.search_monsters('type=undead&sort=cr_desc&page=2&per_page=10'))
+    assert page['total_count'] == len(full)
+    assert [m['monster_key'] for m in page['data']] == [m['monster_key'] for m in full[10:20]]
+    print(f"  [OK] Search: first index build {(t1 - t0) * 1000:.0f} ms, new query {new_query_ms:.1f} ms; paging matches the full list.")
+
+    # front end: shared data loader, lazy export libraries, settings cookie, mobile rules
+    with open('js/state.js', 'r', encoding='utf-8') as f:
+        state_js = f.read()
+    assert 'window.PMDBData' in state_js and 'whenIdle' in state_js
+    with open('js/script.js', 'r', encoding='utf-8') as f:
+        script_js = f.read()
+    assert "fetch('/data/" not in script_js, "script.js must load reference data through PMDBData"
+    assert "dbUrl: '/data/feats.json'" in script_js
+    for page_file in ('html/index.html', 'html/database.html'):
+        with open(page_file, 'r', encoding='utf-8') as f:
+            page_html = f.read()
+        assert 'vendor/html2canvas.min.js"></script>' not in page_html, f"{page_file}: export libs must load on demand"
+        assert 'vendor/jspdf.umd.min.js"></script>' not in page_html
+        assert "pf_ui=" in page_html and 'Storage.prototype' in page_html, f"{page_file}: settings cookie mirror missing"
+        assert "media=\"print\" onload=\"this.media='all'\"" in page_html, f"{page_file}: web fonts must not block rendering"
+        assert '../assets/logo-192.png' in page_html and '../assets/logo.png' not in page_html
+    with open('css/shell.css', 'r', encoding='utf-8') as f:
+        shell_css = f.read()
+    assert '14. TOUCH & SMALL SCREENS' in shell_css and 'max(16px, calc(16px / var(--ui-zoom, 1)))' in shell_css
+    print("  [OK] Shared data loader, on-demand PDF/PNG libraries, settings cookie, non-blocking fonts and mobile rules present.")
 
     print("\n========================================================")
     print("  ALL VERIFICATION TESTS PASSED SUCCESSFULLY! (100%) ")

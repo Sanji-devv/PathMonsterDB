@@ -5,6 +5,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabsNav = document.querySelector('.tabs-nav');
     const formContent = document.querySelector('.form-content');
 
+    // Settings > Reduce motion (or the OS setting) also turns off smooth scrolling
+    const scrollBehavior = () =>
+        (document.documentElement.getAttribute('data-ui-motion') === 'reduced' ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? 'auto' : 'smooth';
+
     function switchTab(targetId, shouldScrollToTop = true) {
         if (!targetId) return;
 
@@ -12,9 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const isTarget = b.getAttribute('data-tab') === targetId;
             b.classList.toggle('active', isTarget);
             if (isTarget && tabsNav) {
-                // Ensure active tab button is smoothly visible in horizontal scroller
+                // Ensure active tab button is visible in the horizontal scroller
                 try {
-                    b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    b.scrollIntoView({ behavior: scrollBehavior(), inline: 'center', block: 'nearest' });
                 } catch (e) {
                     b.scrollIntoView(false);
                 }
@@ -30,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (shouldScrollToTop && formContent) {
-            formContent.scrollTo({ top: 0, behavior: 'smooth' });
+            formContent.scrollTo({ top: 0, behavior: scrollBehavior() });
         }
     }
 
@@ -259,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             navigator.clipboard.writeText(text).then(() => {
                 if (window.PathMonsterDBAuth && typeof window.PathMonsterDBAuth.showToast === 'function') {
-                    window.PathMonsterDBAuth.showToast(`📋 Statblock for "${name}" copied to clipboard!`, 'success');
+                    window.PathMonsterDBAuth.showToast(`Statblock for "${name}" copied to clipboard!`, 'success');
                 } else {
                     alert('Statblock copied to clipboard!');
                 }
@@ -277,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.execCommand('copy');
             document.body.removeChild(ta);
             if (window.PathMonsterDBAuth && typeof window.PathMonsterDBAuth.showToast === 'function') {
-                window.PathMonsterDBAuth.showToast(`📋 Statblock for "${name}" copied to clipboard!`, 'success');
+                window.PathMonsterDBAuth.showToast(`Statblock for "${name}" copied to clipboard!`, 'success');
             }
         }
     }

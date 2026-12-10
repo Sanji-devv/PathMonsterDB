@@ -20,8 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const magicItemsList = document.getElementById('magic-items-list');
 
     // 1. Fetch Armor
-    fetch('/data/armor.json')
-        .then(res => res.json())
+    PMDBData.json('/data/armor.json')
         .then(data => {
             allArmor = data;
             window.allArmorsDB = data;
@@ -41,8 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(err => console.error("Error loading armor.json", err));
 
     // 2. Fetch Weapons
-    fetch('/data/weapons.json')
-        .then(res => res.json())
+    PMDBData.json('/data/weapons.json')
         .then(data => {
             allWeapons = data;
             window.allWeaponsDB = data;
@@ -64,8 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(err => console.error("Error loading weapons.json", err));
 
     // 3. Fetch Magic Items
-    fetch('/data/magic_items.json')
-        .then(res => res.json())
+    PMDBData.json('/data/magic_items.json')
         .then(data => {
             allMagicItems = data;
             window.allMagicItemsDB = data;

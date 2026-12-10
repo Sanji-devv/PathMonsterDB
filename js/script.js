@@ -1191,12 +1191,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    // Reference Databases Loading for Interactive Tooltips & Modals
-    fetch('/data/auras.json').then(r => r.json()).then(d => { window.allAurasDB = d; if (typeof updatePreview === 'function') updatePreview(); }).catch(e => console.warn('Could not load auras.json:', e));
-    fetch('/data/special_abilities.json').then(r => r.json()).then(d => { window.allSpecialAbilitiesDB = d; if (typeof updatePreview === 'function') updatePreview(); }).catch(e => console.warn('Could not load special_abilities.json:', e));
-    fetch('/data/immunities.json').then(r => r.json()).then(d => { window.allImmunitiesDB = d; if (typeof updatePreview === 'function') updatePreview(); }).catch(e => console.warn('Could not load immunities.json:', e));
-    fetch('/data/resistances.json').then(r => r.json()).then(d => { window.allResistancesDB = d; if (typeof updatePreview === 'function') updatePreview(); }).catch(e => console.warn('Could not load resistances.json:', e));
-    fetch('/data/weaknesses.json').then(r => r.json()).then(d => { window.allWeaknessesDB = d; if (typeof updatePreview === 'function') updatePreview(); }).catch(e => console.warn('Could not load weaknesses.json:', e));
+    // Reference Databases Loading for Interactive Tooltips & Modals.
+    // Each file arrives separately; the statblock is redrawn once per burst
+    // instead of once per file (it used to re-render 7+ times at startup).
+    function refreshPreviewSoon() {
+        if (refreshPreviewSoon.queued) return;
+        refreshPreviewSoon.queued = true;
+        setTimeout(() => {
+            refreshPreviewSoon.queued = false;
+            if (typeof updatePreview === 'function') updatePreview();
+        }, 40);
+    }
+    PMDBData.json('/data/auras.json').then(d => { window.allAurasDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load auras.json:', e));
+    PMDBData.json('/data/special_abilities.json').then(d => { window.allSpecialAbilitiesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load special_abilities.json:', e));
+    PMDBData.json('/data/immunities.json').then(d => { window.allImmunitiesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load immunities.json:', e));
+    PMDBData.json('/data/resistances.json').then(d => { window.allResistancesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load resistances.json:', e));
+    PMDBData.json('/data/weaknesses.json').then(d => { window.allWeaknessesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load weaknesses.json:', e));
 
     // =========================================================
     // ATTACK SYSTEM
@@ -3356,7 +3366,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let db = [];
 
         if (config.dbUrl) {
-            fetch(config.dbUrl).then(r => r.json()).then(d => {
+            PMDBData.json(config.dbUrl).then(d => {
                 db = Array.isArray(d) ? d : [];
                 if (config.activeArray === 'activeFeats') {
                     window.allFeatsDB = db;
@@ -3371,7 +3381,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (config.activeArray === 'activeWeakness') {
                     window.allWeaknessesDB = db;
                 }
-                if (typeof updatePreview === 'function') updatePreview();
+                refreshPreviewSoon();
             }).catch(e => console.error(e));
         }
 
@@ -3784,7 +3794,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setupTagSystem({
         activeArray: 'activeFeats',
-        dbUrl: 'data/feats.json',
+        dbUrl: '/data/feats.json',
         searchInputId: 'in-feat-search',
         listId: 'feat-autocomplete-list',
         containerId: 'selected-feats-container',
@@ -3801,24 +3811,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // SPELLS UI & STATBLOCK ENGINE
     // ==========================================
     window.allSpellsDB = [];
+    // spells.json is 2.8 MB: fetched once (shared with spells.js) after first paint.
     const loadSpellsDatabase = () => {
-        fetch('/data/spells.json')
-            .then(res => res.json())
+        PMDBData.json('/data/spells.json')
             .then(data => {
                 window.allSpellsDB = Array.isArray(data) ? data : [];
                 if (typeof renderSpellsPreview === 'function') renderSpellsPreview();
             })
-            .catch(() => {
-                fetch('../data/spells.json')
-                    .then(res => res.json())
-                    .then(data => {
-                        window.allSpellsDB = Array.isArray(data) ? data : [];
-                        if (typeof renderSpellsPreview === 'function') renderSpellsPreview();
-                    })
-                    .catch(err => console.warn('Could not load spells.json:', err));
-            });
+            .catch(err => console.warn('Could not load spells.json:', err));
     };
-    loadSpellsDatabase();
+    PMDBData.whenIdle(loadSpellsDatabase);
 
     window.activeSpells = window.activeSpells || {};
     const getHiddenSpellsInput = () => document.getElementById('in-spells-data') || document.getElementById('in-spells');
@@ -4468,9 +4470,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------------
     // ARMOR & SHIELD AUTOCOMPLETE
     // -------------------------------------------------------------------
-    window.allArmorsDB = [];
-    fetch('/data/armor.json')
-        .then(res => res.json())
+    window.allArmorsDB = window.allArmorsDB || [];
+    PMDBData.json('/data/armor.json')
         .then(data => {
             window.allArmorsDB = data;
 
@@ -4493,9 +4494,8 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(err => console.error('Could not load armor.json:', err));
 
     // Also build weapon datalist for melee/ranged attack rows
-    window.allWeaponsDB = [];
-    fetch('/data/weapons.json')
-        .then(res => res.json())
+    window.allWeaponsDB = window.allWeaponsDB || [];
+    PMDBData.json('/data/weapons.json')
         .then(data => {
             window.allWeaponsDB = data;
 

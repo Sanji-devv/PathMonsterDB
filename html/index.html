@@ -8,16 +8,44 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
-        rel="stylesheet">
-    <link rel="icon" type="image/png" href="../assets/logo.png">
-    <link rel="stylesheet" href="../css/style.css?v=10">
+    <!-- Web fonts load without blocking the first paint (offline: the page still opens at once) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"></noscript>
+    <link rel="icon" type="image/png" href="../assets/logo-64.png">
+    <link rel="stylesheet" href="../css/style.css?v=11">
     <link rel="stylesheet" href="../css/themes.css?v=8">
-    <link rel="stylesheet" href="../css/shell.css?v=6">
+    <link rel="stylesheet" href="../css/shell.css?v=9">
 
     <script>
-        // Track last visited page and apply saved theme immediately
+        // Display settings are mirrored into one small first-party cookie (pf_ui,
+        // ~300 bytes). When localStorage is empty (site storage cleared, a new
+        // browser profile with the cookie synced) they are restored from it
+        // before anything reads them, so the page still opens as you left it.
+        (function () {
+            var KEYS = { t: 'pf_creator_theme', s: 'pf_ui_scale', p: 'pf_ui_prefs', u: 'pf_app_ui_theme', f: 'pf_creator_font', fs: 'pf_creator_font_size', z: 'pf_creator_scale' };
+            var ls, names = {}, k;
+            try { ls = window.localStorage; ls.getItem('x'); } catch (e) { return; }
+            for (k in KEYS) names[KEYS[k]] = 1;
+            function readCookie() {
+                var m = document.cookie.match(/(?:^|;\s*)pf_ui=([^;]*)/);
+                if (!m) return {};
+                try { return JSON.parse(decodeURIComponent(m[1])) || {}; } catch (e) { return {}; }
+            }
+            function writeCookie() {
+                var o = {}, v, key;
+                for (key in KEYS) { v = ls.getItem(KEYS[key]); if (v !== null && v.length < 200) o[key] = v; }
+                var s = encodeURIComponent(JSON.stringify(o));
+                if (s.length < 3000) document.cookie = 'pf_ui=' + s + '; path=/; max-age=31536000; SameSite=Lax';
+            }
+            var saved = readCookie();
+            for (k in KEYS) if (ls.getItem(KEYS[k]) === null && typeof saved[k] === 'string') ls.setItem(KEYS[k], saved[k]);
+            var proto = Storage.prototype, set = proto.setItem, del = proto.removeItem, clr = proto.clear;
+            proto.setItem = function (key, val) { set.call(this, key, val); if (this === ls && names[key]) writeCookie(); };
+            proto.removeItem = function (key) { del.call(this, key); if (this === ls && names[key]) writeCookie(); };
+            proto.clear = function () { clr.call(this); if (this === ls) writeCookie(); };
+            writeCookie();
+        })();        // Track last visited page and apply saved theme immediately
         try {
             localStorage.setItem('pathgm_last_page', '/html/index.html');
             document.cookie = "pathgm_last_page=/html/index.html; path=/; max-age=31536000; SameSite=Lax";
@@ -59,8 +87,6 @@
         } catch (e) { }
     </script>
 
-    <script src="../js/vendor/html2canvas.min.js"></script>
-    <script src="../js/vendor/jspdf.umd.min.js"></script>
 </head>
 
 <body class="shell page-creator">
@@ -68,7 +94,7 @@
     <header class="app-header">
         <div class="header-left">
             <a href="index.html" class="brand-container" title="PathMonsterDB Home">
-                <img src="../assets/logo.png" alt="PathMonsterDB Logo" class="brand-logo-img">
+                <img src="../assets/logo-192.png" alt="PathMonsterDB Logo" class="brand-logo-img" width="192" height="192" decoding="async">
                 <span class="brand-text">
                     <span class="brand-name">PathMonsterDB</span>
                     <span class="brand-sub">Pathfinder 1e Forge</span>
@@ -151,7 +177,7 @@
     <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Actions Menu">
         <div class="mobile-drawer-header">
             <div class="mobile-drawer-brand">
-                <img src="../assets/logo.png" alt="PathMonsterDB Logo" class="brand-logo-img">
+                <img src="../assets/logo-192.png" alt="PathMonsterDB Logo" class="brand-logo-img" width="192" height="192" decoding="async">
                 <span class="brand-name">PathMonsterDB</span>
             </div>
             <button type="button" id="btn-close-mobile-drawer" class="mobile-drawer-close"
@@ -1421,14 +1447,14 @@
     <datalist id="ranged-weapons-list"></datalist>
     <datalist id="magic-items-list"></datalist>
     <!-- Application Scripts -->
-    <script src="../js/state.js?v=8"></script>
-    <script src="../js/ui.js?v=8"></script>
+    <script src="../js/state.js?v=9"></script>
+    <script src="../js/ui.js?v=10"></script>
     <script src="../js/mechanics.js?v=8"></script>
-    <script src="../js/spells.js?v=8"></script>
-    <script src="../js/inventory.js?v=8"></script>
-    <script src="../js/auth.js?v=8"></script>
-    <script src="../js/templates.js?v=1"></script>
-    <script src="../js/script.js?v=12"></script>
+    <script src="../js/spells.js?v=9"></script>
+    <script src="../js/inventory.js?v=9"></script>
+    <script src="../js/auth.js?v=11"></script>
+    <script src="../js/templates.js?v=2"></script>
+    <script src="../js/script.js?v=13"></script>
     <script src="../js/shell.js?v=5"></script>
 </body>
 

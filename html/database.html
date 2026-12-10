@@ -5,19 +5,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>PathMonsterDB | Pathfinder 1e Monster Database</title>
-    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="icon" type="image/png" href="../assets/logo-64.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css?v=9">
+    <!-- Web fonts load without blocking the first paint (offline: the page still opens at once) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+    <link rel="stylesheet" href="../css/style.css?v=11">
     <link rel="stylesheet" href="../css/themes.css?v=8">
-    <script src="../js/vendor/html2canvas.min.js"></script>
-    <script src="../js/vendor/jspdf.umd.min.js"></script>
 
     <script>
-        // Track last visited page and apply saved theme immediately
+        // Display settings are mirrored into one small first-party cookie (pf_ui,
+        // ~300 bytes). When localStorage is empty (site storage cleared, a new
+        // browser profile with the cookie synced) they are restored from it
+        // before anything reads them, so the page still opens as you left it.
+        (function () {
+            var KEYS = { t: 'pf_creator_theme', s: 'pf_ui_scale', p: 'pf_ui_prefs', u: 'pf_app_ui_theme', f: 'pf_creator_font', fs: 'pf_creator_font_size', z: 'pf_creator_scale' };
+            var ls, names = {}, k;
+            try { ls = window.localStorage; ls.getItem('x'); } catch (e) { return; }
+            for (k in KEYS) names[KEYS[k]] = 1;
+            function readCookie() {
+                var m = document.cookie.match(/(?:^|;\s*)pf_ui=([^;]*)/);
+                if (!m) return {};
+                try { return JSON.parse(decodeURIComponent(m[1])) || {}; } catch (e) { return {}; }
+            }
+            function writeCookie() {
+                var o = {}, v, key;
+                for (key in KEYS) { v = ls.getItem(KEYS[key]); if (v !== null && v.length < 200) o[key] = v; }
+                var s = encodeURIComponent(JSON.stringify(o));
+                if (s.length < 3000) document.cookie = 'pf_ui=' + s + '; path=/; max-age=31536000; SameSite=Lax';
+            }
+            var saved = readCookie();
+            for (k in KEYS) if (ls.getItem(KEYS[k]) === null && typeof saved[k] === 'string') ls.setItem(KEYS[k], saved[k]);
+            var proto = Storage.prototype, set = proto.setItem, del = proto.removeItem, clr = proto.clear;
+            proto.setItem = function (key, val) { set.call(this, key, val); if (this === ls && names[key]) writeCookie(); };
+            proto.removeItem = function (key) { del.call(this, key); if (this === ls && names[key]) writeCookie(); };
+            proto.clear = function () { clr.call(this); if (this === ls) writeCookie(); };
+            writeCookie();
+        })();        // Track last visited page and apply saved theme immediately
         try {
             localStorage.setItem('pathgm_last_page', '/html/database.html');
             document.cookie = "pathgm_last_page=/html/database.html; path=/; max-age=31536000; SameSite=Lax";
@@ -45,7 +71,7 @@
             }
         } catch (e) { }
     </script>
-    <link rel="stylesheet" href="../css/shell.css?v=6">
+    <link rel="stylesheet" href="../css/shell.css?v=9">
 </head>
 
 <body class="shell page-bestiary">
@@ -53,7 +79,7 @@
     <header class="app-header">
         <div class="header-left">
             <a href="index.html" class="brand-container" title="PathMonsterDB Home">
-                <img src="../assets/logo.png" alt="PathMonsterDB Logo" class="brand-logo-img">
+                <img src="../assets/logo-192.png" alt="PathMonsterDB Logo" class="brand-logo-img" width="192" height="192" decoding="async">
                 <span class="brand-text">
                     <span class="brand-name">PathMonsterDB</span>
                     <span class="brand-sub">Pathfinder 1e Forge</span>
@@ -106,7 +132,7 @@
     <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Actions Menu">
         <div class="mobile-drawer-header">
             <div class="mobile-drawer-brand">
-                <img src="../assets/logo.png" alt="PathMonsterDB Logo" class="brand-logo-img">
+                <img src="../assets/logo-192.png" alt="PathMonsterDB Logo" class="brand-logo-img" width="192" height="192" decoding="async">
                 <span class="brand-name">PathMonsterDB</span>
             </div>
             <button type="button" id="btn-close-mobile-drawer" class="mobile-drawer-close"
@@ -119,15 +145,15 @@
                 <div class="mobile-drawer-heading">Navigation</div>
                 <div class="mobile-nav-links">
                     <a href="index.html?new=1" class="mobile-nav-link" style="color: #34d399;">
-                        <span class="nav-icon">➕</span>
+                        <span class="nav-icon" data-ico="plus"></span>
                         <span>Create New Monster</span>
                     </a>
                     <a href="index.html" class="mobile-nav-link">
-                        <span class="nav-icon">⚔️</span>
+                        <span class="nav-icon" data-ico="sword"></span>
                         <span>Monster Creator</span>
                     </a>
                     <a href="database.html" class="mobile-nav-link active">
-                        <span class="nav-icon">📚</span>
+                        <span class="nav-icon" data-ico="book"></span>
                         <span>Monster Database</span>
                     </a>
                 </div>
@@ -137,15 +163,15 @@
             <div class="mobile-drawer-section">
                 <div class="mobile-drawer-heading">Database Actions</div>
                 <div class="mobile-actions-grid" style="grid-template-columns: 1fr;">
-                    <button type="button" id="mob-btn-export-db-json" class="mob-btn mob-btn-emerald"
+                    <button type="button" id="mob-btn-export-db-json" class="mob-btn mob-btn-emerald" data-ico="download"
                         style="justify-content: center;">Export All (JSON)</button>
-                    <button type="button" id="mob-btn-import-db-json" class="mob-btn mob-btn-blue"
+                    <button type="button" id="mob-btn-import-db-json" class="mob-btn mob-btn-blue" data-ico="upload"
                         style="justify-content: center;">Import All (JSON)</button>
-                    <button type="button" id="mob-btn-settings" class="mob-btn mob-btn-subtle"
+                    <button type="button" id="mob-btn-settings" class="mob-btn mob-btn-subtle" data-ico="sliders"
                         style="justify-content: center;"
-                        onclick="if(window.openSettingsModal) window.openSettingsModal();">⚙️ Settings</button>
-                    <button type="button" id="mob-btn-reset-filters" class="mob-btn mob-btn-subtle"
-                        style="justify-content: center;">🔄 Reset All Filters</button>
+                        onclick="if(window.openSettingsModal) window.openSettingsModal();">Settings</button>
+                    <button type="button" id="mob-btn-reset-filters" class="mob-btn mob-btn-subtle" data-ico="refresh"
+                        style="justify-content: center;">Reset All Filters</button>
                 </div>
             </div>
 
@@ -171,7 +197,7 @@
                 <!-- Top Row: Compendium Title & Dynamic Scrollable Pills Carousel -->
                 <div class="folder-hub-header-row">
                     <div class="folder-hub-brand">
-                        <span class="hub-emblem">📂</span>
+                        <span class="hub-emblem" data-ico="folder" aria-hidden="true"></span>
                         <div class="hub-titles">
                             <span class="hub-main-title">COLLECTIONS</span>
                         </div>
@@ -189,13 +215,12 @@
                         <div class="folder-select-custom-wrapper">
                             <select id="select-active-folder" class="folder-select-sleek"
                                 title="Filter monsters by folder">
-                                <option value=""> All Monsters</option>
+                                <option value="">All Monsters</option>
                                 <!-- Populated dynamically -->
                             </select>
                         </div>
-                        <button type="button" id="btn-create-folder" class="btn-create-folder-sleek"
+                        <button type="button" id="btn-create-folder" class="btn-create-folder-sleek" data-ico="plus"
                             title="Create a new folder to organize monsters">
-                            <span class="btn-plus">➕</span>
                             <span class="btn-text">New Folder</span>
                         </button>
                     </div>
@@ -205,7 +230,7 @@
                 <div class="folder-active-banner" id="folder-active-actions" style="display: none;">
                     <div class="banner-left-meta">
                         <div class="banner-folder-badge">
-                            <span class="badge-icon" id="active-folder-badge-icon">📁</span>
+                            <span class="badge-icon" id="active-folder-badge-icon" data-ico="globe" aria-hidden="true"></span>
                             <span class="badge-folder-name" id="active-folder-name-text">Folder Name</span>
                             <span class="badge-folder-count" id="active-folder-count-text">(0 monsters)</span>
                         </div>
@@ -215,40 +240,39 @@
                     <div class="banner-right-actions">
                         <!-- Export Options Suite -->
                         <div class="banner-action-group export-suite">
-                            <span class="group-label">EXPORT:</span>
+                            <span class="group-label">Export</span>
                             <button type="button" id="btn-folder-export-pdf" class="btn-banner-action btn-banner-pdf"
                                 title="Download each monster in this folder as a separate A4 PDF">
-                                <span class="btn-action-icon">📄</span>
+                                <span class="btn-action-icon" data-ico="file" aria-hidden="true"></span>
                                 <span class="btn-action-name">PDF</span>
-                                <span class="btn-action-tag">Separate</span>
+                                <span class="btn-action-tag">Per monster</span>
                             </button>
                             <button type="button" id="btn-folder-export-png" class="btn-banner-action btn-banner-png"
                                 title="Download each monster in this folder as a separate PNG image">
-                                <span class="btn-action-icon">🖼️</span>
+                                <span class="btn-action-icon" data-ico="image" aria-hidden="true"></span>
                                 <span class="btn-action-name">PNG</span>
-                                <span class="btn-action-tag">Image</span>
+                                <span class="btn-action-tag">Per monster</span>
                             </button>
                             <button type="button" id="btn-folder-export-json" class="btn-banner-action btn-banner-json"
                                 title="Download each monster in this folder as a separate JSON file">
-                                <span class="btn-action-icon">📥</span>
+                                <span class="btn-action-icon" data-ico="braces" aria-hidden="true"></span>
                                 <span class="btn-action-name">JSON</span>
-                                <span class="btn-action-tag">Data</span>
+                                <span class="btn-action-tag">Per monster</span>
                             </button>
                         </div>
 
                         <!-- Management Options -->
                         <div class="banner-action-group mgmt-suite" id="folder-mgmt-suite">
-                            <button type="button" id="btn-folder-rename" class="btn-banner-action btn-banner-subtle"
+                            <button type="button" id="btn-folder-rename" class="btn-banner-action btn-banner-subtle" data-ico="edit"
                                 title="Rename this folder">
-                                ✏️ Rename
+                                Rename
                             </button>
-                            <button type="button" id="btn-folder-delete" class="btn-banner-action btn-banner-danger"
+                            <button type="button" id="btn-folder-delete" class="btn-banner-action btn-banner-danger" data-ico="trash"
                                 title="Delete this folder">
-                                🗑️ Delete
+                                Delete
                             </button>
-                            <button type="button" id="btn-folder-clear" class="btn-banner-action btn-banner-close"
+                            <button type="button" id="btn-folder-clear" class="btn-banner-action btn-banner-close" data-ico="x" aria-label="Exit folder view"
                                 title="Exit folder view and show all monsters">
-                                ✖
                             </button>
                         </div>
                     </div>
@@ -290,9 +314,9 @@
             </div>
 
             <div class="pagination">
-                <button id="btn-prev">⬅ Previous</button>
+                <button id="btn-prev" data-ico="arrow-left">Previous</button>
                 <span id="page-info">Page 1 of ?</span>
-                <button id="btn-next">Next ➡</button>
+                <button id="btn-next" class="ico-after" data-ico="arrow-right">Next</button>
             </div>
         </div>
     </div>
@@ -305,19 +329,55 @@
 
         <!-- Header -->
         <div class="fp-header">
-            <div class="fp-header-title">
+            <div class="fp-header-title" data-ico="filter">
                 Advanced Filters
                 <span class="fp-active-count" id="fp-active-count">0 active</span>
             </div>
-            <button type="button" class="fp-close-btn" id="fp-close-btn" title="Close">✕</button>
+            <button type="button" class="fp-close-btn" id="fp-close-btn" title="Close" aria-label="Close" data-ico="x"></button>
         </div>
 
         <!-- Body -->
         <div class="fp-body">
 
+            <!-- Category (first: the most used filter) -->
+            <div class="fp-section">
+                <div class="fp-section-label" data-ico="layers">Category</div>
+                <div class="fp-chips" id="fp-chips-category">
+                    <label class="fp-chip"><input type="checkbox" value="favorites"><span class="fp-chip-label">Favorites</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="my_monsters"><span class="fp-chip-label">My Monsters</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="my_private"><span class="fp-chip-label">My Private</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="custom"><span class="fp-chip-label">Custom</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="public_custom"><span class="fp-chip-label">Public Custom</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="official_monster"><span class="fp-chip-label">Official</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="official_npc"><span class="fp-chip-label">NPCs</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="unique_monster"><span class="fp-chip-label">Unique</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="mythic_monster"><span class="fp-chip-label">Mythic</span></label>
+                    <label class="fp-chip"><input type="checkbox" value="3pp_monster"><span class="fp-chip-label">3rd Party</span></label>
+                </div>
+            </div>
+
+            <!-- Sort order (second) -->
+            <div class="fp-section">
+                <div class="fp-section-label" data-ico="sliders">Sort Order</div>
+                <div class="fp-sort-options" id="fp-sort-chips" role="radiogroup" aria-label="Sort order">
+                    <label class="fp-chip"><input type="radio" name="fp-sort-opt" value="default"><span class="fp-chip-label">Name A–Z</span></label>
+                    <label class="fp-chip"><input type="radio" name="fp-sort-opt" value="name_desc"><span class="fp-chip-label">Name Z–A</span></label>
+                    <label class="fp-chip"><input type="radio" name="fp-sort-opt" value="cr_asc"><span class="fp-chip-label">CR low–high</span></label>
+                    <label class="fp-chip"><input type="radio" name="fp-sort-opt" value="cr_desc"><span class="fp-chip-label">CR high–low</span></label>
+                    <label class="fp-chip"><input type="radio" name="fp-sort-opt" value="newest"><span class="fp-chip-label">Newest</span></label>
+                </div>
+                <select id="fp-sort" class="fp-select" hidden aria-hidden="true" tabindex="-1">
+                    <option value="default">Name A–Z</option>
+                    <option value="name_desc">Name Z–A</option>
+                    <option value="cr_asc">CR low to high</option>
+                    <option value="cr_desc">CR high to low</option>
+                    <option value="newest">Newest first</option>
+                </select>
+            </div>
+
             <!-- CR -->
             <div class="fp-section">
-                <div class="fp-section-label">Challenge Rating (CR)</div>
+                <div class="fp-section-label" data-ico="stats">Challenge Rating (CR)</div>
                 <div class="fp-chips cr-chips" id="fp-chips-cr">
                     <!-- populated by JS -->
                 </div>
@@ -325,7 +385,7 @@
 
             <!-- Type -->
             <div class="fp-section">
-                <div class="fp-section-label">Creature Type</div>
+                <div class="fp-section-label" data-ico="core">Creature Type</div>
                 <div class="fp-chips" id="fp-chips-type">
                     <label class="fp-chip"><input type="checkbox" value="aberration"><span class="fp-chip-label">Aberration</span></label>
                     <label class="fp-chip"><input type="checkbox" value="animal"><span class="fp-chip-label">Animal</span></label>
@@ -345,7 +405,7 @@
 
             <!-- Size -->
             <div class="fp-section">
-                <div class="fp-section-label">Size</div>
+                <div class="fp-section-label" data-ico="type">Size</div>
                 <div class="fp-chips" id="fp-chips-size">
                     <label class="fp-chip"><input type="checkbox" value="fine"><span class="fp-chip-label">Fine</span></label>
                     <label class="fp-chip"><input type="checkbox" value="diminutive"><span class="fp-chip-label">Diminutive</span></label>
@@ -361,7 +421,7 @@
 
             <!-- Alignment -->
             <div class="fp-section">
-                <div class="fp-section-label">Alignment</div>
+                <div class="fp-section-label" data-ico="shield">Alignment</div>
                 <div class="fp-chips" id="fp-chips-alignment">
                     <label class="fp-chip"><input type="checkbox" value="lg"><span class="fp-chip-label">LG</span></label>
                     <label class="fp-chip"><input type="checkbox" value="ng"><span class="fp-chip-label">NG</span></label>
@@ -377,7 +437,7 @@
 
             <!-- Environment -->
             <div class="fp-section">
-                <div class="fp-section-label">Environment</div>
+                <div class="fp-section-label" data-ico="globe">Environment</div>
                 <div class="fp-chips" id="fp-chips-environment">
                     <label class="fp-chip"><input type="checkbox" value="aquatic"><span class="fp-chip-label">Aquatic</span></label>
                     <label class="fp-chip"><input type="checkbox" value="desert"><span class="fp-chip-label">Desert</span></label>
@@ -394,41 +454,12 @@
                 </div>
             </div>
 
-            <!-- Category -->
-            <div class="fp-section">
-                <div class="fp-section-label">Category</div>
-                <div class="fp-chips" id="fp-chips-category">
-                    <label class="fp-chip"><input type="checkbox" value="favorites"><span class="fp-chip-label">Favorites</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="custom"><span class="fp-chip-label">Custom</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="my_monsters"><span class="fp-chip-label">My Monsters</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="my_private"><span class="fp-chip-label">My Private</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="public_custom"><span class="fp-chip-label">Public Custom</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="official_monster"><span class="fp-chip-label">Official</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="official_npc"><span class="fp-chip-label">NPCs</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="unique_monster"><span class="fp-chip-label">Unique</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="mythic_monster"><span class="fp-chip-label">Mythic</span></label>
-                    <label class="fp-chip"><input type="checkbox" value="3pp_monster"><span class="fp-chip-label">3rd Party</span></label>
-                </div>
-            </div>
-
-            <!-- Sort -->
-            <div class="fp-section">
-                <div class="fp-section-label">Sort Order</div>
-                <select id="fp-sort" class="fp-select">
-                    <option value="default">Alphabetical (A-Z)</option>
-                    <option value="newest">Newest First</option>
-                    <option value="cr_desc">CR (Highest to Lowest)</option>
-                    <option value="cr_asc">CR (Lowest to Highest)</option>
-                    <option value="name_desc">Alphabetical (Z-A)</option>
-                </select>
-            </div>
-
         </div><!-- /.fp-body -->
 
         <!-- Footer -->
         <div class="fp-footer">
-            <button type="button" id="fp-btn-apply">Apply Filters</button>
-            <button type="button" id="fp-btn-clear-all">Clear All</button>
+            <button type="button" id="fp-btn-apply" data-ico="check">Show results</button>
+            <button type="button" id="fp-btn-clear-all" data-ico="refresh">Clear all</button>
         </div>
     </div><!-- /#filter-panel -->
 
@@ -721,9 +752,9 @@
             style="max-width: 440px; background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(242, 202, 80, 0.4); border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.85); backdrop-filter: blur(12px);">
             <div class="info-modal-header"
                 style="border-bottom: 1px solid rgba(255,255,255,0.12); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
-                <h3 id="modal-folder-title"
+                <h3 id="modal-folder-title" data-ico="folder"
                     style="font-family: 'Cinzel', serif; font-size: 1.15rem; color: #fcd34d; margin: 0; display: flex; align-items: center; gap: 8px;">
-                    📁 New Folder
+                    New Folder
                 </h3>
                 <button type="button" id="btn-close-folder-modal" class="info-modal-close"
                     style="color: #94a3b8; font-size: 24px; background: none; border: none; cursor: pointer; line-height: 1;">&times;</button>
@@ -753,7 +784,7 @@
             <!-- Modal Header -->
             <div class="info-modal-header assign-modal-header">
                 <div class="assign-header-title-box">
-                    <span class="assign-header-icon">📁</span>
+                    <span class="assign-header-icon" data-ico="folder" aria-hidden="true"></span>
                     <div>
                         <h3 class="assign-header-title">Folder Management</h3>
                         <span class="assign-header-sub">Manage Folders for Monster</span>
@@ -780,15 +811,15 @@
 
                 <!-- Inline Quick Create Folder Bar (No Prompt!) -->
                 <div class="assign-quick-create-section">
-                    <label class="assign-section-label">⚡ Quickly Create and Assign a Folder:</label>
+                    <label class="assign-section-label" data-ico="bolt">Create a new folder and add this monster</label>
                     <form id="assign-quick-create-form" class="assign-quick-form" onsubmit="return false;">
                         <div class="assign-input-group">
-                            <span class="assign-input-icon">📁</span>
+                            <span class="assign-input-icon" data-ico="folder" aria-hidden="true"></span>
                             <input type="text" id="input-assign-new-folder" class="assign-quick-input"
                                 placeholder="Enter a new folder name... (e.g. Campaign Bosses)" maxlength="50" autocomplete="off">
                             <button type="button" id="btn-assign-quick-clear" class="assign-clear-search-btn" title="Clear" style="display: none; margin-right: 8px;">&times;</button>
-                            <button type="submit" id="btn-assign-quick-add" class="btn-assign-add" title="You can also press Enter">
-                                <span>➕ Create &amp; Assign</span>
+                            <button type="submit" id="btn-assign-quick-add" class="btn-assign-add" data-ico="plus" title="You can also press Enter">
+                                <span>Create &amp; Add</span>
                             </button>
                         </div>
                     </form>
@@ -797,7 +828,7 @@
                 <!-- Search & Quick Selection Toolbar -->
                 <div class="assign-tools-bar">
                     <div class="assign-search-box">
-                        <span class="assign-search-icon">🔍</span>
+                        <span class="assign-search-icon" data-ico="search" aria-hidden="true"></span>
                         <input type="text" id="assign-folder-search-input" class="assign-search-input"
                             placeholder="Search folders..." autocomplete="off">
                         <button type="button" id="btn-assign-clear-search" class="assign-clear-search-btn" title="Clear search" style="display: none;">&times;</button>
@@ -820,9 +851,9 @@
                 <!-- Modal Footer -->
                 <div class="assign-modal-footer">
                     <!-- Keep btn-assign-new-folder accessible for backwards compatibility -->
-                    <button type="button" id="btn-assign-new-folder" class="btn-hdr btn-hdr-blue assign-legacy-btn" style="display: none;">➕ New Folder</button>
-                    <button type="button" id="btn-assign-done" class="btn-hdr btn-hdr-emerald assign-done-btn">
-                        <span>✓ Completed</span>
+                    <button type="button" id="btn-assign-new-folder" class="btn-hdr btn-hdr-blue assign-legacy-btn" style="display: none;">New Folder</button>
+                    <button type="button" id="btn-assign-done" class="btn-hdr btn-hdr-emerald assign-done-btn" data-ico="check">
+                        <span>Done</span>
                     </button>
                 </div>
             </div>
@@ -834,17 +865,17 @@
         <div class="info-modal-content"
             style="max-width: 480px; background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(242, 202, 80, 0.5); border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,0.9); backdrop-filter: blur(14px); text-align: center;">
             <div class="info-modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.12); padding: 16px 20px;">
-                <h3 id="pdf-progress-modal-title"
+                <h3 id="pdf-progress-modal-title" data-ico="download"
                     style="font-family: 'Cinzel', serif; font-size: 1.25rem; color: #fcd34d; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px;">
-                    📄 Exporting Monster Files
+                    Exporting Monster Files
                 </h3>
             </div>
             <div class="info-modal-body" style="padding: 24px 20px; color: #e2e8f0;">
-                <div style="font-size: 2.2rem; margin-bottom: 12px;">⏳</div>
+                <div class="pdf-progress-spinner" aria-hidden="true"></div>
                 <h4 id="pdf-progress-folder-title"
                     style="margin: 0 0 8px 0; color: #38bdf8; font-size: 1.15rem; font-weight: 700;">Folder Name</h4>
                 <div id="pdf-progress-dir-badge" style="display: none; margin: 0 auto 12px auto; max-width: 90%; font-size: 12px; color: #6ee7b7; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 5px 12px; border-radius: 20px; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
-                    📂 Destination: <span id="pdf-progress-dir-name">-</span>
+                    Saving to <span id="pdf-progress-dir-name">-</span>
                 </div>
                 <p id="pdf-progress-status" style="margin: 0 0 16px 0; color: #94a3b8; font-size: 13.5px;">Initializing
                     files...</p>
@@ -869,10 +900,10 @@
         style="position: fixed; left: 0; top: 0; width: 794px; min-height: 1123px; z-index: -99999; pointer-events: none; opacity: 0.01; visibility: visible; box-sizing: border-box; background: #fff;">
     </div>
 
-    <script src="../js/state.js?v=8"></script>
-    <script src="../js/auth.js?v=8"></script>
-    <script src="../js/ui.js?v=8"></script>
-    <script src="../js/database.js?v=10"></script>
+    <script src="../js/state.js?v=9"></script>
+    <script src="../js/auth.js?v=11"></script>
+    <script src="../js/ui.js?v=10"></script>
+    <script src="../js/database.js?v=11"></script>
     <script src="../js/shell.js?v=5"></script>
 </body>
 

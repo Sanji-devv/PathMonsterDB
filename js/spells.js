@@ -6,14 +6,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!searchInput || !autocompleteList) return;
 
-    // Fetch spells
-    fetch('/data/spells.json')
-        .then(res => res.json())
+    // Spells (2.8 MB) are only needed for the autocomplete: load them once the page is idle
+    PMDBData.whenIdle(() => PMDBData.json('/data/spells.json')
         .then(data => {
             allSpells = data;
             window.allSpellsDB = data;
         })
-        .catch(err => console.error("Error loading spells:", err));
+        .catch(err => console.error("Error loading spells:", err)));
 
     searchInput.addEventListener('input', (e) => {
         const val = (e.target.value || '').toLowerCase().trim();

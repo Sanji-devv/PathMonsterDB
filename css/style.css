@@ -2333,6 +2333,247 @@ select {
     color: #34d399;
 }
 
+/* --- Account modal: shared pieces (username-only sign-up, optional e-mail) --- */
+.auth-modal-card {
+    max-height: calc(94vh / var(--ui-zoom, 1));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+}
+
+.auth-input-wrapper { position: relative; }
+
+.auth-input-wrapper .auth-btn-pwd-toggle {
+    position: static;
+    margin-right: -4px;
+}
+
+.auth-modal-logo {
+    display: block;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px auto;
+    border-radius: 12px;
+    border: 1px solid rgba(242, 202, 80, 0.4);
+    box-shadow: 0 0 16px rgba(242, 202, 80, 0.35);
+}
+
+.auth-field label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.auth-optional-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #a1a1aa;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.auth-field-hint {
+    margin: 5px 0 0 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #8b8b95;
+}
+
+.auth-match-hint:empty { display: none; }
+.auth-match-hint.is-ok { color: #34d399; }
+.auth-match-hint.is-bad { color: #f87171; }
+
+.auth-switch-hint {
+    margin: 12px 0 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: #a1a1aa;
+}
+
+.auth-btn-inline {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--primary, #d4af37);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-btn-inline:hover { text-decoration: underline; }
+
+.auth-btn-submit:disabled,
+.auth-btn-secondary:disabled {
+    cursor: wait;
+    transform: none;
+}
+
+.auth-btn-spinner {
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+/* Account view */
+.auth-account-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.auth-account-avatar {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #d4af37, #b8860b);
+    color: #111111;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.auth-account-meta { min-width: 0; }
+
+.auth-account-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.auth-account-email {
+    font-size: 12px;
+    color: #a1a1aa;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.auth-account-email.is-empty { font-style: italic; }
+
+.auth-section {
+    padding: 14px 0 4px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.auth-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #d0c5af;
+}
+
+.auth-section .auth-field-hint { margin-bottom: 10px; }
+.auth-section .auth-field { margin-bottom: 10px; }
+
+.auth-hidden-username {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.auth-btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.auth-btn-secondary,
+.auth-btn-ghost,
+.auth-btn-logout {
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-btn-secondary {
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: var(--primary, #d4af37);
+}
+
+.auth-btn-secondary:hover { background: rgba(212, 175, 55, 0.24); }
+
+.auth-btn-ghost {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #a1a1aa;
+}
+
+.auth-btn-ghost:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+
+.auth-btn-logout {
+    width: 100%;
+    margin-top: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #f87171;
+}
+
+.auth-btn-logout:hover { background: rgba(239, 68, 68, 0.2); color: #ffffff; }
+
+/* User dropdown additions */
+.user-dropdown-email {
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 220px;
+}
+
+.user-dropdown-item.btn-account-action { color: #d0c5af; }
+
+.user-dropdown-item.btn-account-action:hover {
+    background: rgba(212, 175, 55, 0.14);
+    color: #ffffff;
+}
+
+body.ui-light .auth-account-name { color: #0f172a; }
+body.ui-light .auth-section { border-top-color: #e2e8f0; }
+body.ui-light .auth-section-title { color: #334155; }
+body.ui-light .auth-field-hint,
+body.ui-light .auth-switch-hint,
+body.ui-light .auth-account-email { color: #64748b; }
+body.ui-light .auth-optional-tag { border-color: #cbd5e1; color: #64748b; }
+body.ui-light .auth-btn-ghost { border-color: #cbd5e1; color: #475569; }
+body.ui-light .auth-btn-ghost:hover { color: #0f172a; border-color: #94a3b8; }
+
 /* Toast Notifications */
 .pathgm-toast {
     position: fixed;

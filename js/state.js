@@ -1,5 +1,30 @@
 // Centralized state management for Pathfinder Master Sheet
 
+// Shared loader for the static reference data (/data/*.json). Several modules
+// need the same files (armor, weapons, spells...); each file is now downloaded
+// and parsed once per page. Repeat visits are answered by the browser's HTTP
+// cache (the server sends ETags, an unchanged file costs a 304 with no body).
+window.PMDBData = window.PMDBData || (function () {
+    const memo = new Map();
+    function json(url) {
+        if (!memo.has(url)) {
+            const p = fetch(url).then(r => {
+                if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
+                return r.json();
+            });
+            p.catch(() => memo.delete(url)); // a failed load may be retried later
+            memo.set(url, p);
+        }
+        return memo.get(url);
+    }
+    // Run non-urgent work once the page is idle (big files such as spells.json).
+    function whenIdle(fn, timeout) {
+        if ('requestIdleCallback' in window) requestIdleCallback(() => fn(), { timeout: timeout || 2500 });
+        else setTimeout(fn, 300);
+    }
+    return { json, whenIdle };
+})();
+
 window.CharacterState = {
     spells: [],
     inventory: {

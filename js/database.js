@@ -132,6 +132,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (badge) { badge.textContent = n; badge.classList.toggle('visible', n > 0); }
         if (fpCount) { fpCount.textContent = `${n} active`; fpCount.classList.toggle('has-filters', n > 0); }
         if (toggleBtn) toggleBtn.classList.toggle('has-filters', n > 0);
+        qfSync();
+    }
+
+    // Quick filter bar (category chips + sort) and the panel's sort chips mirror fpState
+    function fpSyncSortChips() {
+        const fpSort = document.getElementById('fp-sort');
+        const val = fpSort ? fpSort.value : 'default';
+        document.querySelectorAll('#fp-sort-chips input[type=radio]').forEach(r => { r.checked = r.value === val; });
+    }
+    function qfSync() {
+        document.querySelectorAll('#qf-category .qf-chip').forEach(b => {
+            const v = b.dataset.cat;
+            const on = v ? fpState.category.includes(v) : fpState.category.length === 0;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const qs = document.getElementById('quick-sort');
+        if (qs) qs.value = fpState.sort || 'default';
     }
 
     // Render active filter tags below the search bar
@@ -142,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const addTag = (label, field, value) => {
             const tag = document.createElement('div');
             tag.className = 'aft';
-            tag.innerHTML = `${label} <span class="aft-remove" title="Remove" data-field="${field}" data-value="${value}">✕</span>`;
+            tag.innerHTML = `${label} <span class="aft-remove" data-ico="x" title="Remove" aria-label="Remove" data-field="${field}" data-value="${value}"></span>`;
             tag.querySelector('.aft-remove').addEventListener('click', () => {
                 fpState[field] = fpState[field].filter(v => v !== value);
                 fpSetChecked(`fp-chips-${field}`, fpState[field]);
@@ -159,10 +177,10 @@ document.addEventListener('DOMContentLoaded', () => {
         fpState.environment.forEach(v => addTag(v, 'environment', v));
         fpState.category.forEach(v => addTag(v.replace(/_/g,' '), 'category', v));
         if (fpState.sort && fpState.sort !== 'default') {
-            const sortLabels = { newest:'Newest First', cr_desc:'CR High→Low', cr_asc:'CR Low→High', name_desc:'Z-A' };
+            const sortLabels = { newest:'Newest first', cr_desc:'CR high to low', cr_asc:'CR low to high', name_desc:'Name Z–A' };
             const tag = document.createElement('div');
             tag.className = 'aft';
-            tag.innerHTML = `Sort: ${sortLabels[fpState.sort] || fpState.sort} <span class="aft-remove" data-field="sort">✕</span>`;
+            tag.innerHTML = `Sort: ${sortLabels[fpState.sort] || fpState.sort} <span class="aft-remove" data-ico="x" title="Remove" aria-label="Remove" data-field="sort"></span>`;
             tag.querySelector('.aft-remove').addEventListener('click', () => {
                 fpState.sort = 'default';
                 const fpSort = document.getElementById('fp-sort');
@@ -191,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fpSetChecked('fp-chips-category',    fpState.category);
         const fpSort = document.getElementById('fp-sort');
         if (fpSort) fpSort.value = fpState.sort || 'default';
+        fpSyncSortChips();
 
         if (fpOverlay) fpOverlay.classList.add('open');
         if (fpPanel)   fpPanel.classList.add('open');
@@ -246,8 +265,42 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const fpSort = document.getElementById('fp-sort');
             if (fpSort) fpSort.value = 'default';
+            fpSyncSortChips();
         });
     }
+
+    // Panel sort chips write into the (hidden) #fp-sort select the Apply button reads
+    const fpSortChips = document.getElementById('fp-sort-chips');
+    if (fpSortChips) fpSortChips.addEventListener('change', e => {
+        const fpSort = document.getElementById('fp-sort');
+        if (fpSort && e.target.name === 'fp-sort-opt') fpSort.value = e.target.value;
+    });
+
+    // Quick bar: one click filters immediately
+    const qfCategory = document.getElementById('qf-category');
+    if (qfCategory) qfCategory.addEventListener('click', e => {
+        const b = e.target.closest('.qf-chip');
+        if (!b) return;
+        const v = b.dataset.cat;
+        if (!v) fpState.category = [];
+        else fpState.category = fpState.category.includes(v) ? fpState.category.filter(x => x !== v) : [...fpState.category, v];
+        fpSetChecked('fp-chips-category', fpState.category);
+        fpUpdateBadge();
+        fpRenderTags();
+        applyFilters();
+    });
+    const quickSort = document.getElementById('quick-sort');
+    if (quickSort) quickSort.addEventListener('change', () => {
+        fpState.sort = quickSort.value || 'default';
+        const fpSort = document.getElementById('fp-sort');
+        if (fpSort) fpSort.value = fpState.sort;
+        const fSort = document.getElementById('filter-sort');
+        if (fSort) fSort.value = fpState.sort;
+        fpUpdateBadge();
+        fpRenderTags();
+        applyFilters();
+    });
+    qfSync();
 
     function loadData() {
         const nameVal  = encodeURIComponent(filterName.value);
@@ -392,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Author Badge
                 if (m.AuthorName) {
-                    badges += `<span class="badge-tag badge-author" title="Created by ${m.AuthorName}">👤 ${m.AuthorName.toUpperCase()}</span>`;
+                    badges += `<span class="badge-tag badge-author" title="Created by ${m.AuthorName}" data-ico="user">${m.AuthorName.toUpperCase()}</span>`;
                 }
             }
             if (m.CharacterFlag === "1") {
@@ -546,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 .then(res => {
                                     if (res.status === 'ok') {
                                         if (auth && typeof auth.showToast === 'function') {
-                                            auth.showToast(`🗑️ "${m.Name}" deleted successfully.`, 'info');
+                                            auth.showToast(`"${m.Name}" deleted successfully.`, 'info');
                                         }
                                         loadFolders().then(() => {
                                             updateActiveFolderUI();
@@ -1185,7 +1238,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const auth = window.PathMonsterDBAuth || window.PathGMAuth;
             if (auth && typeof auth.showToast === 'function') {
-                auth.showToast(`📥 Monster "${rawName}" downloaded as JSON!`, 'success');
+                auth.showToast(`Monster "${rawName}" downloaded as JSON!`, 'success');
             }
         } catch (err) {
             console.error('Error downloading single monster JSON:', err);
@@ -1251,7 +1304,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (auth && typeof auth.showToast === 'function') {
-                auth.showToast(`⏳ Generating ${scope} database export...`, 'info');
+                auth.showToast(`Generating ${scope} database export...`, 'info');
             }
             const res = await fetch(url, { headers });
             if (!res.ok) {
@@ -1270,7 +1323,7 @@ document.addEventListener('DOMContentLoaded', () => {
             URL.revokeObjectURL(blobUrl);
 
             if (auth && typeof auth.showToast === 'function') {
-                auth.showToast(`📥 Successfully exported ${filename}!`, 'success');
+                auth.showToast(`Successfully exported ${filename}!`, 'success');
             }
         } catch (err) {
             console.error('Export failed:', err);
@@ -1313,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             if (res.ok && data.status === 'ok') {
                 if (auth && typeof auth.showToast === 'function') {
-                    auth.showToast(`✅ Successfully imported ${data.imported_count} monster(s) from "${file.name}"!`, 'success');
+                    auth.showToast(`Successfully imported ${data.imported_count} monster(s) from "${file.name}"!`, 'success');
                 }
                 loadData();
                 loadFolders();
@@ -1633,12 +1686,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!selectActiveFolder) return;
         const prevVal = selectActiveFolder.value || activeFolderId;
         const countCustom = (window.totalCustomMonstersCount !== undefined) ? ` (${window.totalCustomMonstersCount})` : '';
-        selectActiveFolder.innerHTML = `<option value="">🌐 All Monsters (Custom Collection)${countCustom}</option>`;
+        selectActiveFolder.innerHTML = `<option value="">All Monsters (Custom Collection)${countCustom}</option>`;
         (window.allUserFolders || []).forEach(f => {
             const count = Array.isArray(f.monster_keys) ? f.monster_keys.length : 0;
             const opt = document.createElement('option');
             opt.value = f.id;
-            opt.textContent = `📁 ${f.name} (${count})`;
+            opt.textContent = `${f.name} (${count})`;
             if (f.id === prevVal) opt.selected = true;
             selectActiveFolder.appendChild(opt);
         });
@@ -1658,7 +1711,7 @@ document.addEventListener('DOMContentLoaded', () => {
         allPill.className = `folder-pill ${!activeFolderId ? 'active' : ''}`;
         const customDisplay = (window.totalCustomMonstersCount !== undefined) ? window.totalCustomMonstersCount : '...';
         allPill.innerHTML = `
-            <span class="pill-icon">🌐</span>
+            <span class="pill-icon" data-ico="globe" aria-hidden="true"></span>
             <span class="pill-name">All Monsters</span>
             <span class="pill-count" title="${customDisplay} custom monsters">${customDisplay} Custom</span>
         `;
@@ -1681,7 +1734,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pill.className = `folder-pill ${f.id === activeFolderId ? 'active' : ''}`;
             pill.dataset.folderId = f.id;
             pill.innerHTML = `
-                <span class="pill-icon">📁</span>
+                <span class="pill-icon" data-ico="folder" aria-hidden="true"></span>
                 <span class="pill-name">${f.name}</span>
                 <span class="pill-count">${count}</span>
             `;
@@ -1704,7 +1757,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (currentFolder) {
             if (folderActiveActions) folderActiveActions.style.display = 'flex';
-            if (activeFolderBadgeIcon) activeFolderBadgeIcon.textContent = '📁';
+            if (activeFolderBadgeIcon) activeFolderBadgeIcon.setAttribute('data-ico', 'folder');
             if (activeFolderNameText) activeFolderNameText.textContent = currentFolder.name;
             const count = Array.isArray(currentFolder.monster_keys) ? currentFolder.monster_keys.length : 0;
             if (activeFolderCountText) activeFolderCountText.textContent = `(${count} monsters)`;
@@ -1714,7 +1767,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             // "All Monsters" Collection View -> Treat like a virtual folder for all custom monsters!
             if (folderActiveActions) folderActiveActions.style.display = 'flex';
-            if (activeFolderBadgeIcon) activeFolderBadgeIcon.textContent = '🌐';
+            if (activeFolderBadgeIcon) activeFolderBadgeIcon.setAttribute('data-ico', 'globe');
             if (activeFolderNameText) activeFolderNameText.textContent = 'All Monsters (Custom)';
             const count = window.totalCustomMonstersCount !== undefined ? window.totalCustomMonstersCount : 0;
             if (activeFolderCountText) activeFolderCountText.textContent = `(${count} custom monsters)`;
@@ -1781,7 +1834,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     .then(res => {
                         if (res.status === 'ok') {
                             if (auth && typeof auth.showToast === 'function') {
-                                auth.showToast(`🗑️ Folder "${currentFolder.name}" deleted.`, 'info');
+                                auth.showToast(`Folder "${currentFolder.name}" deleted.`, 'info');
                             }
                             activeFolderId = '';
                             loadFolders().then(() => {
@@ -1800,12 +1853,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function openFolderEditor(folder = null) {
         if (!modalFolderEditor) return;
         if (folder) {
-            modalFolderTitle.textContent = '✏️ Rename Folder';
+            modalFolderTitle.textContent = 'Rename Folder';
             folderEditId.value = folder.id;
             folderNameInput.value = folder.name || '';
             folderDescInput.value = folder.description || '';
         } else {
-            modalFolderTitle.textContent = '📁 New Folder';
+            modalFolderTitle.textContent = 'New Folder';
             folderEditId.value = '';
             folderNameInput.value = '';
             folderDescInput.value = '';
@@ -1850,7 +1903,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (res.status === 'ok' && res.folder) {
                         closeFolderEditor();
                         if (auth && typeof auth.showToast === 'function') {
-                            auth.showToast(`📁 Folder "${res.folder.name}" saved!`, 'success');
+                            auth.showToast(`Folder "${res.folder.name}" saved!`, 'success');
                         }
                         activeFolderId = res.folder.id;
                         loadFolders().then(() => {
@@ -2017,11 +2070,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const itemEl = assignFoldersList.querySelector(`[data-folder-id="${existing.id}"]`);
                 if (itemEl) toggleFolderAssignment(existing, itemEl, true);
                 if (auth && typeof auth.showToast === 'function') {
-                    auth.showToast(`📁 The folder "${existing.name}" already exists; "${m.Name}" was added.`, 'info');
+                    auth.showToast(`The folder "${existing.name}" already exists; "${m.Name}" was added.`, 'info');
                 }
             } else {
                 if (auth && typeof auth.showToast === 'function') {
-                    auth.showToast(`ℹ️ "${m.Name}" is already in "${existing.name}".`, 'info');
+                    auth.showToast(`"${m.Name}" is already in "${existing.name}".`, 'info');
                 }
             }
             // Scroll to existing card & give it a subtle pulse
@@ -2036,7 +2089,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (btnAssignQuickAdd) {
             btnAssignQuickAdd.disabled = true;
-            btnAssignQuickAdd.innerHTML = '<span>⏳ Adding...</span>';
+            btnAssignQuickAdd.innerHTML = '<span>Adding…</span>';
         }
 
         fetch('/api/folders', {
@@ -2050,7 +2103,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     inputAssignNewFolder.value = '';
                     if (btnAssignQuickClear) btnAssignQuickClear.style.display = 'none';
                     if (auth && typeof auth.showToast === 'function') {
-                        auth.showToast(`📁 Created "${res.folder.name}" and added "${m.Name}"!`, 'success');
+                        auth.showToast(`Created "${res.folder.name}" and added "${m.Name}"!`, 'success');
                     }
                     return loadFolders().then(() => {
                         renderAssignFolderList();
@@ -2075,7 +2128,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .finally(() => {
                 if (btnAssignQuickAdd) {
                     btnAssignQuickAdd.disabled = false;
-                    btnAssignQuickAdd.innerHTML = '<span>➕ Create &amp; Assign</span>';
+                    btnAssignQuickAdd.innerHTML = '<span>Create &amp; Add</span>';
                 }
             });
     }
@@ -2179,9 +2232,9 @@ document.addEventListener('DOMContentLoaded', () => {
             itemEl.classList.toggle('selected', nextState);
             itemEl.setAttribute('aria-checked', nextState ? 'true' : 'false');
             const checkBadge = itemEl.querySelector('.assign-custom-check');
-            if (checkBadge) checkBadge.textContent = nextState ? '✓' : '';
+            if (checkBadge) checkBadge.innerHTML = nextState ? '<span data-ico="check"></span>' : '';
             const statusTag = itemEl.querySelector('.assign-folder-status');
-            if (statusTag) statusTag.textContent = nextState ? '✓ Added' : '+ Add';
+            if (statusTag) statusTag.textContent = nextState ? 'Added' : 'Add';
         }
 
         if (!Array.isArray(folder.monster_keys)) folder.monster_keys = [];
@@ -2237,7 +2290,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(res => {
                 if (res.status === 'ok') {
                     if (auth && typeof auth.showToast === 'function') {
-                        auth.showToast(nextState ? `➕ Added "${m.Name}" to "${folder.name}".` : `➖ Removed "${m.Name}" from "${folder.name}".`, 'info');
+                        auth.showToast(nextState ? `Added "${m.Name}" to "${folder.name}".` : `Removed "${m.Name}" from "${folder.name}".`, 'info');
                     }
                     if (res.folder) {
                         const targetFolder = (window.allUserFolders || []).find(f => f.id === res.folder.id);
@@ -2311,7 +2364,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (folders.length === 0) {
             assignFoldersList.innerHTML = `
                 <div class="assign-empty-state">
-                    <div class="assign-empty-icon">📂</div>
+                    <div class="assign-empty-icon" data-ico="folder" aria-hidden="true"></div>
                     <div class="assign-empty-text">You haven't created any folders yet</div>
                     <div class="assign-empty-subtext">Enter a name above and press <strong>Enter</strong> to create your first folder.</div>
                 </div>
@@ -2323,7 +2376,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (filteredFolders.length === 0) {
             assignFoldersList.innerHTML = `
                 <div class="assign-empty-state">
-                    <div class="assign-empty-icon">🔍</div>
+                    <div class="assign-empty-icon" data-ico="search" aria-hidden="true"></div>
                     <div class="assign-empty-text">No folders match "${assignFolderSearchQuery}"</div>
                     <div class="assign-empty-subtext">Create a new folder with this name using the field above.</div>
                 </div>
@@ -2353,15 +2406,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             item.innerHTML = `
                 <div class="assign-folder-left">
-                    <div class="assign-custom-check">${isChecked ? '✓' : ''}</div>
+                    <div class="assign-custom-check">${isChecked ? '<span data-ico="check"></span>' : ''}</div>
                     <input type="checkbox" ${isChecked ? 'checked' : ''} tabindex="-1">
                     <div class="assign-folder-info">
-                        <span class="assign-folder-icon">📁</span>
+                        <span class="assign-folder-icon" data-ico="folder" aria-hidden="true"></span>
                         <span class="assign-folder-title" title="${folder.name}">${displayTitle}</span>
                         <span class="assign-folder-count">${keys.length} monsters</span>
                     </div>
                 </div>
-                <div class="assign-folder-status">${isChecked ? '✓ Added' : '+ Add'}</div>
+                <div class="assign-folder-status">${isChecked ? 'Added' : 'Add'}</div>
             `;
 
             item.addEventListener('click', (e) => {
@@ -2486,10 +2539,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Open Progress Modal
             const modalTitle = document.getElementById('pdf-progress-modal-title');
-            if (modalTitle) modalTitle.innerHTML = '📥 Exporting Monster JSONs';
+            if (modalTitle) modalTitle.textContent = 'Exporting Monster JSON Files';
             if (pdfProgressFolderTitle) {
-                const destText = dirHandle ? ` ➔ 📂 ${dirHandle.name}` : '';
-                pdfProgressFolderTitle.textContent = `📁 ${folderName} (${monsters.length} monsters)${destText}`;
+                const destText = dirHandle ? ` · saving to ${dirHandle.name}` : '';
+                pdfProgressFolderTitle.textContent = `${folderName} (${monsters.length} monsters)${destText}`;
             }
             if (pdfProgressDirBadge && pdfProgressDirName) {
                 if (dirHandle) {
@@ -2541,8 +2594,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     : `All JSON files were downloaded! (${monsters.length} files)`;
                 if (auth && typeof auth.showToast === 'function') {
                     auth.showToast(dirHandle
-                        ? `📥 Saved ${monsters.length} monsters from "${folderName}" to "${dirHandle.name}"!`
-                        : `📥 Downloaded ${monsters.length} monsters from "${folderName}" as separate JSON files.`, 'success');
+                        ? `Saved ${monsters.length} monsters from "${folderName}" to "${dirHandle.name}"!`
+                        : `Downloaded ${monsters.length} monsters from "${folderName}" as separate JSON files.`, 'success');
                 }
             } catch (err) {
                 console.error('JSON Export Error:', err);
@@ -2855,7 +2908,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isAll) {
                 alert('There are no saved custom monsters yet. Create and save a monster to get started.');
             } else {
-                alert(`There are no monsters in "${folderName}" yet. Add monsters to this folder using the 📁 button on their cards.`);
+                alert(`There are no monsters in "${folderName}" yet. Add monsters to this folder using the folder button on their cards.`);
             }
             return;
         }
@@ -2870,10 +2923,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Open Progress Modal
         const modalTitle = document.getElementById('pdf-progress-modal-title');
-        if (modalTitle) modalTitle.innerHTML = '📄 Exporting Monster PDFs';
+        if (modalTitle) modalTitle.textContent = 'Exporting Monster PDFs';
         if (pdfProgressFolderTitle) {
-            const destText = dirHandle ? ` ➔ 📂 ${dirHandle.name}` : '';
-            pdfProgressFolderTitle.textContent = `📁 ${folderName} (${monsters.length} monsters)${destText}`;
+            const destText = dirHandle ? ` · saving to ${dirHandle.name}` : '';
+            pdfProgressFolderTitle.textContent = `${folderName} (${monsters.length} monsters)${destText}`;
         }
         if (pdfProgressDirBadge && pdfProgressDirName) {
             if (dirHandle) {
@@ -2970,8 +3023,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (auth && typeof auth.showToast === 'function') {
                 auth.showToast(dirHandle
-                    ? `🎉 Saved ${monsters.length} monsters from "${folderName}" to "${dirHandle.name}"!`
-                    : `🎉 Downloaded ${monsters.length} monsters from "${folderName}" as separate PDFs!`, 'success');
+                    ? `Saved ${monsters.length} monsters from "${folderName}" to "${dirHandle.name}"!`
+                    : `Downloaded ${monsters.length} monsters from "${folderName}" as separate PDFs!`, 'success');
             }
         } catch (err) {
             console.error('PDF Export Error:', err);
@@ -3022,7 +3075,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isAll) {
                 alert('There are no saved custom monsters yet. Create and save a monster to get started.');
             } else {
-                alert(`There are no monsters in "${folderName}" yet. Add monsters to this folder using the 📁 button on their cards.`);
+                alert(`There are no monsters in "${folderName}" yet. Add monsters to this folder using the folder button on their cards.`);
             }
             return;
         }
@@ -3036,10 +3089,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Open Progress Modal
         const modalTitle = document.getElementById('pdf-progress-modal-title');
-        if (modalTitle) modalTitle.innerHTML = '🖼️ Exporting Monster PNGs';
+        if (modalTitle) modalTitle.textContent = 'Exporting Monster PNGs';
         if (pdfProgressFolderTitle) {
-            const destText = dirHandle ? ` ➔ 📂 ${dirHandle.name}` : '';
-            pdfProgressFolderTitle.textContent = `📁 ${folderName} (${monsters.length} monsters)${destText}`;
+            const destText = dirHandle ? ` · saving to ${dirHandle.name}` : '';
+            pdfProgressFolderTitle.textContent = `${folderName} (${monsters.length} monsters)${destText}`;
         }
         if (pdfProgressDirBadge && pdfProgressDirName) {
             if (dirHandle) {
@@ -3121,8 +3174,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (auth && typeof auth.showToast === 'function') {
                 auth.showToast(dirHandle
-                    ? `🖼️ Saved ${monsters.length} monsters from "${folderName}" to "${dirHandle.name}"!`
-                    : `🖼️ Downloaded ${monsters.length} monsters from "${folderName}" as separate PNG images!`, 'success');
+                    ? `Saved ${monsters.length} monsters from "${folderName}" to "${dirHandle.name}"!`
+                    : `Downloaded ${monsters.length} monsters from "${folderName}" as separate PNG images!`, 'success');
             }
         } catch (err) {
             console.error('PNG Export Error:', err);

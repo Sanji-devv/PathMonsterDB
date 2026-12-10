@@ -228,7 +228,8 @@
         shiftCr, parseCr
     };
 
-    api.ready = fetch('/data/template.json', { cache: 'no-store' })
+    // 'no-cache' = always ask the server, but an unchanged file is a 304 (ETag)
+    api.ready = fetch('/data/template.json', { cache: 'no-cache' })
         .then(r => r.ok ? r.json() : { templates: [] })
         .then(data => {
             defs = Array.isArray(data) ? data : (data.templates || []);
