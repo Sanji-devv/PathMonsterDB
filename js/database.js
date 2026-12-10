@@ -1597,6 +1597,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.removeItem('pf_creator_scale');
                 document.documentElement.className = 'theme-parchment';
                 if (window.PMDB && typeof window.PMDB.setUiScale === 'function') window.PMDB.setUiScale(100);
+                if (window.PMDB && typeof window.PMDB.resetUiPrefs === 'function') window.PMDB.resetUiPrefs();
 
                 updateSamplePreview();
                 renderThemeSwatches('all');

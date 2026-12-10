@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" href="../assets/logo.png">
     <link rel="stylesheet" href="../css/style.css?v=10">
     <link rel="stylesheet" href="../css/themes.css?v=8">
-    <link rel="stylesheet" href="../css/shell.css?v=3">
+    <link rel="stylesheet" href="../css/shell.css?v=6">
 
     <script>
         // Track last visited page and apply saved theme immediately
@@ -30,6 +30,15 @@
             if (savedUiScale >= 80 && savedUiScale <= 160 && savedUiScale !== 100 && window.CSS && CSS.supports('zoom', '1.1')) {
                 document.documentElement.style.setProperty('--ui-zoom', String(savedUiScale / 100));
             }
+            // UI preferences (Settings: accent, density, motion, editor width, bestiary layout)
+            try {
+                const uiPrefs = JSON.parse(localStorage.getItem('pf_ui_prefs') || '{}') || {};
+                Object.keys(uiPrefs).forEach(k => {
+                    if (/^[a-z]+$/.test(k) && /^[a-z0-9-]+$/.test(String(uiPrefs[k]))) {
+                        document.documentElement.setAttribute('data-ui-' + k, String(uiPrefs[k]));
+                    }
+                });
+            } catch (prefErr) { }
             const savedUiTheme = localStorage.getItem('pf_app_ui_theme');
             if (savedUiTheme === 'ui-light') {
                 document.addEventListener('DOMContentLoaded', () => document.body.classList.add('ui-light'));
@@ -1170,59 +1179,111 @@
     </main>
 
     <!-- Panel Settings Modal (Font & Size Customizer) -->
-    <div id="panel-settings-modal" class="settings-modal-overlay">
-        <div class="settings-modal-card" style="max-width: 520px;">
-            <div class="settings-modal-header">
+    <div id="panel-settings-modal" class="settings-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sx-title">
+        <div class="settings-modal-card sx-card">
+            <div class="settings-modal-header sx-header">
+                <span class="sx-head-ico" data-ico="sliders" aria-hidden="true"></span>
                 <div class="settings-modal-title">
-                    <h3>Appearance & Display Settings</h3>
+                    <h3 id="sx-title">Settings</h3>
+                    <p class="sx-sub">Appearance, size &amp; workspace &mdash; saved on this device</p>
                 </div>
-                <button type="button" id="btn-close-settings" class="settings-modal-close"
-                    title="Close" onclick="if(window.closeSettingsModal) window.closeSettingsModal();">&times;</button>
+                <button type="button" id="btn-close-settings" class="settings-modal-close" title="Close (Esc)"
+                    aria-label="Close settings" onclick="if(window.closeSettingsModal) window.closeSettingsModal();">&times;</button>
             </div>
 
-            <div class="settings-modal-body" style="max-height: calc(75vh / var(--ui-zoom, 1)); overflow-y: auto;">
-                <!-- SECTION 0: APP UI THEME (Dark / Light) -->
-                <div class="form-group" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                    <label style="font-weight: 700; color: var(--primary); margin-bottom: 8px; display: block;">Application UI Mode</label>
-                    <div style="display: flex; gap: 8px;">
-                        <button type="button" id="btn-ui-mode-dark" class="btn-ui-mode active">Dark UI</button>
-                        <button type="button" id="btn-ui-mode-light" class="btn-ui-mode">Light UI</button>
-                    </div>
-                </div>
+            <div class="sx-layout">
+                <nav class="sx-nav" aria-label="Settings sections">
+                    <button type="button" class="sx-nav-btn active" data-target="sx-appearance" data-ico="palette">Appearance</button>
+                    <button type="button" class="sx-nav-btn" data-target="sx-size" data-ico="type">Interface Size</button>
+                    <button type="button" class="sx-nav-btn" data-target="sx-statblock" data-ico="scroll">Statblock</button>
+                    <button type="button" class="sx-nav-btn sx-only-creator" data-target="sx-creator" data-ico="quill">Creator</button>
+                    <button type="button" class="sx-nav-btn" data-target="sx-bestiary" data-ico="book">Bestiary</button>
+                </nav>
 
-                <!-- SECTION 0B: INTERFACE SIZE (whole app, both pages) — handled by js/shell.js -->
-                <div class="form-group ui-scale-group"
-                    style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <label for="setting-ui-scale" style="font-weight: 700; color: var(--primary);">Interface Size</label>
-                        <span id="setting-ui-scale-badge" class="ui-scale-badge">100%</span>
-                    </div>
-                    <p class="ui-scale-hint">Scales every button, text and panel of the app proportionally (Creator &amp; Bestiary). Exports are not affected.</p>
-                    <div class="ui-scale-presets">
-                        <button type="button" class="btn-ui-scale-preset" data-scale="90">Small</button>
-                        <button type="button" class="btn-ui-scale-preset active" data-scale="100">Normal</button>
-                        <button type="button" class="btn-ui-scale-preset" data-scale="115">Large</button>
-                        <button type="button" class="btn-ui-scale-preset" data-scale="130">X-Large</button>
-                        <button type="button" class="btn-ui-scale-preset" data-scale="150">Huge</button>
-                    </div>
-                    <div class="ui-scale-row">
-                        <button type="button" id="btn-ui-scale-down" class="ui-scale-step" title="Smaller (Ctrl+Alt+-)" aria-label="Smaller">A−</button>
-                        <input type="range" id="setting-ui-scale" min="80" max="160" step="5" value="100" style="flex: 1;">
-                        <button type="button" id="btn-ui-scale-up" class="ui-scale-step" title="Larger (Ctrl+Alt+=)" aria-label="Larger">A+</button>
-                    </div>
-                </div>
-
-                <!-- SECTION 1: STATBLOCK PAPER THEME -->
-                <div class="form-group" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 700; color: var(--primary);">Statblock Paper Theme</label>
-                        <div style="display: flex; gap: 4px;">
-                            <button type="button" class="btn-theme-filter active" data-filter="all">All (33)</button>
-                            <button type="button" class="btn-theme-filter" data-filter="light">Light (9)</button>
-                            <button type="button" class="btn-theme-filter" data-filter="dark">Dark (24)</button>
+                <div class="settings-modal-body sx-body">
+                    <!-- APPEARANCE -->
+                    <section id="sx-appearance" class="sx-section" aria-labelledby="sx-h-appearance">
+                        <h4 class="sx-section-title" id="sx-h-appearance">Appearance</h4>
+                        <div class="sx-row">
+                            <div class="sx-row-text">
+                                <span class="sx-label">App theme</span>
+                                <span class="sx-desc">Colour of the app itself. The statblock paper has its own theme below.</span>
+                            </div>
+                            <div class="sx-seg" role="group" aria-label="App theme">
+                                <button type="button" id="btn-ui-mode-dark" class="btn-ui-mode active" data-ico="moon">Dark</button>
+                                <button type="button" id="btn-ui-mode-light" class="btn-ui-mode" data-ico="sun">Light</button>
+                            </div>
                         </div>
-                    </div>
-                    <select id="setting-panel-theme" style="margin-bottom: 8px;">
+                        <div class="sx-row sx-row-stack">
+                            <div class="sx-row-text">
+                                <span class="sx-label">Accent colour</span>
+                                <span class="sx-desc">Buttons, highlights and active states.</span>
+                            </div>
+                            <div class="sx-accents" role="radiogroup" aria-label="Accent colour">
+                                <button type="button" class="sx-accent" data-accent="brass" role="radio" aria-checked="false" title="Brass"><span class="sx-accent-dot"></span><span class="sx-accent-name">Brass</span></button>
+                                <button type="button" class="sx-accent" data-accent="emerald" role="radio" aria-checked="false" title="Emerald"><span class="sx-accent-dot"></span><span class="sx-accent-name">Emerald</span></button>
+                                <button type="button" class="sx-accent" data-accent="sapphire" role="radio" aria-checked="false" title="Sapphire"><span class="sx-accent-dot"></span><span class="sx-accent-name">Sapphire</span></button>
+                                <button type="button" class="sx-accent" data-accent="crimson" role="radio" aria-checked="false" title="Crimson"><span class="sx-accent-dot"></span><span class="sx-accent-name">Crimson</span></button>
+                                <button type="button" class="sx-accent" data-accent="violet" role="radio" aria-checked="false" title="Violet"><span class="sx-accent-dot"></span><span class="sx-accent-name">Violet</span></button>
+                                <button type="button" class="sx-accent" data-accent="frost" role="radio" aria-checked="false" title="Frost"><span class="sx-accent-dot"></span><span class="sx-accent-name">Frost</span></button>
+                                <button type="button" class="sx-accent" data-accent="ember" role="radio" aria-checked="false" title="Ember"><span class="sx-accent-dot"></span><span class="sx-accent-name">Ember</span></button>
+                            </div>
+                        </div>
+                        <div class="sx-row">
+                            <div class="sx-row-text">
+                                <span class="sx-label">Density</span>
+                                <span class="sx-desc">Compact fits more fields and monster cards on screen.</span>
+                            </div>
+                            <div class="sx-seg" role="group" aria-label="Density">
+                                <button type="button" class="sx-opt" data-pref="density" data-value="comfortable">Comfortable</button>
+                                <button type="button" class="sx-opt" data-pref="density" data-value="compact">Compact</button>
+                            </div>
+                        </div>
+                        <label class="sx-row sx-row-toggle" for="setting-reduce-motion">
+                            <div class="sx-row-text">
+                                <span class="sx-label">Reduce motion</span>
+                                <span class="sx-desc">Turn off animations and hover transitions.</span>
+                            </div>
+                            <span class="sx-switch"><input type="checkbox" id="setting-reduce-motion" data-pref="motion" data-on="reduced" data-off="full"><span class="sx-switch-track" aria-hidden="true"></span></span>
+                        </label>
+                    </section>
+
+                    <!-- INTERFACE SIZE (js/shell.js) -->
+                    <section id="sx-size" class="sx-section ui-scale-group" aria-labelledby="sx-h-size">
+                        <h4 class="sx-section-title" id="sx-h-size">Interface Size <span id="setting-ui-scale-badge" class="ui-scale-badge">100%</span></h4>
+                        <p class="ui-scale-hint">Scales every button, text and panel of the app proportionally (Creator &amp; Bestiary). Exports are not affected.</p>
+                        <div class="ui-scale-presets">
+                            <button type="button" class="btn-ui-scale-preset" data-scale="90">Small</button>
+                            <button type="button" class="btn-ui-scale-preset active" data-scale="100">Normal</button>
+                            <button type="button" class="btn-ui-scale-preset" data-scale="115">Large</button>
+                            <button type="button" class="btn-ui-scale-preset" data-scale="130">X-Large</button>
+                            <button type="button" class="btn-ui-scale-preset" data-scale="150">Huge</button>
+                        </div>
+                        <div class="ui-scale-row">
+                            <button type="button" id="btn-ui-scale-down" class="ui-scale-step" title="Smaller" aria-label="Smaller">A&minus;</button>
+                            <input type="range" id="setting-ui-scale" min="80" max="160" step="5" value="100" aria-label="Interface size">
+                            <button type="button" id="btn-ui-scale-up" class="ui-scale-step" title="Larger" aria-label="Larger">A+</button>
+                        </div>
+                    </section>
+
+                    <!-- STATBLOCK -->
+                    <section id="sx-statblock" class="sx-section" aria-labelledby="sx-h-statblock">
+                        <h4 class="sx-section-title" id="sx-h-statblock">Statblock</h4>
+                        <div id="setting-preview-sample" class="sx-sample">
+                            <div class="sx-sample-name">Ancient Red Dragon</div>
+                            <div class="sx-sample-type">CR 19 | Gargantuan dragon (fire) | CE</div>
+                            <div class="sx-sample-line"><strong>AC</strong> 39, touch 6, flat-footed 39 (+33 natural, -4 size) | <strong>HP</strong> 377 (26d12+208)</div>
+                        </div>
+                        <div class="sx-field">
+                            <div class="sx-field-head">
+                                <span class="sx-label">Paper theme</span>
+                                <div class="sx-chips">
+                                    <button type="button" class="btn-theme-filter active" data-filter="all">All (33)</button>
+                                    <button type="button" class="btn-theme-filter" data-filter="light">Light (9)</button>
+                                    <button type="button" class="btn-theme-filter" data-filter="dark">Dark (24)</button>
+                                </div>
+                            </div>
+                            <select id="setting-panel-theme" aria-label="Paper theme">
                         <optgroup label="Classic & Light Parchments">
                             <option value="theme-parchment">Classic Parchment (Default)</option>
                             <option value="theme-classic">Classic Vellum</option>
@@ -1261,14 +1322,11 @@
                             <option value="theme-toxic-hive">Toxic Hive</option>
                         </optgroup>
                     </select>
-                    <!-- Visual Theme Swatches Grid -->
-                    <div id="theme-swatch-container" class="theme-swatch-grid"></div>
-                </div>
-
-                <!-- SECTION 2: TYPOGRAPHY -->
-                <div class="form-group" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                    <label style="font-weight: 700; color: var(--primary); margin-bottom: 6px; display: block;">Typography (Font Type)</label>
-                    <select id="setting-panel-font">
+                            <div id="theme-swatch-container" class="theme-swatch-grid"></div>
+                        </div>
+                        <div class="sx-field">
+                            <label class="sx-label" for="setting-panel-font">Font</label>
+                            <select id="setting-panel-font">
                         <option value="'Inter', sans-serif">Inter (Modern Clean - Default)</option>
                         <option value="'EB Garamond', serif">EB Garamond (Classic RPG Serif)</option>
                         <option value="'Cinzel', serif">Cinzel (Epic Gold RPG)</option>
@@ -1279,38 +1337,78 @@
                         <option value="'JetBrains Mono', monospace">JetBrains Mono (Monospace / Code)</option>
                         <option value="'Lora', serif">Lora (Classic Book Serif)</option>
                     </select>
-                </div>
+                        </div>
+                        <div class="sx-field">
+                            <div class="sx-field-head">
+                                <span class="sx-label">Font size <span class="sx-muted">paper &amp; exports</span></span>
+                                <span id="setting-font-size-badge" class="ui-scale-badge">14 px</span>
+                            </div>
+                            <div class="sx-presets">
+                                <button type="button" class="btn-size-preset" data-size="12">12</button>
+                                <button type="button" class="btn-size-preset active" data-size="14">14</button>
+                                <button type="button" class="btn-size-preset" data-size="18">18</button>
+                                <button type="button" class="btn-size-preset" data-size="24">24</button>
+                                <button type="button" class="btn-size-preset" data-size="30">30</button>
+                            </div>
+                            <input type="range" id="setting-panel-size" min="11" max="30" step="0.5" value="14" aria-label="Statblock font size">
+                        </div>
+                    </section>
 
-                <!-- SECTION 3: FONT SIZE & PRESETS -->
-                <div class="form-group" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <label style="font-weight: 700; color: var(--primary);">Statblock Font Size <span style="font-weight: 500; opacity: 0.7; font-size: 0.85em;">(paper &amp; exports)</span></label>
-                        <span id="setting-font-size-badge" style="color: var(--primary); font-weight: 800; font-size: 13px; background: rgba(242,202,80,0.15); padding: 2px 8px; border-radius: 4px;">14 px</span>
-                    </div>
-                    <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
-                        <button type="button" class="btn-size-preset" data-size="12">Compact (12px)</button>
-                        <button type="button" class="btn-size-preset active" data-size="14">Normal (14px)</button>
-                        <button type="button" class="btn-size-preset" data-size="18">Medium (18px)</button>
-                        <button type="button" class="btn-size-preset" data-size="24">Large (24px)</button>
-                        <button type="button" class="btn-size-preset" data-size="30">Max (30px)</button>
-                    </div>
-                    <input type="range" id="setting-panel-size" min="11" max="30" step="0.5" value="14" style="width: 100%;">
-                </div>
+                    <!-- CREATOR (only on the Creator page) -->
+                    <section id="sx-creator" class="sx-section sx-only-creator" aria-labelledby="sx-h-creator">
+                        <h4 class="sx-section-title" id="sx-h-creator">Creator</h4>
+                        <div class="sx-field">
+                            <div class="sx-field-head">
+                                <span class="sx-label">Default preview zoom</span>
+                                <span id="setting-scale-badge" class="ui-scale-badge">100%</span>
+                            </div>
+                            <span class="sx-desc">Zoom of the statblock preview when the Creator opens. The &minus; / + buttons under the preview change it temporarily.</span>
+                            <input type="range" id="setting-panel-scale" min="50" max="180" step="10" value="100" aria-label="Default preview zoom">
+                        </div>
+                        <div class="sx-row">
+                            <div class="sx-row-text">
+                                <span class="sx-label">Editor panel width</span>
+                                <span class="sx-desc">Width of the form column next to the preview (desktop).</span>
+                            </div>
+                            <div class="sx-seg" role="group" aria-label="Editor panel width">
+                                <button type="button" class="sx-opt" data-pref="editor" data-value="narrow">Narrow</button>
+                                <button type="button" class="sx-opt" data-pref="editor" data-value="normal">Normal</button>
+                                <button type="button" class="sx-opt" data-pref="editor" data-value="wide">Wide</button>
+                            </div>
+                        </div>
+                    </section>
 
-                <!-- SECTION 4: LIVE SAMPLE PREVIEW -->
-                <div class="form-group" style="margin-bottom: 6px;">
-                    <label style="font-weight: 700; color: var(--primary); margin-bottom: 6px; display: block;">Live Preview Sample</label>
-                    <div id="setting-preview-sample" style="padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--surface); transition: all 0.2s ease;">
-                        <div style="font-weight: 800; font-size: 1.1em; color: inherit; margin-bottom: 2px;">Ancient Red Dragon</div>
-                        <div style="font-style: italic; opacity: 0.8; font-size: 0.9em; margin-bottom: 6px;">CR 19 | Gargantuan dragon (fire) | CE</div>
-                        <div style="font-size: 0.88em; line-height: 1.4;"><strong>AC</strong> 39, touch 6, flat-footed 39 (+33 natural, -4 size) | <strong>HP</strong> 377 (26d12+208)</div>
-                    </div>
+                    <!-- BESTIARY -->
+                    <section id="sx-bestiary" class="sx-section" aria-labelledby="sx-h-bestiary">
+                        <h4 class="sx-section-title" id="sx-h-bestiary">Bestiary</h4>
+                        <div class="sx-row">
+                            <div class="sx-row-text">
+                                <span class="sx-label">Cards per row</span>
+                                <span class="sx-desc">Auto fits as many as the window allows.</span>
+                            </div>
+                            <div class="sx-seg" role="group" aria-label="Cards per row">
+                                <button type="button" class="sx-opt" data-pref="cols" data-value="auto">Auto</button>
+                                <button type="button" class="sx-opt" data-pref="cols" data-value="1">1</button>
+                                <button type="button" class="sx-opt" data-pref="cols" data-value="2">2</button>
+                                <button type="button" class="sx-opt" data-pref="cols" data-value="3">3</button>
+                                <button type="button" class="sx-opt" data-pref="cols" data-value="4">4</button>
+                            </div>
+                        </div>
+                        <label class="sx-row sx-row-toggle" for="setting-bestiary-hero">
+                            <div class="sx-row-text">
+                                <span class="sx-label">Show page header</span>
+                                <span class="sx-desc">The &ldquo;Find a creature&rdquo; title above the collections. Hide it for more room.</span>
+                            </div>
+                            <span class="sx-switch"><input type="checkbox" id="setting-bestiary-hero" data-pref="hero" data-on="show" data-off="hide"><span class="sx-switch-track" aria-hidden="true"></span></span>
+                        </label>
+                    </section>
                 </div>
             </div>
 
-            <div class="settings-modal-footer">
-                <button type="button" id="btn-reset-panel-settings" class="btn-settings-reset">Reset All</button>
-                <button type="button" id="btn-apply-panel-settings" class="btn-settings-apply">Save & Apply</button>
+            <div class="settings-modal-footer sx-footer">
+                <span class="sx-foot-note" data-ico="check">Changes apply instantly</span>
+                <button type="button" id="btn-reset-panel-settings" class="btn-settings-reset" data-ico="refresh">Reset all</button>
+                <button type="button" id="btn-apply-panel-settings" class="btn-settings-apply">Done</button>
             </div>
         </div>
     </div>
@@ -1330,8 +1428,8 @@
     <script src="../js/inventory.js?v=8"></script>
     <script src="../js/auth.js?v=8"></script>
     <script src="../js/templates.js?v=1"></script>
-    <script src="../js/script.js?v=11"></script>
-    <script src="../js/shell.js?v=3"></script>
+    <script src="../js/script.js?v=12"></script>
+    <script src="../js/shell.js?v=5"></script>
 </body>
 
 </html>

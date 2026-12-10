@@ -400,6 +400,158 @@
         syncUiScaleControls(getUiScale());
     }
 
+    /* ---------------------------------------------------------------------
+       5b. UI preferences (Settings modal) — accent, density, motion,
+       editor width, bestiary columns/header. Stored together in
+       localStorage `pf_ui_prefs` (only non-default values) and mirrored
+       as data-ui-<key> attributes on <html>; shell.css does the rest.
+       --------------------------------------------------------------------- */
+    const PREFS_KEY = 'pf_ui_prefs';
+    const PREF_DEFAULTS = { accent: 'brass', density: 'comfortable', motion: 'full', editor: 'normal', cols: 'auto', hero: 'show' };
+    const PREF_VALUES = {
+        accent: ['brass', 'emerald', 'sapphire', 'crimson', 'violet', 'frost', 'ember'],
+        density: ['comfortable', 'compact'],
+        motion: ['full', 'reduced'],
+        editor: ['narrow', 'normal', 'wide'],
+        cols: ['auto', '1', '2', '3', '4'],
+        hero: ['show', 'hide']
+    };
+
+    function readPrefs() {
+        let stored = {};
+        try { stored = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (e) { stored = {}; }
+        const prefs = {};
+        Object.keys(PREF_DEFAULTS).forEach(k => {
+            const v = String(stored[k]);
+            prefs[k] = PREF_VALUES[k].includes(v) ? v : PREF_DEFAULTS[k];
+        });
+        return prefs;
+    }
+
+    function applyPrefs(prefs) {
+        const root = document.documentElement;
+        Object.keys(PREF_DEFAULTS).forEach(k => {
+            if (prefs[k] === PREF_DEFAULTS[k]) root.removeAttribute('data-ui-' + k);
+            else root.setAttribute('data-ui-' + k, prefs[k]);
+        });
+    }
+
+    function writePrefs(prefs) {
+        const changed = {};
+        Object.keys(prefs).forEach(k => { if (prefs[k] !== PREF_DEFAULTS[k]) changed[k] = prefs[k]; });
+        try {
+            if (Object.keys(changed).length) localStorage.setItem(PREFS_KEY, JSON.stringify(changed));
+            else localStorage.removeItem(PREFS_KEY);
+        } catch (e) { /* storage unavailable: applied for this page only */ }
+    }
+
+    function setPref(key, value) {
+        if (!PREF_VALUES[key] || !PREF_VALUES[key].includes(String(value))) return;
+        const prefs = readPrefs();
+        prefs[key] = String(value);
+        writePrefs(prefs);
+        applyPrefs(prefs);
+        syncPrefControls(prefs);
+        // density / editor width change the header and panel geometry
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    function resetUiPrefs() {
+        try { localStorage.removeItem(PREFS_KEY); } catch (e) { /* ignore */ }
+        const prefs = Object.assign({}, PREF_DEFAULTS);
+        applyPrefs(prefs);
+        syncPrefControls(prefs);
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    function syncPrefControls(prefs) {
+        prefs = prefs || readPrefs();
+        $$('#panel-settings-modal .sx-accent').forEach(b => {
+            const on = b.dataset.accent === prefs.accent;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-checked', String(on));
+        });
+        $$('#panel-settings-modal .sx-opt[data-pref]').forEach(b => {
+            const on = prefs[b.dataset.pref] === b.dataset.value;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
+        $$('#panel-settings-modal input[type="checkbox"][data-pref]').forEach(input => {
+            input.checked = prefs[input.dataset.pref] === input.dataset.on;
+        });
+    }
+
+    function initPrefs() {
+        $$('#panel-settings-modal .sx-accent').forEach(b => b.addEventListener('click', () => setPref('accent', b.dataset.accent)));
+        $$('#panel-settings-modal .sx-opt[data-pref]').forEach(b => b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
+        $$('#panel-settings-modal input[type="checkbox"][data-pref]').forEach(input => {
+            input.addEventListener('change', () => setPref(input.dataset.pref, input.checked ? input.dataset.on : input.dataset.off));
+        });
+        const prefs = readPrefs();
+        applyPrefs(prefs);
+        syncPrefControls(prefs);
+    }
+
+    // Settings modal: sidebar navigation + scroll highlighting, Esc to close,
+    // re-sync controls each time it opens (pages open it by adding .active).
+    function initSettingsModal() {
+        const modal = document.getElementById('panel-settings-modal');
+        const body = modal && $('.sx-body', modal);
+        if (!modal || !body) return;
+        const navBtns = $$('.sx-nav-btn', modal);
+        const visibleSections = () => navBtns
+            .map(b => document.getElementById(b.dataset.target))
+            .filter(s => s && s.offsetParent !== null);
+
+        const setActive = id => navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+
+        // A clicked section stays highlighted while the smooth scroll runs (and
+        // when it is too close to the bottom to reach the top of the list).
+        let pinnedUntil = 0;
+        navBtns.forEach(b => b.addEventListener('click', () => {
+            const sec = document.getElementById(b.dataset.target);
+            if (!sec) return;
+            pinnedUntil = performance.now() + 900;
+            setActive(b.dataset.target);
+            body.scrollTo({ top: Math.max(0, sec.offsetTop - 4), behavior: document.documentElement.getAttribute('data-ui-motion') === 'reduced' ? 'auto' : 'smooth' });
+        }));
+
+        let spyRaf = 0;
+        body.addEventListener('scroll', () => {
+            if (spyRaf) return;
+            spyRaf = requestAnimationFrame(() => {
+                spyRaf = 0;
+                if (performance.now() < pinnedUntil) return;
+                const secs = visibleSections();
+                if (!secs.length) return;
+                const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
+                let current = secs[0];
+                secs.forEach(s => { if (s.offsetTop - body.scrollTop <= 60) current = s; });
+                setActive((atBottom ? secs[secs.length - 1] : current).id);
+            });
+        }, { passive: true });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && modal.classList.contains('active') && typeof window.closeSettingsModal === 'function') {
+                window.closeSettingsModal();
+            }
+        });
+
+        if ('MutationObserver' in window) {
+            let wasOpen = modal.classList.contains('active');
+            new MutationObserver(() => {
+                const open = modal.classList.contains('active');
+                if (open && !wasOpen) {
+                    syncPrefControls();
+                    syncUiScaleControls(getUiScale());
+                    body.scrollTop = 0;
+                    setActive(navBtns.length ? navBtns[0].dataset.target : '');
+                }
+                wasOpen = open;
+            }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+        }
+    }
+
     // Media queries see the real window, not the zoomed one, so the top bar
     // compacts itself by measuring: each level is tried until everything fits.
     //   hdr-c1: hide brand subtitle, group labels, long labels
@@ -485,11 +637,14 @@
     window.PMDB = Object.assign(window.PMDB || {}, {
         addCommand, addRailTool, registerTemplate, refresh,
         templates: () => templates.slice(),
-        getUiScale, setUiScale
+        getUiScale, setUiScale,
+        getUiPrefs: readPrefs, setUiPref: setPref, resetUiPrefs
     });
 
     document.addEventListener('DOMContentLoaded', () => {
         initUiScale();
+        initPrefs();
+        initSettingsModal();
         initHeaderFit();
         initMenus();
         initWorkshop();

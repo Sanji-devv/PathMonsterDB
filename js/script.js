@@ -5191,6 +5191,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 applyZoom(100);
                 if (window.PMDB && typeof window.PMDB.setUiScale === 'function') window.PMDB.setUiScale(100);
+                if (window.PMDB && typeof window.PMDB.resetUiPrefs === 'function') window.PMDB.resetUiPrefs();
                 updateSamplePreview();
                 renderThemeSwatches('all');
             }

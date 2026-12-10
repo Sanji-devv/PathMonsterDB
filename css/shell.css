@@ -41,6 +41,7 @@ body.shell {
     --brass-2: #f3d07a;
     --brass-soft: rgba(226, 181, 78, 0.13);
     --brass-line: rgba(226, 181, 78, 0.38);
+    --on-brass: #1b1406;
     --ember: #d0603a;
     --ok: #3ccf91;
     --ok-soft: rgba(60, 207, 145, 0.14);
@@ -150,6 +151,10 @@ body.shell [data-ico=""]::before { display: none; }
 [data-ico="check"]    { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E"); }
 [data-ico="x"]        { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E"); }
 [data-ico="eye"]      { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+[data-ico="moon"]     { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E"); }
+[data-ico="sun"]      { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E"); }
+[data-ico="palette"]  { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z'/%3E%3Ccircle cx='7.5' cy='10.5' r='1.2'/%3E%3Ccircle cx='11' cy='6.5' r='1.2'/%3E%3Ccircle cx='16' cy='8' r='1.2'/%3E%3C/svg%3E"); }
+[data-ico="type"]     { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 19L8.5 5h1L15 19M5.2 14h7.6M16 19l3-8 3 8M17 16.5h4'/%3E%3C/svg%3E"); }
 
 /* 3. TOP BAR ============================================================== */
 body.shell .app-header {
@@ -276,12 +281,12 @@ body.shell .cmd:hover { color: var(--tx-1); background: var(--ink-3); transform:
 body.shell .cmd:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 
 body.shell .cmd.cmd-primary {
-    color: #1b1406;
+    color: var(--on-brass);
     background: linear-gradient(180deg, var(--brass-2), var(--brass));
     border-color: rgba(0, 0, 0, 0.15);
     font-weight: 700;
 }
-body.shell .cmd.cmd-primary:hover { filter: brightness(1.07); color: #1b1406; }
+body.shell .cmd.cmd-primary:hover { filter: brightness(1.07); color: var(--on-brass); }
 body.shell.ui-light .cmd.cmd-primary { color: #fff; background: linear-gradient(180deg, #b98625, #996a14); }
 
 body.shell .cmd.cmd-accent { color: var(--ok); }
@@ -644,7 +649,7 @@ body.shell .btn-tab-step { border-radius: 10px; font-family: inherit; }
 body.shell .quick-creator-submit {
     border: none;
     border-radius: 10px;
-    color: #1b1406;
+    color: var(--on-brass);
     background: linear-gradient(180deg, var(--brass-2), var(--brass));
     font-weight: 700;
 }
@@ -933,7 +938,7 @@ body.shell #btn-toggle-filters.has-filters { color: var(--brass); border-color: 
 body.shell .filter-btn-badge {
     display: none;
     background: var(--brass);
-    color: #1b1406;
+    color: var(--on-brass);
     border-radius: 999px;
     font-size: 11px;
     font-weight: 800;
@@ -1061,7 +1066,7 @@ body.shell .btn-load-custom {
     box-shadow: none !important;
 }
 body.shell .btn-load:hover,
-body.shell .btn-load-custom:hover { background: var(--brass) !important; color: #1b1406 !important; transform: none; }
+body.shell .btn-load-custom:hover { background: var(--brass) !important; color: var(--on-brass) !important; transform: none; }
 body.shell .btn-delete-custom {
     background: transparent !important;
     color: var(--danger) !important;
@@ -1180,7 +1185,7 @@ body.shell #fp-btn-apply {
     border: none;
     border-radius: 10px;
     background: linear-gradient(180deg, var(--brass-2), var(--brass));
-    color: #1b1406;
+    color: var(--on-brass);
     font: 700 13.5px 'Inter', sans-serif;
     cursor: pointer;
 }
@@ -1270,7 +1275,7 @@ body.shell .ui-scale-step:hover { color: var(--tx-1); border-color: var(--brass)
 body.shell .btn-ui-scale-preset.active {
     background: var(--brass);
     border-color: var(--brass);
-    color: #17130a;
+    color: var(--on-brass);
 }
 body.shell .ui-scale-row { display: flex; align-items: center; gap: 10px; }
 body.shell #setting-ui-scale { accent-color: var(--brass); cursor: pointer; }
@@ -1291,3 +1296,512 @@ body.shell .app-header.hdr-c2 .cmdbar > .cmd-group > .cmd .cmd-caret { margin-le
 body.shell .app-header.hdr-c2 .btn-auth-trigger > span { display: none; }
 body.shell .app-header.hdr-c3 .brand-text { display: none; }
 body.shell .app-header.hdr-c3 .nav-pill { font-size: 0; gap: 0; padding: 0 10px; }
+
+/* ==========================================================================
+   12. SETTINGS MODAL (#panel-settings-modal) — sidebar + sections layout
+   Scoped by id: other modals share .settings-modal-card.
+   ========================================================================== */
+body.shell #panel-settings-modal { padding: 24px; }
+body.shell #panel-settings-modal.active .sx-card { transform: none; opacity: 1; }
+body.shell #panel-settings-modal .sx-card {
+    width: min(940px, 100%);
+    max-width: 940px;
+    height: min(720px, calc(100vh / var(--ui-zoom, 1) - 48px));
+    height: min(720px, calc(100dvh / var(--ui-zoom, 1) - 48px));
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    background: var(--ink-1);
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+    overflow: hidden;
+    transform: translateY(10px) scale(0.985);
+    opacity: 0;
+    transition: transform 0.28s var(--ease), opacity 0.2s var(--ease);
+}
+
+/* header */
+body.shell #panel-settings-modal .sx-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    background:
+        radial-gradient(120% 140% at 0% 0%, var(--brass-soft), transparent 60%),
+        var(--ink-1);
+}
+body.shell #panel-settings-modal .sx-head-ico {
+    width: 40px; height: 40px;
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    color: var(--brass);
+    background: var(--brass-soft);
+    border: 1px solid var(--brass-line);
+}
+body.shell #panel-settings-modal .sx-head-ico::before { width: 20px; height: 20px; }
+body.shell #panel-settings-modal .settings-modal-title { flex: 1; min-width: 0; }
+body.shell #panel-settings-modal .settings-modal-title h3 {
+    margin: 0;
+    font-family: 'Cinzel', 'EB Garamond', serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--tx-1);
+}
+body.shell #panel-settings-modal .sx-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--tx-3); }
+body.shell #panel-settings-modal .settings-modal-close {
+    width: 36px; height: 36px;
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--line-2);
+    background: var(--ink-2);
+    color: var(--tx-2);
+    font-size: 22px;
+    line-height: 1;
+    transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+body.shell #panel-settings-modal .settings-modal-close:hover { color: var(--tx-1); border-color: var(--line-3); background: var(--ink-3); }
+
+/* sidebar + scrolling body */
+body.shell #panel-settings-modal .sx-layout {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    min-height: 0;
+}
+body.shell #panel-settings-modal .sx-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 12px;
+    background: var(--ink-0);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+}
+body.shell #panel-settings-modal .sx-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tx-2);
+    font: 600 13.5px/1.2 'Inter', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+body.shell #panel-settings-modal .sx-nav-btn::before { width: 17px; height: 17px; opacity: 0.85; }
+body.shell #panel-settings-modal .sx-nav-btn:hover { background: var(--ink-2); color: var(--tx-1); }
+body.shell #panel-settings-modal .sx-nav-btn.active {
+    background: var(--ink-2);
+    border-color: var(--line-2);
+    color: var(--tx-1);
+}
+body.shell #panel-settings-modal .sx-nav-btn.active::before { color: var(--brass); opacity: 1; }
+body.shell #panel-settings-modal .sx-nav-btn.active::after {
+    content: "";
+    position: absolute;
+    left: -12px; top: 9px; bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--brass);
+}
+
+body.shell #panel-settings-modal .sx-body {
+    position: relative;
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+    padding: 8px 26px 28px;
+    font-size: 13px;
+    line-height: 1.5;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+}
+
+/* sections */
+body.shell #panel-settings-modal .sx-section { padding: 18px 0 8px; }
+body.shell #panel-settings-modal .sx-section + .sx-section { border-top: 1px solid var(--line); margin-top: 14px; }
+body.shell #panel-settings-modal .sx-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+    font: 700 11px/1 'Inter', sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+}
+
+/* rows (label left, control right) */
+body.shell #panel-settings-modal .sx-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+}
+body.shell #panel-settings-modal .sx-row-stack { flex-direction: column; align-items: stretch; gap: 12px; }
+body.shell #panel-settings-modal label.sx-row {
+    margin: 0 0 8px;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+}
+body.shell #panel-settings-modal .sx-row-toggle { cursor: pointer; }
+body.shell #panel-settings-modal .sx-row-toggle:hover { border-color: var(--line-2); }
+body.shell #panel-settings-modal .sx-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.shell #panel-settings-modal .sx-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tx-1);
+    letter-spacing: 0;
+    text-transform: none;
+}
+body.shell #panel-settings-modal .sx-desc { font-size: 12px; color: var(--tx-3); line-height: 1.45; }
+body.shell #panel-settings-modal .sx-muted { font-weight: 500; color: var(--tx-3); font-size: 11.5px; margin-left: 4px; }
+
+/* fields (label on top) */
+body.shell #panel-settings-modal .sx-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+}
+body.shell #panel-settings-modal .sx-field-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+body.shell #panel-settings-modal .sx-field select { width: 100%; height: 40px; margin: 0; }
+
+/* segmented control (also restyles .btn-ui-mode) */
+body.shell #panel-settings-modal .sx-seg {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--ink-0);
+    border: 1px solid var(--line);
+}
+body.shell #panel-settings-modal .sx-seg > button,
+body.shell #panel-settings-modal .btn-ui-mode {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 32px;
+    min-width: 40px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tx-2);
+    font: 600 12.5px/1 'Inter', sans-serif;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+body.shell #panel-settings-modal .sx-seg > button::before { width: 15px; height: 15px; }
+body.shell #panel-settings-modal .sx-seg > button:hover { color: var(--tx-1); background: var(--ink-3); border-color: transparent; }
+body.shell #panel-settings-modal .sx-seg > button.active {
+    background: var(--ink-3);
+    border-color: var(--line-2);
+    color: var(--tx-1);
+    box-shadow: inset 0 -2px 0 var(--brass);
+}
+
+/* accent swatches */
+body.shell #panel-settings-modal .sx-accents { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+body.shell #panel-settings-modal .sx-accent {
+    --sw: #e2b54e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 4px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line-2);
+    background: var(--ink-1);
+    color: var(--tx-2);
+    font: 600 12.5px/1 'Inter', sans-serif;
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
+}
+body.shell #panel-settings-modal .sx-accent-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+body.shell #panel-settings-modal .sx-accent:hover { color: var(--tx-1); border-color: var(--line-3); transform: translateY(-1px); }
+body.shell #panel-settings-modal .sx-accent-dot {
+    width: 24px; height: 24px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 45%), var(--sw);
+    box-shadow: 0 0 0 2px var(--ink-1), 0 0 0 3px color-mix(in srgb, var(--sw) 55%, transparent);
+}
+body.shell #panel-settings-modal .sx-accent.active { color: var(--tx-1); border-color: var(--sw); background: color-mix(in srgb, var(--sw) 12%, var(--ink-1)); }
+body.shell #panel-settings-modal .sx-accent[data-accent="brass"]    { --sw: #e2b54e; }
+body.shell #panel-settings-modal .sx-accent[data-accent="emerald"]  { --sw: #3ccf91; }
+body.shell #panel-settings-modal .sx-accent[data-accent="sapphire"] { --sw: #6aa5ff; }
+body.shell #panel-settings-modal .sx-accent[data-accent="crimson"]  { --sw: #f06b6b; }
+body.shell #panel-settings-modal .sx-accent[data-accent="violet"]   { --sw: #b48cff; }
+body.shell #panel-settings-modal .sx-accent[data-accent="frost"]    { --sw: #5fd4e6; }
+body.shell #panel-settings-modal .sx-accent[data-accent="ember"]    { --sw: #f08a4b; }
+
+/* toggle switch */
+body.shell #panel-settings-modal .sx-switch { position: relative; flex: 0 0 auto; width: 42px; height: 24px; }
+body.shell #panel-settings-modal .sx-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+body.shell #panel-settings-modal .sx-switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--ink-4);
+    border: 1px solid var(--line-2);
+    transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+    pointer-events: none;
+}
+body.shell #panel-settings-modal .sx-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--tx-1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.18s var(--ease);
+}
+body.shell #panel-settings-modal .sx-switch input:checked + .sx-switch-track { background: var(--brass); border-color: var(--brass); }
+body.shell #panel-settings-modal .sx-switch input:checked + .sx-switch-track::after { transform: translateX(18px); background: #fff; }
+body.shell #panel-settings-modal .sx-switch input:focus-visible + .sx-switch-track { box-shadow: 0 0 0 3px var(--brass-soft); }
+
+/* interface size block inherits the section */
+body.shell #panel-settings-modal .ui-scale-hint { margin: -4px 0 12px; }
+body.shell #panel-settings-modal .ui-scale-presets,
+body.shell #panel-settings-modal .sx-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+body.shell #panel-settings-modal .sx-presets { margin-bottom: 0; }
+body.shell #panel-settings-modal .btn-ui-scale-preset,
+body.shell #panel-settings-modal .btn-size-preset {
+    flex: 1 1 0;
+    min-width: 56px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line-2);
+    background: var(--ink-2);
+    color: var(--tx-2);
+    font: 600 12.5px/1 'Inter', sans-serif;
+    cursor: pointer;
+}
+body.shell #panel-settings-modal .btn-size-preset { font-variant-numeric: tabular-nums; }
+body.shell #panel-settings-modal .btn-size-preset::after { content: " px"; color: var(--tx-3); font-weight: 500; }
+body.shell #panel-settings-modal .btn-ui-scale-preset:hover,
+body.shell #panel-settings-modal .btn-size-preset:hover { color: var(--tx-1); border-color: var(--line-3); }
+body.shell #panel-settings-modal .btn-ui-scale-preset.active,
+body.shell #panel-settings-modal .btn-size-preset.active { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+body.shell #panel-settings-modal .btn-size-preset.active::after { color: inherit; opacity: 0.7; }
+body.shell #panel-settings-modal input[type="range"] { width: 100%; accent-color: var(--brass); cursor: pointer; margin: 4px 0 0; }
+body.shell #panel-settings-modal .ui-scale-row input[type="range"] { flex: 1; margin: 0; }
+
+/* statblock sample + theme picker */
+body.shell #panel-settings-modal .sx-sample {
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line-2);
+    border-left-width: 4px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+body.shell #panel-settings-modal .sx-sample-name { font-weight: 800; font-size: 1.15em; margin-bottom: 2px; }
+body.shell #panel-settings-modal .sx-sample-type { font-style: italic; opacity: 0.8; font-size: 0.9em; margin-bottom: 6px; }
+body.shell #panel-settings-modal .sx-sample-line { font-size: 0.9em; line-height: 1.45; }
+body.shell #panel-settings-modal .sx-chips { display: flex; gap: 4px; }
+body.shell #panel-settings-modal .btn-theme-filter {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: transparent;
+    color: var(--tx-2);
+    font: 600 11.5px/1 'Inter', sans-serif;
+}
+body.shell #panel-settings-modal .btn-theme-filter.active { background: var(--brass); border-color: var(--brass); color: var(--on-brass); }
+body.shell #panel-settings-modal .theme-swatch-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    max-height: 210px;
+    padding: 2px;
+}
+body.shell #panel-settings-modal .theme-swatch-item {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--ink-1);
+    color: var(--tx-2);
+    font-size: 12px;
+    box-shadow: none;
+}
+body.shell #panel-settings-modal .theme-swatch-item:hover { color: var(--tx-1); border-color: var(--line-3); background: var(--ink-1); }
+body.shell #panel-settings-modal .theme-swatch-item.active { color: var(--tx-1); border-color: var(--brass); background: var(--brass-soft); box-shadow: none; }
+body.shell #panel-settings-modal .theme-dot { width: 12px; height: 12px; border-color: var(--line-3); }
+
+/* footer */
+body.shell #panel-settings-modal .sx-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+    background: var(--ink-1);
+}
+body.shell #panel-settings-modal .sx-foot-note { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; font-size: 12px; color: var(--tx-3); }
+body.shell #panel-settings-modal .sx-foot-note::before { width: 14px; height: 14px; color: var(--ok); }
+body.shell #panel-settings-modal .btn-settings-reset,
+body.shell #panel-settings-modal .btn-settings-apply {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 10px;
+    font: 600 13px/1 'Inter', sans-serif;
+    cursor: pointer;
+}
+body.shell #panel-settings-modal .btn-settings-reset { background: transparent; border: 1px solid var(--line-2); color: var(--tx-2); }
+body.shell #panel-settings-modal .btn-settings-reset::before { width: 14px; height: 14px; }
+body.shell #panel-settings-modal .btn-settings-reset:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); background: var(--danger-soft); }
+body.shell #panel-settings-modal .btn-settings-apply {
+    min-width: 110px;
+    border: none;
+    background: linear-gradient(180deg, var(--brass-2), var(--brass));
+    color: var(--on-brass);
+    font-weight: 700;
+}
+body.shell #panel-settings-modal .btn-settings-apply:hover { filter: brightness(1.06); }
+
+/* page-specific sections */
+body.shell.page-bestiary #panel-settings-modal .sx-only-creator { display: none; }
+
+/* light UI */
+body.shell.ui-light #panel-settings-modal .sx-card { box-shadow: 0 30px 70px rgba(60, 40, 10, 0.22); }
+body.shell.ui-light #panel-settings-modal .sx-switch-track::after { background: #fff; }
+
+/* narrow screens: nav turns into a horizontal strip */
+@media (max-width: 760px) {
+    body.shell #panel-settings-modal { padding: 10px !important; }
+    body.shell #panel-settings-modal .sx-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: calc(100dvh / var(--ui-zoom, 1) - 20px) !important;
+        max-height: none !important;
+        padding: 0 !important;
+        border-radius: 16px !important;
+    }
+    body.shell #panel-settings-modal .sx-header { padding: 14px 16px !important; }
+    body.shell #panel-settings-modal .sx-sub { display: none; }
+    body.shell #panel-settings-modal .sx-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    body.shell #panel-settings-modal .sx-nav { min-width: 0; }
+    body.shell #panel-settings-modal .sx-header { min-width: 0; }
+    body.shell #panel-settings-modal .sx-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        scrollbar-width: none;
+    }
+    body.shell #panel-settings-modal .sx-nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; }
+    body.shell #panel-settings-modal .sx-nav-btn.active::after { display: none; }
+    body.shell #panel-settings-modal .sx-body { padding: 4px 14px 20px !important; max-height: none !important; }
+    body.shell #panel-settings-modal .sx-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    body.shell #panel-settings-modal .sx-row-toggle { flex-direction: row; align-items: center; }
+    body.shell #panel-settings-modal .sx-accents { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    body.shell #panel-settings-modal .sx-seg { display: flex; }
+    body.shell #panel-settings-modal .sx-seg > button,
+    body.shell #panel-settings-modal .btn-ui-mode { flex: 1 1 0 !important; height: 36px !important; }
+    body.shell #panel-settings-modal .sx-footer { padding: 12px 14px !important; flex-wrap: nowrap !important; }
+    body.shell #panel-settings-modal .sx-foot-note { display: none; }
+    body.shell #panel-settings-modal .btn-settings-reset,
+    body.shell #panel-settings-modal .btn-settings-apply { flex: 1 1 0 !important; height: 42px !important; }
+}
+
+/* ==========================================================================
+   13. UI PREFERENCES (Settings) — data-ui-* attributes on <html>
+   Set before first paint by the <head> script, live by js/shell.js.
+   ========================================================================== */
+
+/* accent colours (dark values; light UI gets deeper shades + white text) */
+html[data-ui-accent="emerald"]  body.shell { --brass: #3ccf91; --brass-2: #7ee2b8; --brass-soft: rgba(60, 207, 145, 0.13);  --brass-line: rgba(60, 207, 145, 0.38);  --primary-glow: rgba(60, 207, 145, 0.28); }
+html[data-ui-accent="sapphire"] body.shell { --brass: #6aa5ff; --brass-2: #9cc3ff; --brass-soft: rgba(106, 165, 255, 0.14); --brass-line: rgba(106, 165, 255, 0.4);  --primary-glow: rgba(106, 165, 255, 0.28); }
+html[data-ui-accent="crimson"]  body.shell { --brass: #f06b6b; --brass-2: #f59a9a; --brass-soft: rgba(240, 107, 107, 0.13); --brass-line: rgba(240, 107, 107, 0.4);  --primary-glow: rgba(240, 107, 107, 0.28); }
+html[data-ui-accent="violet"]   body.shell { --brass: #b48cff; --brass-2: #cdb3ff; --brass-soft: rgba(180, 140, 255, 0.14); --brass-line: rgba(180, 140, 255, 0.4);  --primary-glow: rgba(180, 140, 255, 0.28); }
+html[data-ui-accent="frost"]    body.shell { --brass: #5fd4e6; --brass-2: #97e6f2; --brass-soft: rgba(95, 212, 230, 0.13);  --brass-line: rgba(95, 212, 230, 0.4);   --primary-glow: rgba(95, 212, 230, 0.28); }
+html[data-ui-accent="ember"]    body.shell { --brass: #f08a4b; --brass-2: #f6ad80; --brass-soft: rgba(240, 138, 75, 0.13);  --brass-line: rgba(240, 138, 75, 0.4);   --primary-glow: rgba(240, 138, 75, 0.28); }
+html[data-ui-accent="emerald"]  body.shell.ui-light { --brass: #13865a; --brass-2: #0e6b47; --brass-soft: rgba(19, 134, 90, 0.11);  --brass-line: rgba(19, 134, 90, 0.4);  --on-brass: #ffffff; }
+html[data-ui-accent="sapphire"] body.shell.ui-light { --brass: #2a64c9; --brass-2: #1f4fa3; --brass-soft: rgba(42, 100, 201, 0.11); --brass-line: rgba(42, 100, 201, 0.4); --on-brass: #ffffff; }
+html[data-ui-accent="crimson"]  body.shell.ui-light { --brass: #b83232; --brass-2: #962525; --brass-soft: rgba(184, 50, 50, 0.1);   --brass-line: rgba(184, 50, 50, 0.4);  --on-brass: #ffffff; }
+html[data-ui-accent="violet"]   body.shell.ui-light { --brass: #7448c9; --brass-2: #5c36a6; --brass-soft: rgba(116, 72, 201, 0.11); --brass-line: rgba(116, 72, 201, 0.4); --on-brass: #ffffff; }
+html[data-ui-accent="frost"]    body.shell.ui-light { --brass: #13849a; --brass-2: #0d6a7c; --brass-soft: rgba(19, 132, 154, 0.11); --brass-line: rgba(19, 132, 154, 0.4); --on-brass: #ffffff; }
+html[data-ui-accent="ember"]    body.shell.ui-light { --brass: #b95a1c; --brass-2: #984812; --brass-soft: rgba(185, 90, 28, 0.11);  --brass-line: rgba(185, 90, 28, 0.4);  --on-brass: #ffffff; }
+
+/* density: compact */
+html[data-ui-density="compact"] body.shell { --topbar-h: 52px; }
+html[data-ui-density="compact"] body.shell .cmd,
+html[data-ui-density="compact"] body.shell .cmd.btn-hdr { height: 28px; padding: 0 9px; }
+html[data-ui-density="compact"] body.shell .nav-pill { height: 30px; }
+html[data-ui-density="compact"] body.shell .sidebar-panel-header { padding: 10px 16px 10px; }
+html[data-ui-density="compact"] body.shell .form-content { padding: 12px 14px 20px; gap: 10px; }
+html[data-ui-density="compact"] body.shell .form-section { padding: 11px 12px 12px; gap: 8px; }
+html[data-ui-density="compact"] body.shell .form-content input[type="text"],
+html[data-ui-density="compact"] body.shell .form-content input[type="number"],
+html[data-ui-density="compact"] body.shell .form-content select,
+html[data-ui-density="compact"] body.shell .form-content textarea { padding: 5px 9px; font-size: 13px; }
+html[data-ui-density="compact"] body.shell .tabs-nav .tab-btn { min-height: 48px; }
+html[data-ui-density="compact"] body.shell .database-main-container { padding-top: 14px; gap: 10px; }
+html[data-ui-density="compact"] body.shell .monster-list { gap: 8px; }
+html[data-ui-density="compact"] body.shell .monster-card,
+html[data-ui-density="compact"] body.shell .monster-card.custom-card { min-height: 64px; padding: 8px 12px 8px 16px; }
+html[data-ui-density="compact"] body.shell .monster-info h3 { margin-bottom: 2px; font-size: 14.5px; }
+
+/* reduce motion */
+html[data-ui-motion="reduced"] body.shell *,
+html[data-ui-motion="reduced"] body.shell *::before,
+html[data-ui-motion="reduced"] body.shell *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+}
+
+/* editor panel width (desktop) */
+@media (min-width: 993px) {
+    html[data-ui-editor="narrow"] body.shell { --editor-w: 420px; }
+    html[data-ui-editor="wide"] body.shell { --editor-w: 640px; }
+    html[data-ui-editor="wide"] body.shell .controls-panel { max-width: calc(var(--rail-w) + 720px); }
+    html[data-ui-editor="narrow"] body.shell .controls-panel { min-width: calc(var(--rail-w) + 380px); }
+}
+
+/* bestiary: cards per row + header */
+@media (min-width: 681px) {
+    html[data-ui-cols="1"] body.shell .monster-list { grid-template-columns: minmax(0, 1fr); }
+    html[data-ui-cols="2"] body.shell .monster-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-ui-cols="3"] body.shell .monster-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html[data-ui-cols="4"] body.shell .monster-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+html[data-ui-hero="hide"] body.shell .bestiary-hero { display: none; }
