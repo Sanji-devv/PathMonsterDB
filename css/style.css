@@ -6258,3 +6258,294 @@ body.ui-light .btn-ui-mode.active {
    .btn-folder-json inherits .btn-banner-json
    .folder-card-btn inherits .card-rail-btn
 */
+/* Quick Build: character builder (js/charbuilder.js) */
+.qb-mode-switch {
+    margin-bottom: 16px;
+}
+
+#quick-character-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.cb-loading {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.cb-race-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cb-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 13px;
+}
+
+.cb-facts dt {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.cb-facts dd {
+    margin: 0;
+    color: var(--on-surface);
+    overflow-wrap: anywhere;
+}
+
+.cb-trait-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--on-surface-variant);
+}
+
+.cb-trait-list strong {
+    color: var(--on-surface);
+}
+
+.cb-trait-list .cb-replaced {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.cb-details summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cb-details[open] summary {
+    margin-bottom: 8px;
+}
+
+.cb-alt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.cb-alt-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 6px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.cb-alt-item span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cb-alt-item em {
+    color: var(--primary);
+    font-style: normal;
+    font-size: 11px;
+}
+
+.cb-alt-item small {
+    color: var(--text-muted);
+}
+
+.cb-class-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cb-class-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 72px 36px;
+    gap: 8px;
+    align-items: center;
+}
+
+.cb-class-row input,
+.cb-class-row select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.cb-remove-class {
+    height: 36px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+}
+
+.cb-remove-class:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.cb-array-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.cb-array-actions .btn-dashed-add {
+    margin: 0;
+    font-size: 12px;
+}
+
+.cb-ability-table {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cb-ability-head,
+.cb-ability-row {
+    display: grid;
+    grid-template-columns: 44px 72px 52px 52px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+}
+
+.cb-ability-head {
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.cb-ability-name {
+    font-weight: 800;
+    color: var(--on-surface);
+}
+
+.cb-ability-row input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.cb-ability-total {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.cb-point-buy,
+.cb-skill-budget {
+    margin: 0;
+    font-size: 12px;
+    color: var(--on-surface-variant);
+}
+
+.cb-levelups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.cb-levelups-label {
+    width: 100%;
+    font-size: 12px;
+    color: var(--on-surface-variant);
+}
+
+.cb-skill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+}
+
+.cb-skill {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--on-surface-variant);
+    cursor: pointer;
+}
+
+.cb-skill em {
+    font-style: normal;
+    font-size: 10px;
+    color: var(--primary);
+}
+
+.cb-skill b {
+    color: var(--on-surface);
+}
+
+.cb-checks {
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--on-surface-variant);
+}
+
+.cb-checks label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.cb-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cb-spells,
+.cb-fcb-note {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--on-surface-variant);
+}
+
+.cb-spells strong,
+.cb-fcb-note strong {
+    color: var(--on-surface);
+}
+
+@media (max-width: 560px) {
+    .cb-skill-grid,
+    .cb-array-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Checkbox rows read as normal text, not as field captions. */
+body .cb-form label.cb-skill,
+body .cb-form .cb-checks label,
+body .cb-form label.cb-alt-item {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--on-surface-variant);
+    margin: 0;
+}

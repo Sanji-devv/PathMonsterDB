@@ -687,6 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'in-cmd-extra': '0',
                 'in-init-extra': '0',
                 'in-hd-amount': '1',
+                'in-hd-dice': '',
                 'in-hd-size': '8',
                 'in-fort': '+0',
                 'in-ref': '+0',

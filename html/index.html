@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"></noscript>
     <link rel="icon" type="image/png" href="../assets/logo-64.png">
-    <link rel="stylesheet" href="../css/style.css?v=11">
+    <link rel="stylesheet" href="../css/style.css?v=12">
     <link rel="stylesheet" href="../css/themes.css?v=8">
     <link rel="stylesheet" href="../css/shell.css?v=9">
 
@@ -515,6 +515,7 @@
                             <div class="form-group">
                                 <label>Hit Dice (HD)</label>
                                 <input type="number" id="in-hd-amount" value="1">
+                                <input type="hidden" id="in-hd-dice" value="">
                             </div>
                             <div class="form-group">
                                 <label>HD Size</label>
@@ -848,6 +849,155 @@
 
                 <!-- QUICK CREATURE CREATOR -->
                 <div id="tab-quick-creator" class="tab-pane" style="display:none;">
+                    <div class="qb-mode-switch tw-filter" role="tablist" aria-label="Quick Build mode">
+                        <button type="button" class="tw-chip active" role="tab" aria-selected="true" data-qb-mode="creature">Creature</button>
+                        <button type="button" class="tw-chip" role="tab" aria-selected="false" data-qb-mode="character">Character (Race &amp; Class)</button>
+                    </div>
+
+                    <!-- QUICK CHARACTER BUILDER (js/charbuilder.js, rules in js/charbuilder-data.js) -->
+                    <form id="quick-character-form" class="cb-form" style="display:none;" novalidate>
+                        <section class="form-section quick-creator-section">
+                            <h2>Quick Character Builder</h2>
+                            <p class="quick-creator-intro">
+                                Pick a race and one or more classes (for example Tiefling Fighter 7 / Swashbuckler 9).
+                                Racial traits, Hit Dice, BAB, saves, skills and class features follow the official
+                                Pathfinder 1e rules, then the result opens in the editor as an NPC statblock.
+                            </p>
+                            <p class="cb-loading" id="cb-loading" role="status">Loading races and classes…</p>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cb-name">Name</label>
+                                    <input type="text" id="cb-name" value="New Character">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-gender">Gender (optional)</label>
+                                    <input type="text" id="cb-gender" placeholder="e.g. Male, Female">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cb-alignment">Alignment</label>
+                                    <select id="cb-alignment">
+                                        <option>LG</option><option>NG</option><option>CG</option>
+                                        <option>LN</option><option selected>N</option><option>CN</option>
+                                        <option>LE</option><option>NE</option><option>CE</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-power">Power Level (CR)</label>
+                                    <select id="cb-power">
+                                        <option value="npc">NPC gear &amp; array (CR = level − 1)</option>
+                                        <option value="heroic">PC-level gear &amp; heroic array (CR = level)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="form-section quick-creator-section">
+                            <h2>Race</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cb-race">Race</label>
+                                    <select id="cb-race"></select>
+                                </div>
+                                <div class="form-group" id="cb-race-choice-wrap" style="display:none;">
+                                    <label for="cb-race-choice" id="cb-race-choice-label">Racial Bonus</label>
+                                    <select id="cb-race-choice"></select>
+                                </div>
+                            </div>
+                            <div class="cb-race-card" id="cb-race-card"></div>
+                            <details class="cb-details" id="cb-alt-wrap">
+                                <summary>Alternate racial traits <span id="cb-alt-count"></span></summary>
+                                <p class="quick-creator-help">An alternate trait replaces the standard trait it names; replaced traits are struck through above.</p>
+                                <div class="cb-alt-list" id="cb-alt-list"></div>
+                            </details>
+                        </section>
+
+                        <section class="form-section quick-creator-section">
+                            <h2>Classes</h2>
+                            <p class="quick-creator-help">The first class is the one taken at 1st level (it decides the maximized first Hit Die).</p>
+                            <div class="cb-class-rows" id="cb-class-rows"></div>
+                            <button type="button" class="btn-dashed-add" id="cb-add-class">+ Add Class</button>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cb-favored">Favored Class</label>
+                                    <select id="cb-favored"></select>
+                                </div>
+                                <div class="form-group" id="cb-favored2-wrap" style="display:none;">
+                                    <label for="cb-favored2">Second Favored Class</label>
+                                    <select id="cb-favored2"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-fcb">Favored Class Bonus</label>
+                                    <select id="cb-fcb">
+                                        <option value="hp">+1 hit point per level</option>
+                                        <option value="skill">+1 skill rank per level</option>
+                                        <option value="none">None / racial option</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="cb-hp-method">Hit Points</label>
+                                <select id="cb-hp-method">
+                                    <option value="npc">Paizo statblock: max at 1st level, then average</option>
+                                    <option value="pc">Fixed (PFS): max at 1st level, then half die + 1</option>
+                                    <option value="max">Maximum every level</option>
+                                </select>
+                            </div>
+                        </section>
+
+                        <section class="form-section quick-creator-section">
+                            <h2>Ability Scores</h2>
+                            <div class="cb-array-actions">
+                                <button type="button" class="btn-dashed-add" data-cb-array="heroic">Heroic (15 14 13 12 10 8)</button>
+                                <button type="button" class="btn-dashed-add" data-cb-array="basic">Basic NPC (13 12 11 10 9 8)</button>
+                                <button type="button" class="btn-dashed-add" data-cb-array="reset">All 10</button>
+                            </div>
+                            <p class="quick-creator-help">Arrays fill the highest scores into the abilities your first class relies on. Enter base scores before racial modifiers.</p>
+                            <div class="cb-ability-table" id="cb-ability-table"></div>
+                            <p class="cb-point-buy" id="cb-point-buy"></p>
+                            <div class="cb-levelups" id="cb-levelups"></div>
+                        </section>
+
+                        <section class="form-section quick-creator-section">
+                            <h2>Skills</h2>
+                            <p class="quick-creator-help">Tick skills to put maximum ranks (one per character level) into them. Class skills get +3.</p>
+                            <p class="cb-skill-budget" id="cb-skill-budget"></p>
+                            <div class="cb-skill-grid" id="cb-skill-grid"></div>
+                        </section>
+
+                        <section class="form-section quick-creator-section">
+                            <h2>Starting Attack</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cb-weapon">Weapon</label>
+                                    <input type="text" id="cb-weapon" value="longsword">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-weapon-dmg">Damage (Medium)</label>
+                                    <input type="text" id="cb-weapon-dmg" value="1d8">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-weapon-crit">Critical</label>
+                                    <input type="text" id="cb-weapon-crit" value="19-20">
+                                </div>
+                            </div>
+                            <div class="form-row cb-checks">
+                                <label><input type="checkbox" id="cb-weapon-finesse"> Use Dex to hit (Weapon Finesse)</label>
+                                <label><input type="checkbox" id="cb-weapon-twohand"> Two-handed (1½ × Str damage)</label>
+                            </div>
+                        </section>
+
+                        <section class="form-section quick-creator-section">
+                            <h2>Summary</h2>
+                            <div class="cb-summary" id="cb-summary" aria-live="polite"></div>
+                        </section>
+
+                        <p id="cb-status" class="quick-creator-status" role="status" aria-live="polite"></p>
+                        <button type="submit" id="cb-create" class="quick-creator-submit">Create Character &amp; Open Editor</button>
+                    </form>
+
                     <form id="quick-creature-form">
                     <section class="form-section quick-creator-section">
                         <h2>Quick Creature Creator</h2>
@@ -1034,14 +1184,14 @@
                         <span class="pf-label">XP</span> <span id="out-xp">400</span>
                     </div>
 
+                    <div class="pf-property-line pf-type-row" id="wrap-npc-type" style="display: none;">
+                        <i id="out-type-full"></i>
+                    </div>
+
                     <div class="pf-property-line pf-type-row" id="wrap-monster-type">
                         <span id="out-alignment">N</span>
                         <span id="out-size">Medium</span>
                         <span id="out-type">humanoid</span>
-                    </div>
-
-                    <div class="pf-property-line pf-type-row" id="wrap-npc-type" style="display: none;">
-                        <i id="out-type-full"></i>
                     </div>
 
                     <div class="pf-property-line" id="wrap-init-senses">
@@ -1454,7 +1604,9 @@
     <script src="../js/inventory.js?v=9"></script>
     <script src="../js/auth.js?v=11"></script>
     <script src="../js/templates.js?v=2"></script>
-    <script src="../js/script.js?v=13"></script>
+    <script src="../js/script.js?v=14"></script>
+    <script src="../js/charbuilder-data.js?v=1"></script>
+    <script src="../js/charbuilder.js?v=1"></script>
     <script src="../js/shell.js?v=5"></script>
 </body>
 

@@ -11,6 +11,24 @@ document.addEventListener('DOMContentLoaded', () => {
         'dr', 'immune', 'resist', 'weaknesses', 'sr'
     ];
 
+    // "7d10+9d10+6d8" -> [{count: 16, size: 10}, {count: 6, size: 8}], or null when the
+    // text is empty, malformed, or no longer adds up to the sheet's Hit Dice amount.
+    function parseMixedHitDice(text, expectedHd) {
+        const groups = String(text || '').split('+').map(part => part.trim()).filter(Boolean);
+        if (!groups.length) return null;
+        const bySize = new Map();
+        for (const group of groups) {
+            const match = group.match(/^(\d+)d(\d+)$/i);
+            if (!match) return null;
+            const size = parseInt(match[2], 10);
+            bySize.set(size, (bySize.get(size) || 0) + parseInt(match[1], 10));
+        }
+        const dice = [...bySize.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])
+            .map(([size, count]) => ({ count, size }));
+        const total = dice.reduce((sum, group) => sum + group.count, 0);
+        return total === expectedHd ? dice : null;
+    }
+
     const creatureTypes = {
         "Aberration": { "hit_die": 8, "bab": "Medium", "good_saves": ["Will"] },
         "Animal": { "hit_die": 8, "bab": "Medium", "good_saves": ["Fortitude", "Reflex"] },
@@ -331,7 +349,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (featNames.some(f => f.includes('iron will'))) baseVal += 2;
                         baseVal += (itemMods.saves_resistance || itemMods.will_resistance || 0);
                         if (tpl) baseVal += tpl.saveDelta.will;
-                        text = formatMod(baseVal);
+                        // Conditional save modifiers ("+3; +2 vs. enchantments") follow the Will save.
+                        const saveNote = (text.match(/;\s*(.+)$/) || [])[1];
+                        text = formatMod(baseVal) + (saveNote ? `; ${saveNote}` : '');
                     }
                     output.textContent = text;
                 }
@@ -473,12 +493,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // Average HP per die = (size / 2) + 0.5
         const extraHp = parseInt(document.getElementById('in-hp-extra') ? document.getElementById('in-hp-extra').value : 0) || 0;
         const totalHpBonus = hpBonus + extraHp;
-        const avgHp = Math.max(1, Math.floor(hdAmt * ((hdSize / 2) + 0.5)) + totalHpBonus);
+        // Characters with several classes keep their mixed Hit Dice ("7d10+6d8") in in-hd-dice;
+        // it is used only while it still adds up to the HD amount and no template changes the dice.
+        const mixedDice = tpl ? null : parseMixedHitDice(document.getElementById('in-hd-dice')?.value, hdAmt);
+        const avgDiceHp = mixedDice
+            ? mixedDice.reduce((sum, group) => sum + group.count * ((group.size / 2) + 0.5), 0)
+            : hdAmt * ((hdSize / 2) + 0.5);
+        const diceLabel = mixedDice ? mixedDice.map(group => `${group.count}d${group.size}`).join('+') : `${hdAmt}d${hdSize}`;
+        const avgHp = Math.max(1, Math.floor(avgDiceHp) + totalHpBonus);
         const outHp = document.getElementById('out-hp');
         if (outHp) {
             let bonusStr = totalHpBonus > 0 ? `+${totalHpBonus}` : (totalHpBonus < 0 ? `${totalHpBonus}` : '');
             const hpExtrasStr = tpl && tpl.hpExtras.length ? `; ${tpl.hpExtras.join(', ')}` : '';
-            outHp.textContent = `${avgHp} (${hdAmt}d${hdSize}${bonusStr})${hpExtrasStr}`;
+            outHp.textContent = `${avgHp} (${diceLabel}${bonusStr})${hpExtrasStr}`;
         }
 
         // Armor Class (Auto Calc)
@@ -1002,20 +1029,23 @@ document.addEventListener('DOMContentLoaded', () => {
             btnMonster.classList.toggle('active', type === 'monster');
             btnNpc.classList.toggle('active', type === 'npc');
         }
-        if (type === 'monster') {
-            if (monsterInputs) monsterInputs.style.display = 'block';
-            if (npcInputs) npcInputs.style.display = 'none';
-            if (wrapMonsterType) wrapMonsterType.style.display = 'block';
-            if (wrapNpcType) wrapNpcType.style.display = 'none';
-        } else {
-            if (monsterInputs) monsterInputs.style.display = 'none';
-            if (npcInputs) npcInputs.style.display = 'block';
-            if (wrapMonsterType) wrapMonsterType.style.display = 'none';
-            if (wrapNpcType) wrapNpcType.style.display = 'block';
-        }
+        // NPCs keep their creature type: a Pathfinder NPC statblock shows the
+        // "Male tiefling fighter 7" line above the "CN Medium outsider (native)" line.
+        if (monsterInputs) monsterInputs.style.display = 'block';
+        if (wrapMonsterType) wrapMonsterType.style.display = 'block';
+        if (npcInputs) npcInputs.style.display = type === 'monster' ? 'none' : 'block';
+        if (wrapNpcType) wrapNpcType.style.display = type === 'monster' ? 'none' : 'block';
         updatePreview();
     }
     radios.forEach(r => r.addEventListener('change', handleToggle));
+
+    // Editing the Hit Dice by hand drops the mixed multiclass dice the character builder stored.
+    ['in-hd-amount', 'in-hd-size'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', () => {
+            const mixed = document.getElementById('in-hd-dice');
+            if (mixed) mixed.value = '';
+        });
+    });
 
     // Rich Text Buttons
     document.querySelectorAll('.btn-rt').forEach(btn => {
@@ -2039,7 +2069,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (btnSubtype) btnSubtype.click();
                     const selects = document.querySelectorAll('.subtype-select');
                     if (selects.length > 0) {
-                        selects[selects.length - 1].value = val;
+                        const select = selects[selects.length - 1];
+                        // Racial subtypes (elf, dwarf, reptilian...) are not in the short default list.
+                        if (val && ![...select.options].some(opt => opt.value === val)) {
+                            select.add(new Option(val, val));
+                        }
+                        select.value = val;
                     }
                 });
             }
@@ -2464,6 +2499,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'in-ac-deflection': '0',
             'in-ac-dodge': '0',
             'in-hd-amount': '1',
+            'in-hd-dice': '',
             'in-hd-size': '8',
             'in-hp-extra': '0',
             'in-fort': '+0',
