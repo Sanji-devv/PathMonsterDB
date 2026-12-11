@@ -33,4 +33,7 @@ scratch/
 
 # Agents
 agents/
-.agents/
+.agents/
+# Scraper cache / output
+scrape/.cache/
+scrape/scraped/

@@ -367,7 +367,7 @@ window.buildEditorStateFromMonster = function(m) {
     }
 
     // 8. AC Breakdown & Natural Armor Back-Calculation
-    const acStr = String(m.AC || m.ac || m['in-ac'] || m.AC_Mods || '');
+    const acStr = String(m.AC || m.ac || m['in-ac'] || '') + ' ' + String(m.AC_Mods || '');
     const armMatch = acStr.match(/[+\-]?(\d+)\s+armor/i);
     const shMatch = acStr.match(/[+\-]?(\d+)\s+shield/i);
     const natMatch = acStr.match(/[+\-]?(\d+)\s+natural/i);
@@ -710,5 +710,109 @@ window.buildEditorStateFromMonster = function(m) {
         }
     }
 
+    window.applyMonsterExtras(state, m);
+    return state;
+};
+
+// "Cleric Spells Prepared (CL 5th; concentration +8)\n3rd—x, y\n..." -> the
+// editor's spell model for the first spell list; everything else (domains,
+// bloodline, a second list) comes back as notes.
+window.parseSpellBlockText = function (text) {
+    const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+    const result = { header: '', cl: '', conc: '', stat: '', levels: {}, notes: [] };
+    if (!lines.length) return result;
+    const levelRe = /^(\d)(?:st|nd|rd|th)?\s*(?:\(([^)]*)\))?\s*\u2014\s*(.*)$/i;
+    const splitSpells = (list) => {
+        const out = [];
+        let depth = 0, cur = '';
+        for (const ch of list) {
+            if (ch === '(') depth++;
+            if (ch === ')') depth = Math.max(0, depth - 1);
+            if (ch === ',' && depth === 0) { if (cur.trim()) out.push(cur.trim()); cur = ''; } else cur += ch;
+        }
+        if (cur.trim()) out.push(cur.trim().replace(/\.$/, ''));
+        return out;
+    };
+    let i = 0;
+    const head = lines[0];
+    if (!levelRe.test(head)) {
+        const hm = head.match(/^(.*?)\s*(?:\((.*)\))?\s*$/);
+        result.header = (hm ? hm[1] : head).trim();
+        const inner = hm && hm[2] ? hm[2] : '';
+        const cl = inner.match(/CL\s*(\d+)/i);
+        const conc = inner.match(/concentration\s*([+-]\d+)/i);
+        result.cl = cl ? cl[1] : '';
+        result.conc = conc ? conc[1] : '';
+        i = 1;
+    }
+    let inFirst = true;
+    for (; i < lines.length; i++) {
+        const line = lines[i];
+        const lm = inFirst ? line.match(levelRe) : null;
+        if (lm) {
+            const lvl = parseInt(lm[1], 10);
+            const slots = (lm[2] || '').trim();
+            result.levels[lvl] = {
+                slots: lvl === 0 || /^at will$/i.test(slots) ? '' : slots,
+                spells: splitSpells(lm[3])
+            };
+            continue;
+        }
+        if (Object.keys(result.levels).length && /\((?:CL|caster level)/i.test(line)) inFirst = false;
+        result.notes.push(line);
+    }
+    const cls = result.header.toLowerCase();
+    if (/wizard|witch|magus|alchemist|arcanist|investigator|psychic|occultist/.test(cls)) result.stat = 'int';
+    else if (/cleric|druid|ranger|inquisitor|shaman|warpriest|hunter|medium|spiritualist/.test(cls)) result.stat = 'wis';
+    else result.stat = 'cha';
+    return result;
+};
+
+// Fields of a bestiary record that the basic converter does not cover:
+// appearance, ecology prose, tactics, hp / save notes, racial modifiers,
+// structured special abilities and the spell list. Shared by the Creator
+// (this file) and the Bestiary exports (js/database.js).
+window.applyMonsterExtras = function (state, m) {
+    if (!state || !m) return state;
+    const b = state.basic;
+    const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    b['in-description'] = m.Description || b['in-description'] || '';
+    b['in-ecology'] = m.Ecology && typeof m.Ecology === 'string' ? m.Ecology : (b['in-ecology'] || '');
+    b['in-tactics'] = m.Tactics || b['in-tactics'] || '';
+    b['in-hp-mods'] = m.HP_Mods || b['in-hp-mods'] || '';
+    b['in-save-mods'] = m.SaveMods || b['in-save-mods'] || '';
+    b['in-racial-mods'] = m.RacialMods || b['in-racial-mods'] || '';
+    if (m.Gear || m.OtherGear) {
+        // Armor and shield already have their own fields; keep them out of the gear list.
+        const worn = [b['in-armor-name'], b['in-shield-name']].filter(Boolean).map(x => x.toLowerCase());
+        b['in-gear'] = [m.Gear, m.OtherGear].filter(Boolean).join(', ')
+            .split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean)
+            .filter(x => !worn.some(w => x.toLowerCase().includes(w)))
+            .join(', ');
+    } else if (m.Source !== undefined && !m.IsUserCustom) {
+        b['in-gear'] = '';
+    }
+
+    if (Array.isArray(m.SpecialAbilitiesList) && m.SpecialAbilitiesList.length) {
+        state.dynamic.abilities = m.SpecialAbilitiesList.map(ab => ({
+            name: ab.name || '',
+            desc: String(ab.desc || '').split(/\n\s*\n/).map(esc).join('<br><br>')
+        }));
+    }
+
+    if (m.Spells && !(m.OriginalState && m.OriginalState.basic && m.OriginalState.basic['in-spells-data'])) {
+        const parsed = window.parseSpellBlockText(m.Spells);
+        if (Object.keys(parsed.levels).length) {
+            b['in-spell-class'] = parsed.header || 'Spells Known';
+            b['in-spell-cl'] = parsed.cl || '1';
+            b['in-spell-conc'] = parsed.conc || '';
+            b['in-spell-stat'] = parsed.stat;
+            state.dynamic.spells = parsed.levels;
+            b['in-spells-data'] = JSON.stringify(parsed.levels);
+            b['in-spells-notes'] = parsed.notes.join('\n');
+        } else {
+            b['in-spells-notes'] = String(m.Spells);
+        }
+    }
     return state;
 };

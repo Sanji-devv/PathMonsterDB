@@ -141,7 +141,7 @@ def resolve(applied, ctx):
     t = {
         'active': bool(tpls), 'names': names, 'hd': hd, 'hd_size': None,
         'cr': str(ctx.get('cr') or '').strip() or '1', 'size': base_size,
-        'abilities': dict(base_abil), 'removed': [], 'nat_ac': 0, 'nat_ac_min': None, 'replace_nat_ac': False,
+        'abilities': dict(base_abil), 'removed': [], 'nat_ac': 0, 'nat_ac_min': None, 'nat_ac_floor': None, 'replace_nat_ac': False,
         'type': base_type, 'augmented': '', 'subtypes': [], 'alignment': None,
         'senses': [], 'immune': [], 'defensive': [], 'specialAttacks': [], 'sq': [],
         'weaknesses': [], 'aura': [], 'feats': [], 'hpExtras': [],
@@ -168,7 +168,7 @@ def resolve(applied, ctx):
             min_base = d.get('abilitiesMinBase')
             if min_base and base_abil.get(a) is not None and base_abil[a] < min_base:
                 continue
-            t['abilities'][a] += v
+            t['abilities'][a] = max(1, t['abilities'][a] + v)  # a penalty never drops a score below 1
         for a in d.get('removeAbilities') or []:
             t['abilities'][a] = None
     t['removed'] = [a for a in ABILS if t['abilities'][a] is None and base_abil[a] is not None]
@@ -208,13 +208,17 @@ def resolve(applied, ctx):
         if isinstance(d.get('naturalArmorMin'), (int, float)):
             cur = t['nat_ac_min']
             t['nat_ac_min'] = d['naturalArmorMin'] if cur is None else max(cur, d['naturalArmorMin'])
+        if isinstance(d.get('naturalArmorAtLeast'), (int, float)):
+            cur = t['nat_ac_floor']
+            t['nat_ac_floor'] = d['naturalArmorAtLeast'] if cur is None else max(cur, d['naturalArmorAtLeast'])
 
     speed_text = str(ctx.get('speed') or '')
     land = re.search(r'\d+', speed_text)
     land = int(land.group()) if land else 30
     for d in tpls:
         for key in ('senses', 'immune', 'defensive', 'specialAttacks', 'sq', 'weaknesses', 'aura', 'feats', 'hpExtras'):
-            _push_unique(t[key], [_fill(x, t['hd'], t['abilities']) for x in d.get(key) or []])
+            items = [(_by_hd(x.get('byHd'), t['hd']) if isinstance(x, dict) else x) for x in d.get(key) or []]
+            _push_unique(t[key], [_fill(x, t['hd'], t['abilities']) for x in items if x])
         res = d.get('resist')
         if res:
             v = _by_hd(res['byHd'], t['hd']) if res.get('byHd') else res.get('value')
@@ -228,7 +232,7 @@ def resolve(applied, ctx):
         if d.get('srCrPlus'):
             t['sr_cr_plus'] = max(t['sr_cr_plus'], d['srCrPlus'])
         for sp in d.get('speed') or []:
-            feet = sp.get('feet') or int(round(land * sp.get('multiplier', 1) / 5.0) * 5)
+            feet = (sp.get('feet') or int(round(land * sp.get('multiplier', 1) / 5.0) * 5)) + int(sp.get('plus') or 0)
             text = f"{sp['mode']} {feet} ft." + (f" ({sp['maneuver']})" if sp.get('maneuver') else '')
             already = re.search(rf"\b{sp['mode']}\b", speed_text, re.I)
             if not already and not any(x.startswith(sp['mode']) for x in t['speed_extras']):

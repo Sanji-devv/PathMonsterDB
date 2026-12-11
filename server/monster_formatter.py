@@ -1,5 +1,6 @@
 import re
 import json
+from html import escape as html_escape
 
 from server.templates import resolve as resolve_templates, merge_tokens, merge_resist
 
@@ -143,6 +144,13 @@ def build_editor_state_from_monster(m):
         'in-sq': str(m.get('SQ') or m.get('sq') or ''),
         'in-gear': str(m.get('Gear') or m.get('gear') or ''),
         'in-treasure': str(m.get('Treasure') or m.get('treasure') or ''),
+        'in-description': str(m.get('Description') or ''),
+        'in-ecology': str(m.get('Ecology') or '') if isinstance(m.get('Ecology'), str) else '',
+        'in-tactics': str(m.get('Tactics') or ''),
+        'in-hp-mods': str(m.get('HP_Mods') or ''),
+        'in-save-mods': str(m.get('SaveMods') or ''),
+        'in-racial-mods': str(m.get('RacialMods') or ''),
+        'in-spells-notes': '',
         'in-environment': str(m.get('Environment') or m.get('environment') or ''),
         'in-organization': str(m.get('Organization') or m.get('organization') or ''),
         'in-hp': str(m.get('HP') or m.get('hp') or ''),
@@ -167,7 +175,7 @@ def build_editor_state_from_monster(m):
     if not subtypes and 'subtypes' in m and isinstance(m['subtypes'], list):
         subtypes = [str(s).strip() for s in m['subtypes'] if s]
 
-    ac_str = str(m.get('AC') or m.get('ac') or m.get('in-ac') or m.get('AC_Mods') or '')
+    ac_str = (str(m.get('AC') or m.get('ac') or m.get('in-ac') or '') + ' ' + str(m.get('AC_Mods') or '')).strip()
     arm_m = re.search(r'[+\-]?(\d+)\s+armor', ac_str, re.I)
     sh_m = re.search(r'[+\-]?(\d+)\s+shield', ac_str, re.I)
     nat_m = re.search(r'[+\-]?(\d+)\s+natural', ac_str, re.I)
@@ -227,6 +235,15 @@ def build_editor_state_from_monster(m):
         'magic_items': [],
         'spells': []
     }
+    abilities = m.get('SpecialAbilitiesList')
+    if isinstance(abilities, list):
+        dynamic['abilities'] = [
+            {'name': str(a.get('name') or ''),
+             'desc': '<br><br>'.join(html_escape(p) for p in str(a.get('desc') or '').split('\n\n'))}
+            for a in abilities if isinstance(a, dict)
+        ]
+    if m.get('Spells'):
+        basic['in-spells-notes'] = str(m.get('Spells'))
     return {'basic': basic, 'dynamic': dynamic, 'html': {}}
 
 def format_monster_from_state(state):
@@ -517,6 +534,9 @@ def format_monster_from_state(state):
     nat_min = tpl['nat_ac_min'] if tpl['active'] else None
     if nat_min is not None and base_natural >= nat_min:
         ac_natural = max(nat_min, ac_natural)
+    nat_floor = tpl.get('nat_ac_floor') if tpl['active'] else None
+    if nat_floor is not None:
+        ac_natural = max(nat_floor, ac_natural)
     ac_armor = safe_int(basic.get('in-ac-armor'))
     ac_shield = safe_int(basic.get('in-ac-shield'))
     ac_deflection = safe_int(basic.get('in-ac-deflection'))
@@ -655,6 +675,13 @@ def format_monster_from_state(state):
         "CharacterFlag": "1" if (basic.get('stat_type') == 'npc' or str(state.get('CharacterFlag', '')) == '1') else "0",
         "SpellLikeAbilities": sla_str,
         "SpellsPrepared": spells_prepared_str,
+        "SpellsNotes": str(get_val('in-spells-notes', 'SpellsNotes', '') or ''),
+        "Description": str(get_val('in-description', 'Description', '') or ''),
+        "Ecology": str(get_val('in-ecology', 'Ecology', '') or '') if not isinstance(get_val('in-ecology', 'Ecology', ''), list) else '',
+        "Tactics": str(get_val('in-tactics', 'Tactics', '') or ''),
+        "HP_Mods": str(get_val('in-hp-mods', 'HP_Mods', '') or ''),
+        "SaveMods": str(get_val('in-save-mods', 'SaveMods', '') or ''),
+        "RacialMods": str(get_val('in-racial-mods', 'RacialMods', '') or ''),
         "Special Abilities": sa_str,
         "OriginalState": state,
         "_m_name": name.lower(),

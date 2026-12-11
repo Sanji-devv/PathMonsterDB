@@ -127,6 +127,7 @@
             removed: [],
             natAc: 0,
             natAcMin: null,
+            natAcFloor: null,
             replaceNatAc: false,
             type: baseType,
             augmented: '',
@@ -157,7 +158,7 @@
             Object.entries(d.abilities || {}).forEach(([a, v]) => {
                 if (T.abilities[a] === null) return;
                 if (d.abilitiesMinBase && baseAbil[a] !== null && baseAbil[a] < d.abilitiesMinBase) return;
-                T.abilities[a] += v;
+                T.abilities[a] = Math.max(1, T.abilities[a] + v); // a penalty never drops a score below 1
             });
             (d.removeAbilities || []).forEach(a => { T.abilities[a] = null; });
         });
@@ -189,13 +190,17 @@
             if (typeof na === 'number') T.natAc += na;
             else if (na && na.bySize) T.natAc += na.bySize[T.size] || 0;
             if (typeof d.naturalArmorMin === 'number') T.natAcMin = Math.max(T.natAcMin ?? -Infinity, d.naturalArmorMin);
+            // "natural armor becomes +4 unless it is already higher" (vampire spawn)
+            if (typeof d.naturalArmorAtLeast === 'number') T.natAcFloor = Math.max(T.natAcFloor ?? -Infinity, d.naturalArmorAtLeast);
         });
 
         // 7. Text lists (with placeholders), DR, resist, SR, speed
         const vars = { hd: T.hd, abilities: T.abilities };
         list.forEach(d => {
             ['senses', 'immune', 'defensive', 'specialAttacks', 'sq', 'weaknesses', 'aura', 'feats', 'hpExtras'].forEach(k => {
-                pushUnique(T[k], (d[k] || []).map(t => fill(t, vars)));
+                // an item may be {byHd: [[maxHd, text], ...]}: the text for the creature's HD ('' = none)
+                const items = (d[k] || []).map(t => (t && typeof t === 'object' ? byHd(t.byHd, T.hd) : t)).filter(Boolean);
+                pushUnique(T[k], items.map(t => fill(t, vars)));
             });
             if (d.resist) {
                 const v = d.resist.byHd ? byHd(d.resist.byHd, T.hd) : d.resist.value;
@@ -206,7 +211,7 @@
             if (d.srCrPlus) T.srCrPlus = Math.max(T.srCrPlus, d.srCrPlus);
             (d.speed || []).forEach(sp => {
                 const baseLand = parseInt(String(ctx.speed || '').match(/\d+/) || [30], 10) || 30;
-                const feet = sp.feet || Math.round(baseLand * (sp.multiplier || 1) / 5) * 5;
+                const feet = (sp.feet || Math.round(baseLand * (sp.multiplier || 1) / 5) * 5) + (sp.plus || 0);
                 const text = `${sp.mode} ${feet} ft.${sp.maneuver ? ` (${sp.maneuver})` : ''}`;
                 const already = new RegExp(`\\b${sp.mode}\\b`, 'i').test(String(ctx.speed || ''));
                 if (!already && !T.speedExtras.some(x => x.startsWith(sp.mode))) T.speedExtras.push(text);

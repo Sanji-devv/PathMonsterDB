@@ -801,6 +801,169 @@
     }
 
     /* ----------------------------------------------------------------------
+       Instant Character: name + race + class + level -> rolled character
+       ---------------------------------------------------------------------- */
+    const WEAPONS = {
+        // [weapon, damage (Medium), critical, finesse, two-handed]
+        barbarian: ['greataxe', '1d12', '×3', false, true], unchained_barbarian: ['greataxe', '1d12', '×3', false, true],
+        bloodrager: ['greatsword', '2d6', '19-20', false, true], fighter: ['longsword', '1d8', '19-20', false, false],
+        samurai: ['katana', '1d8', '18-20', false, false], cavalier: ['lance', '1d8', '×3', false, true],
+        paladin: ['longsword', '1d8', '19-20', false, false], antipaladin: ['greatsword', '2d6', '19-20', false, true],
+        ranger: ['longsword', '1d8', '19-20', false, false], slayer: ['short sword', '1d6', '19-20', true, false],
+        rogue: ['short sword', '1d6', '19-20', true, false], unchained_rogue: ['rapier', '1d6', '18-20', true, false],
+        ninja: ['wakizashi', '1d6', '18-20', true, false], swashbuckler: ['rapier', '1d6', '18-20', true, false],
+        bard: ['rapier', '1d6', '18-20', true, false], skald: ['battleaxe', '1d8', '×3', false, false],
+        cleric: ['heavy mace', '1d8', '20', false, false], warpriest: ['longsword', '1d8', '19-20', false, false],
+        inquisitor: ['longspear', '1d8', '×3', false, true], druid: ['scimitar', '1d6', '18-20', false, false],
+        hunter: ['spear', '1d8', '×3', false, true], shifter: ['claw', '1d6', '20', false, false],
+        monk: ['unarmed strike', '1d6', '20', false, false], unchained_monk: ['unarmed strike', '1d6', '20', false, false],
+        brawler: ['unarmed strike', '1d6', '20', false, false], magus: ['scimitar', '1d6', '18-20', false, false],
+        gunslinger: ['dagger', '1d4', '19-20', true, false], investigator: ['sword cane', '1d6', '20', true, false],
+        alchemist: ['dagger', '1d4', '19-20', false, false], vigilante: ['rapier', '1d6', '18-20', true, false],
+        warrior_npc: ['longsword', '1d8', '19-20', false, false], commoner: ['club', '1d6', '20', false, false],
+        expert: ['short sword', '1d6', '19-20', false, false], aristocrat: ['rapier', '1d6', '18-20', true, false],
+        adept: ['quarterstaff', '1d6', '20', false, true], kineticist: ['dagger', '1d4', '19-20', false, false]
+    };
+    const DEFAULT_WEAPON = ['quarterstaff', '1d6', '20', false, true];
+    const ALL_ALIGNMENTS = ['LG', 'NG', 'CG', 'LN', 'N', 'CN', 'LE', 'NE', 'CE'];
+    const ALIGNMENT_RULES = {
+        paladin: ['LG'], antipaladin: ['CE'], samurai: ['LG', 'LN', 'LE'],
+        monk: ['LG', 'LN', 'LE'], unchained_monk: ['LG', 'LN', 'LE'],
+        barbarian: ['NG', 'CG', 'N', 'CN', 'NE', 'CE'], unchained_barbarian: ['NG', 'CG', 'N', 'CN', 'NE', 'CE'],
+        bloodrager: ['NG', 'CG', 'N', 'CN', 'NE', 'CE'], skald: ['NG', 'CG', 'N', 'CN', 'NE', 'CE'],
+        druid: ['NG', 'LN', 'N', 'CN', 'NE'], hunter: ['NG', 'LN', 'N', 'CN', 'NE'], shifter: ['NG', 'LN', 'N', 'CN', 'NE'],
+        cavalier: ['LG', 'NG', 'LN', 'N', 'LE'], bard: ['NG', 'CG', 'N', 'CN', 'NE', 'CE']
+    };
+    // Lower number = picked first for ranks when the budget is short.
+    const SKILL_TASTE = { 'Perception': 0, 'Stealth': 1, 'Acrobatics': 2, 'Sense Motive': 2, 'Intimidate': 2, 'Diplomacy': 3,
+        'Spellcraft': 2, 'Knowledge (arcana)': 3, 'Knowledge (religion)': 3, 'Knowledge (nature)': 3, 'Use Magic Device': 3,
+        'Disable Device': 3, 'Survival': 3, 'Climb': 4, 'Swim': 5, 'Ride': 4, 'Heal': 4, 'Bluff': 4, 'Handle Animal': 5,
+        'Escape Artist': 5, 'Sleight of Hand': 5, 'Fly': 5, 'Linguistics': 6, 'Craft': 8, 'Profession': 8, 'Perform': 6 };
+    const NAME_PARTS = {
+        start: ['Ro', 'Ka', 'Ve', 'Mor', 'Al', 'Ser', 'Tha', 'Bri', 'El', 'Dra', 'Is', 'Gor', 'Lia', 'Ash', 'Ny', 'Cor', 'Fen', 'Ul', 'Ze', 'Ma'],
+        middle: ['', '', 've', 'ra', 'li', 'do', 'mi', 'ne', 'ta', 'ri', 'sa'],
+        end: ['sta', 'ric', 'dan', 'wyn', 'mir', 'gar', 'lia', 'ros', 'nis', 'ven', 'thas', 'ra', 'dor', 'el', 'ka', 'rin']
+    };
+
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const rollAbility = () => {
+        const dice = Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 6)).sort((a, b) => a - b);
+        return dice[1] + dice[2] + dice[3];
+    };
+    // 4d6 drop lowest; a set with no score above 13 or a total modifier of 0 or less is rerolled (Core Rulebook).
+    function rollScores() {
+        let scores;
+        do {
+            scores = Array.from({ length: 6 }, rollAbility).sort((a, b) => b - a);
+        } while (scores[0] <= 13 || scores.reduce((sum, s) => sum + mod(s), 0) <= 0);
+        return scores;
+    }
+    function randomName() {
+        const name = pick(NAME_PARTS.start) + pick(NAME_PARTS.middle) + pick(NAME_PARTS.end);
+        return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+    const loose = text => String(text || '').toLowerCase().replace(/[_\-]+/g, ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    // "Rovesta human fighter 10", "10. level elf wizard Mira", "half-orc barbarian lvl 5 Grom"
+    function parseInstantLine(line) {
+        let text = ` ${loose(line).replace(/[,;.]/g, ' ')} `;
+        const out = { name: '', race: '', cls: '', level: 0 };
+        const lvl = text.match(/\b(?:level|lvl|lv|seviye)\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:level|lvl|lv|seviye)?\b/);
+        if (lvl) {
+            out.level = Math.max(1, Math.min(20, parseInt(lvl[1] || lvl[2], 10)));
+            text = text.replace(lvl[0], ' ');
+        }
+        const findIn = (list, extra) => {
+            const candidates = list.map(item => ({ key: item.key, words: [loose(item.name), loose(item.key), ...(extra[item.key] || [])] }));
+            let best = null;
+            candidates.forEach(c => c.words.forEach(w => {
+                if (w && text.includes(` ${w} `) && (!best || w.length > best.word.length)) best = { key: c.key, word: w };
+            }));
+            if (best) text = text.replace(` ${best.word} `, ' ');
+            return best ? best.key : '';
+        };
+        out.cls = findIn(classes, { warrior_npc: ['warrior'], unchained_rogue: ['urogue'], unchained_monk: ['umonk'] });
+        out.race = findIn(races, { half_elf: ['halfelf'], half_orc: ['halforc'], 'drow_(common)': ['drow', 'dark elf'] });
+        const rest = text.replace(/\b(?:a|an|the|level|lvl|class|race|named|called)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        out.name = rest ? rest.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : '';
+        return out;
+    }
+
+    function syncInstantFromLine() {
+        const parsed = parseInstantLine($('cb-instant-line').value);
+        if (parsed.name) $('cb-instant-name').value = parsed.name;
+        if (parsed.race) $('cb-instant-race').value = parsed.race;
+        if (parsed.cls) $('cb-instant-class').value = parsed.cls;
+        if (parsed.level) $('cb-instant-level').value = parsed.level;
+        return parsed;
+    }
+
+    function renderInstantSelects() {
+        const raceSelect = $('cb-instant-race');
+        raceSelect.innerHTML = '<option value="">Random race</option>' + $('cb-race').innerHTML;
+        raceSelect.value = 'human';
+        $('cb-instant-class').innerHTML = '<option value="">Random class</option>' + classOptionsHtml('fighter');
+        $('cb-instant-class').value = 'fighter';
+    }
+
+    // Fill the whole builder for name / race / class / level with rolled scores, then optionally open the editor.
+    function instantCharacter(openEditor) {
+        if (!races.length || !classes.length) return;
+        if ($('cb-instant-line').value.trim()) syncInstantFromLine();
+        const raceKey = $('cb-instant-race').value || pick(races.filter(r => r.category === races[0].category)).key;
+        const classKey = $('cb-instant-class').value || pick(classes.filter(c => c.category === 'core')).key;
+        const level = Math.max(1, Math.min(20, parseInt($('cb-instant-level').value, 10) || 1));
+        const name = $('cb-instant-name').value.trim() || randomName();
+
+        $('cb-name').value = name;
+        $('cb-gender').value = pick(['Male', 'Female']);
+        $('cb-alignment').value = pick(ALIGNMENT_RULES[classKey] || ALL_ALIGNMENTS);
+        $('cb-race').value = raceKey;
+        state.alternates.clear();
+        renderRaceChoice();
+        renderAlternates();
+        state.classRows = [{ key: classKey, level }];
+        state.levelUps = [];
+        renderClassRows();
+
+        const rolled = rollScores();
+        primaryStats(classKey).forEach((stat, i) => { state.abilities[stat] = rolled[i]; });
+        STATS.forEach(stat => {
+            const input = document.querySelector(`[data-ability="${stat}"]`);
+            if (input) input.value = state.abilities[stat];
+        });
+        const choice = $('cb-race-choice');
+        const primary = primaryStats(classKey)[0];
+        if ([...choice.options].some(o => o.value === primary)) choice.value = primary;
+
+        const [weapon, dmg, crit, finesse, twoHand] = WEAPONS[classKey] || DEFAULT_WEAPON;
+        $('cb-weapon').value = weapon;
+        $('cb-weapon-dmg').value = dmg;
+        $('cb-weapon-crit').value = crit;
+        $('cb-weapon-finesse').checked = finesse;
+        $('cb-weapon-twohand').checked = twoHand;
+
+        // Skills: as many class skills as the ranks allow, maxed, best first.
+        state.skills.clear();
+        let result = compute();
+        const slots = Math.floor(result.skillPoints / result.totalLevel);
+        const ranked = [...result.classSkills].filter(s => SKILLS[s])
+            .map(s => ({ s, score: (SKILL_TASTE[s] ?? 5) - result.mods[SKILLS[s]] + Math.random() }))
+            .sort((a, b) => a.score - b.score);
+        ranked.slice(0, slots).forEach(({ s }) => state.skills.add(s));
+
+        result = update();
+        const scores = STATS.map(s => `${STAT_NAMES[s]} ${result.scores[s]}`).join(', ');
+        const label = `${name}: ${result.race.name} ${classByKey.get(classKey).name} ${level} (${scores})`;
+        if (openEditor) {
+            createCharacter({ preventDefault() {} });
+            $('cb-instant-status').textContent = `${label}.`;
+        } else {
+            $('cb-instant-status').textContent = `${label}. Adjust anything below, then press Create Character.`;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
        Wiring
        ---------------------------------------------------------------------- */
     function setMode(mode) {
@@ -868,6 +1031,18 @@
         });
         document.querySelectorAll('[data-cb-array]').forEach(btn => btn.addEventListener('click', () => applyArray(btn.dataset.cbArray)));
         document.querySelectorAll('[data-qb-mode]').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.qbMode)));
+
+        $('cb-instant-create').addEventListener('click', () => instantCharacter(true));
+        $('cb-instant-fill').addEventListener('click', () => instantCharacter(false));
+        $('cb-instant-line').addEventListener('input', () => { if (races.length) syncInstantFromLine(); });
+        $('cb-instant-line').addEventListener('keydown', event => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();          // Enter rolls the character instead of submitting the long form
+            instantCharacter(true);
+        });
+        ['cb-instant-name', 'cb-instant-level'].forEach(id => $(id).addEventListener('keydown', event => {
+            if (event.key === 'Enter') { event.preventDefault(); instantCharacter(true); }
+        }));
     }
 
     function init() {
@@ -890,6 +1065,7 @@
             renderRaceChoice();
             renderAlternates();
             renderClassRows();
+            renderInstantSelects();
             update();
         }).catch(err => {
             console.warn('[PMDB] Character builder data failed to load', err);
@@ -897,7 +1073,10 @@
         });
     }
 
-    window.PMDBCharacterBuilder = { compute: () => (races.length ? compute() : null), buildEditorState };
+    window.PMDBCharacterBuilder = {
+        compute: () => (races.length ? compute() : null), buildEditorState,
+        parseInstantLine, rollScores, instantCharacter
+    };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

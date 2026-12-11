@@ -887,7 +887,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // 8. AC Breakdown & Natural Armor Back-Calculation
-        const acStr = String(m.AC || m.ac || m['in-ac'] || m.AC_Mods || '');
+        const acStr = String(m.AC || m.ac || m['in-ac'] || '') + ' ' + String(m.AC_Mods || '');
         const armMatch = acStr.match(/[+\-]?(\d+)\s+armor/i);
         const shMatch = acStr.match(/[+\-]?(\d+)\s+shield/i);
         const natMatch = acStr.match(/[+\-]?(\d+)\s+natural/i);
@@ -1191,6 +1191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.basic['in-spell-conc'] = m.OriginalState.basic?.['in-spell-conc'] || '';
         }
 
+        if (typeof window.applyMonsterExtras === 'function') window.applyMonsterExtras(state, m);
         return state;
     }
 
@@ -2686,10 +2687,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const init = (initVal.startsWith('+') || initVal.startsWith('-')) ? initVal : `+${initVal}`;
         const senses = m.Senses || 'Perception +0';
         const aura = m.Aura || b['in-aura'] || '';
+        const escText = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const description = m.Description || b['in-description'] || '';
+        const ecologyText = (typeof m.Ecology === 'string' && m.Ecology) || b['in-ecology'] || '';
+        const tactics = m.Tactics || b['in-tactics'] || '';
+        const hpMods = m.HP_Mods || b['in-hp-mods'] || '';
+        const saveMods = m.SaveMods || b['in-save-mods'] || '';
+        const racialMods = m.RacialMods || b['in-racial-mods'] || '';
+        const spellNotes = m.Spells ? '' : (b['in-spells-notes'] || '');
 
         // Defense
-        const acTotal = m.AC || b['in-ac-natural'] || '10';
-        const acMods = m.AC_Mods ? ` (${m.AC_Mods})` : '';
+        const acTotal = (m.AC || b['in-ac-natural'] || '10')
+            + (m.AC_Touch ? `, touch ${m.AC_Touch}` : '') + (m['AC_Flat-footed'] ? `, flat-footed ${m['AC_Flat-footed']}` : '');
+        const acModsMain = m.AC_Mods ? String(m.AC_Mods).split(';')[0].trim() : '';
+        const acModsTail = m.AC_Mods && String(m.AC_Mods).includes(';') ? String(m.AC_Mods).slice(String(m.AC_Mods).indexOf(';')) : '';
+        const acMods = (acModsMain ? ` (${acModsMain})` : '') + acModsTail;
         const hp = m.HP || '10';
         const hd = m.HD ? ` (${m.HD})` : '';
 
@@ -2757,7 +2769,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const skills = m.Skills || b['in-skills'] || '';
         const languages = m.Languages || b['in-languages'] || '';
         const sq = m.SQ || b['in-sq'] || '';
-        const gear = m.Gear || m.OtherGear || b['in-gear'] || '';
+        const gearParts = [];
+        if (m.Gear) gearParts.push(`<span class="pf-label">Combat Gear</span> ${m.Gear}`);
+        if (m.OtherGear) gearParts.push(`<span class="pf-label">${m.Gear ? 'Other Gear' : 'Gear'}</span> ${m.OtherGear}`);
+        if (!gearParts.length && b['in-gear'] && m.IsUserCustom) gearParts.push(`<span class="pf-label">Gear</span> ${b['in-gear']}`);
+        const gear = gearParts.join('; ');
 
         // Special Abilities
         const specialAbilities = [];
@@ -2810,12 +2826,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 ${aura ? `<div class="pf-property-line"><span class="pf-label">Aura</span> <span>${aura}</span></div>` : ''}
             </div>
+            ${description ? `<div class="pf-property-line pf-description"><i>${escText(description)}</i></div>` : ''}
 
             <div class="sb-block sb-block-defense">
                 <h2 class="pf-section-title">DEFENSE</h2>
                 <div class="pf-property-line"><span class="pf-label">AC</span> <span>${acTotal}${acMods}</span></div>
-                <div class="pf-property-line"><span class="pf-label">hp</span> <span>${hp}${hd}</span></div>
-                <div class="pf-property-line"><span class="pf-label">Fort</span> <span>${fort}</span>, <span class="pf-label">Ref</span> <span>${ref}</span>, <span class="pf-label">Will</span> <span>${will}</span></div>
+                <div class="pf-property-line"><span class="pf-label">hp</span> <span>${hp}${hd}${hpMods ? '; ' + escText(hpMods) : ''}</span></div>
+                <div class="pf-property-line"><span class="pf-label">Fort</span> <span>${fort}</span>, <span class="pf-label">Ref</span> <span>${ref}</span>, <span class="pf-label">Will</span> <span>${will}</span>${saveMods ? '; ' + escText(saveMods) : ''}</div>
                 ${defExtras ? `<div class="pf-property-line">${defExtras}</div>` : ''}
             </div>
 
@@ -2828,7 +2845,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${specialAttacks ? `<div class="pf-property-line"><span class="pf-label">Special Attacks</span> <span>${specialAttacks}</span></div>` : ''}
                 ${slas ? `<div class="pf-property-line" style="margin-top: 4px;"><span class="pf-label">Spell-Like Abilities</span><div style="white-space: pre-wrap; font-size: 0.95em; margin-top: 2px;">${slas}</div></div>` : ''}
                 ${spells ? `<div class="pf-property-line" style="margin-top: 4px;"><span class="pf-label">Spells</span><div style="white-space: pre-wrap; font-size: 0.95em; margin-top: 2px;">${spells}</div></div>` : ''}
+                ${spellNotes ? `<div class="pf-property-line" style="white-space: pre-wrap; margin-top: 4px;">${escText(spellNotes)}</div>` : ''}
             </div>
+
+            ${tactics ? `
+            <div class="sb-block sb-block-tactics">
+                <h2 class="pf-section-title">TACTICS</h2>
+                ${String(tactics).split('\n').filter(Boolean).map(l => {
+                    const tm = l.match(/^(Before Combat|During Combat|Morale|Base Statistics)\b(.*)$/);
+                    return `<div class="pf-property-line">${tm ? `<span class="pf-label">${tm[1]}</span>${escText(tm[2])}` : escText(l)}</div>`;
+                }).join('')}
+            </div>` : ''}
 
             <div class="sb-block sb-block-statistics">
                 <h2 class="pf-section-title">STATISTICS</h2>
@@ -2842,10 +2869,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="pf-property-line"><span class="pf-label">Base Atk</span> <span>${bab}</span>; <span class="pf-label">CMB</span> <span>${cmb}</span>; <span class="pf-label">CMD</span> <span>${cmd}</span></div>
                 ${feats ? `<div class="pf-property-line"><span class="pf-label">Feats</span> <span>${feats}</span></div>` : ''}
-                ${skills ? `<div class="pf-property-line"><span class="pf-label">Skills</span> <span>${skills}</span></div>` : ''}
+                ${(skills || racialMods) ? `<div class="pf-property-line">${skills ? `<span class="pf-label">Skills</span> <span>${skills}</span>` : ''}${racialMods ? `${skills ? '; ' : ''}<span class="pf-label">Racial Modifiers</span> ${escText(racialMods)}` : ''}</div>` : ''}
                 ${languages ? `<div class="pf-property-line"><span class="pf-label">Languages</span> <span>${languages}</span></div>` : ''}
                 ${sq ? `<div class="pf-property-line"><span class="pf-label">SQ</span> <span>${sq}</span></div>` : ''}
-                ${gear ? `<div class="pf-property-line"><span class="pf-label">Gear</span> <span>${gear}</span></div>` : ''}
+                ${gear ? `<div class="pf-property-line">${gear}</div>` : ''}
             </div>
 
             ${specialAbilities.length > 0 ? `
@@ -2861,12 +2888,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>` : ''}
 
-            ${(env || org || treasure) ? `
+            ${(env || org || treasure || ecologyText) ? `
             <div class="sb-block sb-block-ecology">
                 <h2 class="pf-section-title">ECOLOGY</h2>
                 ${env ? `<div class="pf-property-line"><span class="pf-label">Environment</span> <span>${env}</span></div>` : ''}
                 ${org ? `<div class="pf-property-line"><span class="pf-label">Organization</span> <span>${org}</span></div>` : ''}
                 ${treasure ? `<div class="pf-property-line"><span class="pf-label">Treasure</span> <span>${treasure}</span></div>` : ''}
+                ${ecologyText ? `<div class="pf-ecology-text">${String(ecologyText).split(/\n\s*\n/).filter(Boolean).map(p => `<p>${escText(p)}</p>`).join('')}</div>` : ''}
             </div>` : ''}
         </div>
         `;

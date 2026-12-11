@@ -232,6 +232,83 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------
     // 2. MAIN UPDATE FUNCTION
     // -------------------------
+    // Free-text parts of a stat block: appearance, ecology prose, tactics, hp and
+    // save notes, racial modifiers and additional spellcasting. The bestiary
+    // import (tools/d20pfsrd_scraper.py) fills them; they can also be typed by
+    // hand. An empty field leaves nothing on the sheet.
+    function escapeHtml(text) {
+        return String(text == null ? '' : text)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fieldValue(id) {
+        const el = document.getElementById(id);
+        return el ? String(el.value || '').trim() : '';
+    }
+    function labelledLine(line, labels) {
+        const safe = escapeHtml(line);
+        const m = line.match(labels);
+        if (m) return `<span class="pf-label">${escapeHtml(m[1])}</span>${escapeHtml(line.slice(m[1].length))}`;
+        return safe;
+    }
+    function renderLoreFields() {
+        const hpMods = fieldValue('in-hp-mods');
+        const outHpMods = document.getElementById('out-hp-mods');
+        if (outHpMods) outHpMods.textContent = hpMods ? `; ${hpMods}` : '';
+
+        const saveMods = fieldValue('in-save-mods');
+        const outSaveMods = document.getElementById('out-save-mods');
+        if (outSaveMods) outSaveMods.textContent = saveMods ? `; ${saveMods}` : '';
+
+        const racial = fieldValue('in-racial-mods');
+        const outRacial = document.getElementById('out-racial-mods');
+        const wrapSkills = document.getElementById('wrap-skills');
+        if (outRacial) {
+            const hasSkills = !!(document.getElementById('out-skills') || {}).textContent;
+            outRacial.innerHTML = racial
+                ? `${hasSkills ? '; ' : ''}<span class="pf-label">Racial Modifiers</span> ${escapeHtml(racial)}`
+                : '';
+            if (racial && wrapSkills) wrapSkills.style.display = 'block';
+        }
+
+        const desc = fieldValue('in-description');
+        const wrapDesc = document.getElementById('wrap-description');
+        const outDesc = document.getElementById('out-description');
+        if (outDesc) outDesc.innerHTML = desc.split(/\n\s*\n/).map(escapeHtml).join('<br>');
+        if (wrapDesc) wrapDesc.style.display = desc ? 'block' : 'none';
+
+        const tactics = fieldValue('in-tactics');
+        const wrapTactics = document.getElementById('wrap-tactics');
+        const outTactics = document.getElementById('out-tactics');
+        if (outTactics) {
+            const tacticLabel = /^(Before Combat|During Combat|Morale|Base Statistics)\b/;
+            outTactics.innerHTML = tactics.split('\n').map(l => l.trim()).filter(Boolean)
+                .map(l => `<div class="pf-property-line">${labelledLine(l, tacticLabel)}</div>`).join('');
+        }
+        if (wrapTactics) wrapTactics.style.display = tactics ? 'block' : 'none';
+
+        const notes = fieldValue('in-spells-notes');
+        const outNotes = document.getElementById('out-spells-notes');
+        if (outNotes) {
+            const header = /^((?:[A-Za-z'()\-]+ ){0,4}(?:Spell-Like Abilities|Spells Known|Spells Prepared|Extracts Prepared|Psychic Magic|Spells|Domains?|Bloodline|Opposition Schools|Patron|Mystery|Spirit|School|Curse)|(?:at will|constant|\d+\/\w+|\d+(?:st|nd|rd|th)(?: \([^)]*\))?|0(?: \([^)]*\))?)(?=\u2014))/i;
+            outNotes.innerHTML = notes.split('\n').map(l => l.trim()).filter(Boolean)
+                .map(l => `<div>${labelledLine(l, header)}</div>`).join('');
+            outNotes.style.display = notes ? 'block' : 'none';
+        }
+
+        const lore = fieldValue('in-ecology');
+        const outLore = document.getElementById('out-ecology-text');
+        if (outLore) {
+            outLore.innerHTML = lore.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+                .map(p => `<p>${escapeHtml(p)}</p>`).join('');
+        }
+        const wrapEcology = document.getElementById('wrap-ecology');
+        if (wrapEcology && lore) wrapEcology.style.display = 'block';
+        ['environment', 'organization', 'treasure'].forEach(f => {
+            const wrap = document.getElementById(`wrap-${f}`);
+            if (wrap) wrap.style.display = fieldValue(`in-${f}`) ? '' : 'none';
+        });
+    }
+
     function updatePreview() {
         // FEAT SYSTEM: STATE MANAGEMENT
         let featsRaw = document.getElementById('in-feats') ? document.getElementById('in-feats').value : '';
@@ -515,6 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const baseNatAc = (tpl && tpl.replaceNatAc) ? 0 : (parseInt(document.getElementById('in-ac-natural').value) || 0);
         let acNat = baseNatAc + (tpl ? tpl.natAc : 0);
         if (tpl && tpl.natAcMin !== null && baseNatAc >= tpl.natAcMin) acNat = Math.max(tpl.natAcMin, acNat);
+        if (tpl && tpl.natAcFloor !== null && tpl.natAcFloor !== undefined) acNat = Math.max(tpl.natAcFloor, acNat);
         acNat += (itemMods.ac_natural || 0);
         let acDef = (parseInt(document.getElementById('in-ac-deflection').value) || 0) + (itemMods.ac_deflection || 0);
         let acDodge = parseInt(document.getElementById('in-ac-dodge').value) || 0;
@@ -832,6 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof renderAbilities === 'function') renderAbilities();
         if (typeof renderSpellsPreview === 'function') renderSpellsPreview();
         if (typeof updateGearDisplay === 'function') updateGearDisplay();
+        renderLoreFields();
         if (typeof updateStatBadges === 'function') updateStatBadges();
 
         if (typeof window.applyMechanics === 'function') window.applyMechanics();
@@ -2534,7 +2613,14 @@ document.addEventListener('DOMContentLoaded', () => {
             'in-spells': '',
             'in-environment': '',
             'in-organization': '',
-            'in-treasure': ''
+            'in-treasure': '',
+            'in-hp-mods': '',
+            'in-save-mods': '',
+            'in-racial-mods': '',
+            'in-spells-notes': '',
+            'in-tactics': '',
+            'in-description': '',
+            'in-ecology': ''
         };
 
         for (let id in defaultValues) {

@@ -178,7 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const aura = isVisible('wrap-aura') ? getText('out-aura') : '';
 
         const ac = getText('out-ac');
-        const hp = getText('out-hp');
+        const hp = getText('out-hp') + getText('out-hp-mods');
+        const saveMods = getText('out-save-mods');
+        const description = isVisible('wrap-description') ? getText('out-description') : '';
+        const tactics = isVisible('wrap-tactics') ? Array.from(document.querySelectorAll('#out-tactics > div')).map(d => d.textContent.trim()).filter(Boolean).join('\n') : '';
+        const spellNotes = isVisible('out-spells-notes') ? Array.from(document.querySelectorAll('#out-spells-notes > div')).map(d => d.textContent.trim()).filter(Boolean).join('\n') : '';
+        const ecologyText = Array.from(document.querySelectorAll('#out-ecology-text > p')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
         const fort = getText('out-fort') || '+0';
         const ref = getText('out-ref') || '+0';
         const will = getText('out-will') || '+0';
@@ -209,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cmb = getText('out-cmb') || '+0';
         const cmd = getText('out-cmd') || '10';
         const feats = isVisible('wrap-feats') ? getText('out-feats') : '';
-        const skills = isVisible('wrap-skills') ? getText('out-skills') : '';
+        const skills = isVisible('wrap-skills') ? (getText('out-skills') + getText('out-racial-mods')).replace(/^; /, '') : '';
         const languages = isVisible('wrap-languages') ? getText('out-languages') : '';
         const sq = isVisible('wrap-sq') ? getText('out-sq') : '';
         const gear = isVisible('wrap-gear') ? getText('out-gear') : '';
@@ -221,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const treasure = isVisible('wrap-ecology') && isVisible('wrap-treasure') ? getText('out-treasure') : '';
 
         let text = `${name.toUpperCase()} CR ${cr}\n`;
+        if (description) text += `${description}\n`;
         if (xp) text += `XP ${xp}\n`;
         text += typeFull ? `${typeFull}\n` : `${alignment} ${size} ${type}\n`;
         text += `Init ${init}; Senses ${senses}\n`;
@@ -229,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
         text += `\nDEFENSE\n`;
         text += `AC ${ac}\n`;
         text += `hp ${hp}\n`;
-        text += `Fort ${fort}, Ref ${ref}, Will ${will}\n`;
+        text += `Fort ${fort}, Ref ${ref}, Will ${will}${saveMods}\n`;
         if (defExtras) text += `${defExtras}\n`;
 
         text += `\nOFFENSE\n`;
@@ -240,6 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (specialAttacks) text += `Special Attacks ${specialAttacks}\n`;
         if (slaCl) text += `Spell-Like Abilities ${slaCl}\n`;
         if (slasList) text += `${slasList}\n`;
+        if (spellNotes) text += `${spellNotes}\n`;
+        if (tactics) text += `\nTACTICS\n${tactics}\n`;
 
         text += `\nSTATISTICS\n`;
         text += `Str ${str} ${strMod}, Dex ${dex} ${dexMod}, Con ${con} ${conMod}, Int ${intVal} ${intMod}, Wis ${wis} ${wisMod}, Cha ${cha} ${chaMod}\n`;
@@ -260,6 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (org) text += `Organization ${org}\n`;
             if (treasure) text += `Treasure ${treasure}\n`;
         }
+        if (ecologyText) text += `${(env || org || treasure) ? '' : '\nECOLOGY\n'}${ecologyText}\n`;
 
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             navigator.clipboard.writeText(text).then(() => {

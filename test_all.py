@@ -149,6 +149,28 @@ def run_tests():
     assert fiendish["Resist"] == "cold 15, fire 15" and fiendish["SR"] == "15"
     assert "darkvision 60 ft." in fiendish["Senses"] and "Smite good" in fiendish["SpecialAttacks"]
     print("  [OK] Celestial and Fiendish template rules verified.")
+
+    # Planar/elemental and new undead templates: HD-table text, speed bonus, natural-armor floor
+    aerial = format_template("Aerial", 6, "3")
+    assert aerial["CR"] == "4" and aerial["DR"] == "3/—" and aerial["Resist"] == "electricity 15"
+    assert "air" in (aerial["subtype1"], aerial["subtype2"]) and "fly 30 ft. (perfect)" in aerial["Speed"]
+    assert "shocking attacks (+1d6 electricity)" in aerial["SpecialAttacks"]
+    aqueous_low = format_template("Aqueous", 3, "2")
+    assert aqueous_low["CR"] == "2" and aqueous_low["DR"] == "" and "swim 40 ft." in aqueous_low["Speed"]
+    assert "chilling attacks (+1 cold)" in aqueous_low["SpecialAttacks"]
+    spawn = format_template("Vampire Spawn", 4, "2", "CE")
+    assert spawn["CR"] == "3" and spawn["Type"].lower() == "undead" and spawn["DR"] == "5/silver"
+    assert spawn["AC"] == "14", spawn["AC"]  # natural armor raised to +4
+    grave = format_template("Graveknight", 8, "6", "LE")
+    assert grave["CR"] == "8" and grave["SR"] == "19" and grave["DR"] == "10/magic"
+    import server.templates as tpl_engine
+    names = {t['name'] for t in tpl_engine.load_templates()}
+    for n in ("Aerial", "Aqueous", "Chthonic", "Fiery", "Dark", "Counterpoised", "Primordial",
+              "Shadow Creature", "Fey Creature", "Mummified Creature", "Vampire Spawn", "Graveknight"):
+        assert n in names, n
+    js_engine = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'js', 'templates.js'), encoding='utf-8').read()
+    assert 'naturalArmorAtLeast' in js_engine and 'sp.plus' in js_engine and "typeof t === 'object'" in js_engine
+    print("  [OK] Elemental, planar and new undead templates verified (29 templates, both engines).")
     
     test_state = {
         "basic": {
@@ -1356,6 +1378,223 @@ def run_tests():
         shell_css = f.read()
     assert '14. TOUCH & SMALL SCREENS' in shell_css and 'max(16px, calc(16px / var(--ui-zoom, 1)))' in shell_css
     print("  [OK] Shared data loader, on-demand PDF/PNG libraries, settings cookie, non-blocking fonts and mobile rules present.")
+
+    print("\n15. Testing d20pfsrd Bestiary Parser (offline fixtures)...")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scrape'))
+    import d20pfsrd_scraper as scraper
+
+    def page(inner, h1='Test'):
+        return ('<html><body><div id="article-content" class="article-content"><div class="breadcrumbs">x</div>'
+                f'<h1>{h1}</h1>{inner}</div><div class="article-edit-link"></div></body></html>')
+
+    # Standard layout: p.title / p.description / p.divider, labels in <b>.
+    standard = page('''
+<p class="description">This snarling, canine beast pads forward on all fours.</p>
+<p class="title">Barghest <span class="level">CR 4</span></p>
+<p><b>XP 1,200</b><br>LE Medium outsider (evil, extraplanar, lawful, shapechanger)<br>
+<b>Init</b> +6; <b>Senses</b> darkvision 60 ft., scent; Perception +11</p>
+<p class="divider">DEFENSE</p>
+<p><b>AC</b> 17, touch 12, flat-footed 15 (+2 Dex, +5 natural)<br><b>hp</b> 45 (6d10+12)<br>
+<b>Fort</b> +6, <b>Ref</b> +7, <b>Will</b> +7<br><b>DR</b> 5/magic</p>
+<p class="divider">OFFENSE</p>
+<p><b>Speed</b> 30 ft.<br><b>Melee</b> bite +10 (1d6+4), 2 claws +10 (1d4+4)<br><b>Special Attacks</b> feed<br>
+<b>Spell-Like Abilities</b> (CL 6th)</p>
+<p class="spell-list"><b>At will</b>&mdash;blink, levitate<br><b>1/day</b>&mdash;charm monster (DC 16)</p>
+<p class="divider">STATISTICS</p>
+<p><b>Str</b> 19, <b>Dex</b> 15, <b>Con</b> 15, <b>Int</b> 14, <b>Wis</b> 14, <b>Cha</b> 14<br>
+<b>Base</b> <b>Atk</b> +6; <b>CMB</b> +10; <b>CMD</b> 22 (24 vs. trip)<br><b>Feats</b> Combat Reflexes<br>
+<b>Skills</b> Bluff +11, Stealth +11<br><b>Languages</b> Goblin, Infernal<br><b>SQ</b> change shape</p>
+<p class="divider">SPECIAL ABILITIES</p><h4>Feed (Su)</h4><p>Once per month, a barghest can devour a corpse.</p>
+<p class="divider">ECOLOGY</p>
+<p><b>Environment</b> any<br><b>Organization</b> solitary<br><b>Treasure</b> standard</p>
+<p>Said to be fiendish relations of all goblinoid races, the hateful barghests come to the Material Plane to feed on the bodies of innocents.</p>''', 'Barghest')
+    res, skipped, note = scraper.parse_page('https://www.d20pfsrd.com/bestiary/monster-listings/outsiders/barghest/', standard)
+    assert len(res) == 1 and not res[0]['errors'], res and res[0]['errors']
+    r = res[0]['record']
+    expect = {'Name': 'Barghest', 'CR': '4', 'XP': '1200', 'Alignment': 'LE', 'Size': 'Medium', 'Type': 'outsider',
+              'subtype4': 'shapechanger', 'AC': '17', 'AC_Touch': '12', 'AC_Flat-footed': '15', 'HP': '45',
+              'HD': '6d10+12', 'Fort': '+6', 'Will': '+7', 'DR': '5/magic', 'Init': '+6',
+              'Senses': 'darkvision 60 ft., scent', 'BaseAtk': '+6', 'CMD': '22 (24 vs. trip)', 'Str': '19',
+              'Cha': '14', 'Environment': 'any', 'Treasure': 'standard',
+              'Description': 'This snarling, canine beast pads forward on all fours.'}
+    for k, v in expect.items():
+        assert r[k] == v, f"standard page: {k} = {r[k]!r}, expected {v!r}"
+    assert r['SpellLikeAbilities'] == 'Spell-Like Abilities (CL 6th)\nAt will—blink, levitate\n1/day—charm monster (DC 16)'
+    assert r['SpecialAbilitiesList'] == [{'name': 'Feed (Su)', 'desc': 'Once per month, a barghest can devour a corpse.'}]
+    assert r['Ecology'].startswith('Said to be fiendish') and set(scraper.RECORD_KEYS) <= set(r)
+    print("  [OK] Standard stat block (Barghest layout) parsed field by field.")
+
+    # Off-standard layout: whole block inside a table cell, italic appearance line,
+    # Spells Known, Racial Modifiers, en dashes.
+    table = page('''<i>This creature has the body of a winged elven woman and that of a snake.</i>
+<div><table><tbody><tr><td class="text">Lillend <span class="level">CR 7</span><p></p>
+<p><b>XP 3,200</b><br> CG Large outsider (azata, chaotic, extraplanar, good)<br> <b>Init</b> +3; <b>Senses</b> low-light vision; Perception +13 </p>
+<p class="divider">DEFENSE</p>
+<p><b>AC</b> 20, touch 12, flat-footed 17 (+3 Dex, +8 natural, &ndash;1 size)<br> <b>hp</b> 73 (7d10+35)<br>
+<b>Fort</b> +7, <b>Ref</b> +10, <b>Will</b> +10<br> <b>Immune</b> electricity, poison; <b>Resist</b> cold 10, fire 10 </p>
+<p class="divider">OFFENSE</p>
+<p><b>Speed</b> 30 ft., fly 70 ft. (average)<br> <b>Melee</b> <i>+1 longsword</i> +12/+7 (2d6+8/19&ndash;20)<br>
+<b>Space</b> 10 ft.; <b>Reach</b> 10 ft.</p>
+<p><b>Spells Known</b> (CL 7th) </p>
+<p style="margin-left:40px"><b>1st (5/day)</b>&mdash;charm person (DC 15), sleep (DC 15)<br><b>0 (at will)</b>&mdash;daze (DC 14)</p>
+<p class="divider">STATISTICS</p>
+<p><b>Str</b> 20, <b>Dex</b> 17, <b>Con</b> 21, <b>Int</b> 14, <b>Wis</b> 16, <b>Cha</b> 19<br> <b>Base Atk</b> +7; <b>CMB</b> +13; <b>CMD</b> 26<br>
+<b>Skills</b> Bluff +14, Survival +14; <b>Racial Modifiers</b> +4 Survival<br> <b>Languages</b> Celestial; truespeech </p>
+<p class="divider">SPECIAL ABILITIES</p><h4>Spells</h4><p>A lillend casts spells as a 7th-level bard.</p>
+</td></tr></tbody></table></div>''', 'Azata, Lillend')
+    res, _, _ = scraper.parse_page('https://www.d20pfsrd.com/bestiary/monster-listings/outsiders/azata/lillend/', table)
+    assert len(res) == 1 and not res[0]['errors'], res and res[0]['errors']
+    r = res[0]['record']
+    assert (r['Name'], r['CR'], r['AlternateNameForm']) == ('Lillend', '7', 'Azata, Lillend')
+    assert r['AC_Mods'] == '+3 Dex, +8 natural, -1 size' and r['Fly_Speed'] == '70' and r['Maneuverability'] == 'average'
+    assert r['Melee'] == '+1 longsword +12/+7 (2d6+8/19-20)' and r['RacialMods'] == '+4 Survival'
+    assert r['Spells'] == 'Spells Known (CL 7th)\n1st (5/day)—charm person (DC 15), sleep (DC 15)\n0 (at will)—daze (DC 14)'
+    assert r['Description'].startswith('This creature has the body') and r['Languages'] == 'Celestial; truespeech'
+    print("  [OK] Off-standard stat block (table layout, Lillend) parsed field by field.")
+
+    # Damaged markup: bold run broken by <br>, type line glued to Init, Space glued to Reach,
+    # unbolded Base Atk, missing touch AC, NPC class line, CR-less companion block.
+    broken = page('''<p class="title">Guard Captain <span class="level">CR 3</span></p>
+<p><b>XP 800</b><br>Female half-orc ranger 4<br>NE Medium humanoid (human, orc) <b>Init</b> +4; <b>Senses</b> darkvision 60 ft.; Perception +8</p>
+<p class="divider">DEFENSE</p>
+<p><b>AC</b> 18 (+4 armor, +4 Dex)<b><br>hp</b> 30 (4d10+4)<br><b>Fort</b> +5 Ref +8, <b>Will</b> +2</p>
+<p class="divider">OFFENSE</p>
+<p><b>Speed</b> 30 ft.<br><b>Melee</b> falchion +6 (2d4+3/18-20)<br><b>Space</b> 5 ft.Reach 5 ft.</p>
+<p class="divider">TACTICS</p><p><b>Before Combat</b> The ranger hides.</p><p><b>Morale</b> She flees at 5 hp.</p>
+<p class="divider">STATISTICS</p>
+<p><b>Str</b> 14, <b>Dex</b> 18, <b>Con</b> 12, <b>Int</b> 10, <b>Wis</b> 13, <b>Cha</b> 8; Base Atk +4; <b>CMB</b> +6; <b>CMD</b> 20<br>
+<b>Combat Gear</b> potion of cure light wounds; <b>Other Gear</b> chain shirt, falchion</p>
+<h4>Wolf Companion</h4><p class="title">Wolf Companion CR &mdash;</p><p>N Medium animal<br><b>Init</b> +2</p>
+<p><b>AC</b> 14, touch 12, flat-footed 12<br><b>hp</b> 13 (2d8+4)</p>''', 'Guard Captain')
+    res, skipped, _ = scraper.parse_page('https://www.d20pfsrd.com/bestiary/npc-s/npcs-cr-3/guard-captain/', broken)
+    assert len(res) == 1 and not res[0]['errors'], res and res[0]['errors']
+    r = res[0]['record']
+    assert (r['Alignment'], r['Type'], r['Init'], r['HP'], r['Ref']) == ('NE', 'humanoid', '+4', '30', '+8')
+    assert (r['Race'], r['Class1'], r['Class1_Lvl'], r['CharacterFlag'], r['Group']) == ('Half-orc', 'Ranger', '4', '1', 'NPC')
+    assert (r['Space'], r['Reach'], r['BaseAtk']) == ('5 ft.', '5 ft.', '+4')
+    assert (r['AC_Touch'], r['AC_Flat-footed']) == ('14', '14'), (r['AC_Touch'], r['AC_Flat-footed'])
+    assert r['Tactics'] == 'Before Combat The ranger hides.\nMorale She flees at 5 hp.'
+    assert (r['Gear'], r['OtherGear']) == ('potion of cure light wounds', 'chain shirt, falchion')
+    assert len(skipped) == 1 and skipped[0]['name'] == 'Wolf Companion'
+    print("  [OK] Damaged markup repaired (split bold, glued lines, missing touch AC); CR-less companion skipped.")
+
+    # Quirks found in the full crawl: "AC:" colons, type line split over two lines,
+    # title and CR on separate lines (second form of a lycanthrope), a bold "hp"
+    # inside parentheses, "Will" typed for Wis, no DEFENSE heading, alternate stats.
+    quirks = page('''
+<p class="title">Rat Thing (Hybrid Form)</p><p>CR 2</p>
+<p><b>XP</b>: 600<br>LE Medium<br>humanoid (human, shapechanger)<br><b>Init</b>: +3; <b>Senses</b> low-light vision; Perception +8</p>
+<p class="divider">OFFENSE</p>
+<p><b>AC</b>: 16, <b>touch</b>: 13, <b>flat-footed</b>: 13 (+3 Dex, +3 natural)<br><b>hp</b> 135 hp (10d10+80)<br>
+<b>Fort</b>: +3, <b>Ref</b> +6, <b>Will</b> +O (+1 vs. fear)<br><b>Defensive Abilities</b> split (slashing, 10 <b>hp</b>); <b>DR</b> 10/silver</p>
+<p><b>Speed</b> 30 ft.<br><b>Melee</b> bite +4 (1d4)<br>
+<p><b>Rage Statistics</b> When raging, the rat's stats are <b>AC</b> 14; <b>hp</b> 155; <b>Melee</b> bite +6 (1d4+2)</p>
+<p class="divider">STATISTICS</p>
+<p><b>Str</b> 12, <b>Dex</b> 17, <b>Con</b> 16, <b>Int</b> 10, <b>Will</b> 13, <b>Cha</b> 10<br><b>Base Atk</b> +1; <b>CMB</b> +2; <b>CMD</b> 15<br>
+<b>SQ</b> hunter's bond (companions)</p><h4>Rat Thing Companions</h4>
+<p><b>Starting Statistics</b>: <b>Size</b> Small; <b>Speed</b> 30 ft.; <b>AC</b> +1 natural armor</p>''', 'Rat Thing')
+    res, _, _ = scraper.parse_page('https://www.d20pfsrd.com/bestiary/monster-listings/humanoids/rat-thing/', quirks)
+    assert len(res) == 1 and not res[0]['errors'], res and res[0]['errors']
+    r = res[0]['record']
+    assert (r['Name'], r['CR'], r['XP'], r['Size'], r['Type']) == ('Rat Thing (Hybrid Form)', '2', '600', 'Medium', 'humanoid')
+    assert (r['AC'], r['AC_Touch'], r['HP'], r['HD'], r['Fort'], r['Will'], r['SaveMods']) == \
+        ('16', '13', '135', '10d10+80', '+3', '+0', '+1 vs. fear'), (r['AC'], r['HP'], r['Will'], r['SaveMods'])
+    assert r['DefensiveAbilities'] == 'split (slashing, 10 hp)' and r['DR'] == '10/silver'
+    assert (r['Wis'], r['SQ'], r['Melee']) == ('13', "hunter's bond (companions)", 'bite +4 (1d4)')
+    assert r['Tactics'].startswith('Rage Statistics') and 'Rat Thing Companions' in r['Ecology']
+    print("  [OK] Crawl quirks: colon labels, split title/type lines, labels in brackets, typos, alternate stats.")
+
+    # Second form with no CR on its title, a description sentence that looks like a
+    # type line, alignment on its own line, an NPC with no type line at all, and a
+    # companion block with no title of its own inside the owner's block.
+    forms = page('''<p class="title">Werething (Human Form) CR 3</p>
+<p>This small humanoid watches you warily from the shadows of the alley.</p><p><b>XP 800</b><br>Human natural werething rogue 3<br>LE<br>Medium humanoid (human, shapechanger)<br><b>Init</b> +2; <b>Senses</b> Perception +8</p>
+<p class="divider">DEFENSE</p><p><b>AC</b> 14, touch 12, flat-footed 12 (+2 armor, +2 Dex)<br><b>hp</b> 23 (3d8+6)<br><b>Fort</b> +3, <b>Ref</b> +5, <b>Will</b> +3</p>
+<p class="divider">OFFENSE</p><p><b>Speed</b> 30 ft.<br><b>Melee</b> short sword +4 (1d6+2/19-20)</p>
+<p class="divider">STATISTICS</p><p><b>Str</b> 14, <b>Dex</b> 15, <b>Con</b> 14, <b>Int</b> 10, <b>Wis</b> 12, <b>Cha</b> 8; <b>Base Atk</b> +2; <b>CMB</b> +4; <b>CMD</b> 16</p>
+<p>Werething (Hybrid Form)</p><p><b>XP 800</b><br>LE Medium humanoid (human, shapechanger)<br><b>Init</b> +2; <b>Senses</b> Perception +8</p>
+<p class="divider">DEFENSE</p><p><b>AC</b> 17, touch 12, flat-footed 15 (+2 Dex, +3 natural)<br><b>hp</b> 26 (3d8+9)<br><b>Fort</b> +4, <b>Ref</b> +5, <b>Will</b> +3</p>
+<p class="divider">OFFENSE</p><p><b>Speed</b> 30 ft.<br><b>Melee</b> bite +5 (1d6+3)</p>
+<p class="divider">STATISTICS</p><p><b>Str</b> 16, <b>Dex</b> 15, <b>Con</b> 16, <b>Int</b> 10, <b>Wis</b> 12, <b>Cha</b> 8; <b>Base Atk</b> +2; <b>CMB</b> +5; <b>CMD</b> 17</p>
+<p class="title">Necromancer CR 8</p><p><b>XP 4,800</b><br>CE Male human wizard (necromancer) 9<br><b>Init</b> +2; <b>Senses</b> Perception +9</p>
+<p class="divider">DEFENSE</p><p><b>AC</b> 12, touch 12, flat-footed 10 (+2 Dex)<br><b>hp</b> 50 (9d6+18)<br><b>Fort</b> +5, <b>Ref</b> +5, <b>Will</b> +8</p>
+<p class="divider">OFFENSE</p><p><b>Melee</b> dagger +4 (1d4)</p>
+<p class="divider">STATISTICS</p><p><b>Str</b> 10, <b>Dex</b> 14, <b>Con</b> 14, <b>Int</b> 18, <b>Wis</b> 10, <b>Cha</b> 8; <b>Base Atk</b> +4; <b>CMB</b> +4; <b>CMD</b> 16</p>
+<p>Bone Hound</p><p>Wolf animal companion</p><p>N Medium animal<br><b>Init</b> +2</p>
+<p class="divider">DEFENSE</p><p><b>AC</b> 14, touch 12, flat-footed 12<br><b>hp</b> 13 (2d8+4)</p>''', 'Werething')
+    res, skipped, _ = scraper.parse_page('https://www.d20pfsrd.com/bestiary/monster-listings/humanoids/werething/', forms)
+    by = {x['record']['Name']: x for x in res}
+    assert sorted(by) == ['Necromancer', 'Werething (Human Form)', 'Werething (Hybrid Form)'], sorted(by)
+    assert all(not x['errors'] for x in res), [x['errors'] for x in res]
+    h, y, n = (by[k]['record'] for k in ('Werething (Human Form)', 'Werething (Hybrid Form)', 'Necromancer'))
+    assert (h['Alignment'], h['Size'], h['AC'], h['HP'], h['Str']) == ('LE', 'Medium', '14', '23', '14')
+    assert h['Description'] == 'This small humanoid watches you warily from the shadows of the alley.'
+    assert (y['CR'], y['AC'], y['HP'], y['Str'], y['Melee']) == ('3', '17', '26', '16', 'bite +5 (1d6+3)')
+    assert (n['Alignment'], n['Size'], n['Type'], n['subtype1'], n['Speed']) == ('CE', 'Medium', 'humanoid', 'human', '30 ft.')
+    assert (n['AC'], n['HP'], n['Int']) == ('12', '50', '18')
+    assert [x['name'] for x in skipped] == ['Bone Hound'], skipped
+    print("  [OK] Untitled second forms, standalone alignment, NPC with no type line, untitled companion skipped.")
+
+    # Merge never trades data away: a new record that lost a real field keeps the
+    # old one; junk of the old import and text moved to another field do not count.
+    old = {'Name': 'Test Beast', 'AC': '18', 'HP': '40', 'DR': '5/magic', 'Race': 'Test Beast',
+           'Immune': 'to this effect', 'CMB': '+0', 'CMD': '10', 'VariantParent': 'NULL',
+           'DefensiveAbilities': 'swarm traits, Immune weapon damage', 'Senses': 'Perception +5'}
+    new = {'Name': 'Test Beast', 'AC': '18', 'HP': '40', 'DR': '5/magic', 'Race': '', 'Immune': 'weapon damage',
+           'CMB': '', 'CMD': '', 'DefensiveAbilities': 'swarm traits', 'Senses': ''}
+    assert scraper.data_loss(old, new) == [], scraper.data_loss(old, new)
+    assert scraper.data_loss(old, dict(new, DR='')) == ['DR']
+    nums = {'AC': '18', 'HP': '40', 'Str': '10', 'Dex': '12', 'Con': '14', 'Fort': '+4', 'Ref': '+2', 'Will': '+1'}
+    other = {'AC': '22', 'HP': '75', 'Str': '18', 'Dex': '12', 'Con': '16', 'Fort': '+7', 'Ref': '+2', 'Will': '+3'}
+    assert scraper.other_version(nums, other) and not scraper.other_version(nums, dict(nums, Con='-'))
+    print("  [OK] Merge keeps the richer record and tells apart other printings of a creature.")
+
+    # A block whose required values are missing is rejected, never merged.
+    bad = page('<p class="title">Broken Thing <span class="level">CR 2</span></p><p><b>XP 600</b><br>N Small vermin<br>'
+               '<b>Init</b> +1</p><p><b>AC</b> 12, touch 12, flat-footed 11<br><b>hp</b> 9 (2d8)</p>')
+    res, _, _ = scraper.parse_page('https://www.d20pfsrd.com/bestiary/monster-listings/vermin/broken-thing/', bad)
+    assert res and res[0]['errors'] and any('Str' in e for e in res[0]['errors'])
+    print("  [OK] Incomplete stat block rejected by validation.")
+
+    # Front end knows the new fields.
+    with open('html/index.html', 'r', encoding='utf-8') as f:
+        index_html = f.read()
+    for el_id in ('in-description', 'in-ecology', 'in-tactics', 'in-hp-mods', 'in-save-mods', 'in-racial-mods',
+                  'in-spells-notes', 'out-description', 'out-tactics', 'out-ecology-text', 'out-hp-mods'):
+        assert f'id="{el_id}"' in index_html, f"index.html is missing #{el_id}"
+    assert 'window.applyMonsterExtras' in state_js and 'window.parseSpellBlockText' in state_js
+    assert 'renderLoreFields' in script_js
+    print("  [OK] Editor fields, preview outputs and converters for the imported fields present.")
+
+    # Instant Character (Quick Build > Character): one line or four fields, one click.
+    with open('js/charbuilder.js', 'r', encoding='utf-8') as f:
+        builder_js = f.read()
+    for el_id in ('cb-instant-line', 'cb-instant-name', 'cb-instant-race', 'cb-instant-class', 'cb-instant-level',
+                  'cb-instant-create', 'cb-instant-fill', 'cb-instant-status'):
+        assert f'id="{el_id}"' in index_html, f"index.html is missing #{el_id}"
+        assert f"'{el_id}'" in builder_js, f"charbuilder.js does not use #{el_id}"
+    for fn in ('function parseInstantLine', 'function rollScores', 'function instantCharacter', 'renderInstantSelects()'):
+        assert fn in builder_js, fn
+    print("  [OK] Instant Character controls present (quick line, rolled scores, one-click create).")
+
+    # Instant Creature (Quick Build > Creature): special kinds (swarm, troop, ...) from name + kind + CR.
+    with open('js/quickmonster.js', 'r', encoding='utf-8') as f:
+        quick_js = f.read()
+    assert 'js/quickmonster.js' in index_html, "index.html does not load js/quickmonster.js"
+    for el_id in ('qc-instant-line', 'qc-instant-name', 'qc-instant-kind',
+                  'qc-instant-cr', 'qc-instant-create', 'qc-instant-status'):
+        assert f'id="{el_id}"' in index_html, f"index.html is missing #{el_id}"
+        assert f"'{el_id}'" in quick_js, f"quickmonster.js does not use #{el_id}"
+    for kind in ('swarm:', 'troop:', 'incorporeal:', 'ooze:', 'elemental:', 'golem:', 'plant:'):
+        assert f"\n        {kind}" in quick_js, kind
+    import re as _re
+    cr_rows = _re.findall(r"(?:'1/2'|\b\d{1,2}): \[(\d+), (\d+), (\d+), (\d+), (\d+), (\d+), (\d+)\]", quick_js)
+    assert len(cr_rows) == 21, len(cr_rows)
+    hps = [int(r[0]) for r in cr_rows]
+    assert hps == sorted(hps) and hps[0] == 10 and hps[-1] == 370, "CR target table out of order"
+    for fn in ('function parseLine', 'function build', 'function create', 'window.PMDBQuickMonster'):
+        assert fn in quick_js, fn
+    print("  [OK] Instant Creature controls present (7 special kinds, CR 1/2-20 target table).")
 
     print("\n========================================================")
     print("  ALL VERIFICATION TESTS PASSED SUCCESSFULLY! (100%) ")

@@ -1321,6 +1321,24 @@ select {
     margin-bottom: 6px;
 }
 
+/* Appearance line under the name, ecology prose, extra spellcasting lines */
+.pf-description {
+    color: var(--sb-subtext, #55443d);
+    margin-bottom: 6px;
+}
+
+.pf-ecology-text p {
+    font-size: var(--sb-base-font-size, 14px);
+    line-height: 1.55;
+    color: var(--sb-text, #1c1514);
+    margin: 6px 0 0;
+    text-align: justify;
+}
+
+.pf-spells-notes {
+    margin-top: 4px;
+}
+
 /* Statblock Section Titles */
 .pf-section-title {
     font-family: var(--sb-font-serif, 'EB Garamond', 'Cinzel', serif);
@@ -3198,7 +3216,8 @@ body.mobile-drawer-open {
         font-size: 17px;
     }
 }
-/* Tablets & Small Laptops (<= 992px) */
+
+/* Tablets & Small Laptops (<= 992px) */
 /* Tablets & Small Laptops (<= 992px) */
 @media (max-width: 992px) {
     :root {
@@ -6548,4 +6567,50 @@ body .cb-form label.cb-alt-item {
     text-transform: none;
     color: var(--on-surface-variant);
     margin: 0;
+}
+
+/* Instant Character: one line or four fields, then one click */
+.cb-instant {
+    border: 1px solid var(--primary);
+}
+
+.cb-instant-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 80px;
+    gap: 8px;
+}
+
+.cb-instant-row input,
+.cb-instant-row select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.cb-instant-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+}
+
+.cb-instant-actions .btn-dashed-add {
+    margin: 0;
+    font-size: 12px;
+}
+
+@media (max-width: 560px) {
+    .cb-instant-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .cb-instant-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Instant Creature (Quick Build > Creature): same box as Instant Character, three fields */
+.cb-instant-row.qc-instant-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) 70px; }
+@media (max-width: 560px) {
+    .cb-instant-row.qc-instant-row { grid-template-columns: minmax(0, 1fr) 72px; }
+    .cb-instant-row.qc-instant-row > .form-group:first-child { grid-column: 1 / -1; }
 }

@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"></noscript>
     <link rel="icon" type="image/png" href="../assets/logo-64.png">
-    <link rel="stylesheet" href="../css/style.css?v=12">
+    <link rel="stylesheet" href="../css/style.css?v=15">
     <link rel="stylesheet" href="../css/themes.css?v=8">
     <link rel="stylesheet" href="../css/shell.css?v=9">
 
@@ -554,12 +554,22 @@
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label>HP Notes</label>
+                            <input type="text" id="in-hp-mods" value=""
+                                placeholder="e.g. fast healing 5; regeneration 10 (fire)">
+                        </div>
+
                         <div class="form-row">
                             <div class="form-group"><label>Fortitude</label><input type="text" id="in-fort" value="+0">
                             </div>
                             <div class="form-group"><label>Reflex</label><input type="text" id="in-ref" value="+0">
                             </div>
                             <div class="form-group"><label>Will</label><input type="text" id="in-will" value="+0"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Save Modifiers</label>
+                            <input type="text" id="in-save-mods" value="" placeholder="e.g. +2 vs. poison, spells">
                         </div>
 
                         <div class="form-group">
@@ -731,6 +741,10 @@
                             </div>
                             <input type="text" id="in-skills" value="" placeholder="e.g. Climb +4, Perception +2">
                         </div>
+                        <div class="form-group">
+                            <label>Racial Modifiers</label>
+                            <input type="text" id="in-racial-mods" value="" placeholder="e.g. +4 Stealth, +8 Swim">
+                        </div>
 
                         <div class="form-row">
                             <div class="form-group"><label>Languages</label><input type="text" id="in-languages"
@@ -820,6 +834,19 @@
                             <button type="button" id="btn-add-spell-level"
                                 class="btn-hdr btn-hdr-emerald btn-add-level-action">+ Add Level</button>
                         </div>
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Additional Spellcasting</label>
+                            <textarea id="in-spells-notes" rows="3"
+                                placeholder="Domains, bloodline, opposition schools or a second spell list, one line each"></textarea>
+                        </div>
+                    </section>
+
+                    <section class="form-section">
+                        <h2>Tactics</h2>
+                        <div class="form-group">
+                            <textarea id="in-tactics" rows="4"
+                                placeholder="Before Combat ...&#10;During Combat ...&#10;Morale ..."></textarea>
+                        </div>
                     </section>
 
                     <section class="form-section">
@@ -831,6 +858,16 @@
                                     value="" placeholder="e.g. solitary, pair"></div>
                             <div class="form-group"><label>Treasure</label><input type="text" id="in-treasure" value=""
                                     placeholder="e.g. standard"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Appearance</label>
+                            <textarea id="in-description" rows="2"
+                                placeholder="What the party sees, e.g. This snarling, canine beast pads forward on all fours..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Ecology &amp; Lore Text</label>
+                            <textarea id="in-ecology" rows="5"
+                                placeholder="Habitat, society, behaviour, size and weight. Separate paragraphs with a blank line."></textarea>
                         </div>
                     </section>
 
@@ -856,6 +893,42 @@
 
                     <!-- QUICK CHARACTER BUILDER (js/charbuilder.js, rules in js/charbuilder-data.js) -->
                     <form id="quick-character-form" class="cb-form" style="display:none;" novalidate>
+                        <section class="form-section quick-creator-section cb-instant" id="cb-instant">
+                            <h2>Instant Character</h2>
+                            <p class="quick-creator-help">
+                                Type a name, race, class and level (for example <em>Rovesta human fighter 10</em>) or pick
+                                them, then roll. Ability scores are rolled (4d6, drop the lowest) and placed where the class
+                                needs them; skills, weapon and alignment are chosen for you.
+                            </p>
+                            <div class="form-group">
+                                <label for="cb-instant-line">Quick line</label>
+                                <input type="text" id="cb-instant-line" placeholder="Rovesta human fighter 10" autocomplete="off" spellcheck="false">
+                            </div>
+                            <div class="cb-instant-row">
+                                <div class="form-group">
+                                    <label for="cb-instant-name">Name</label>
+                                    <input type="text" id="cb-instant-name" placeholder="Random if empty">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-instant-race">Race</label>
+                                    <select id="cb-instant-race"><option value="human">Human</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-instant-class">Class</label>
+                                    <select id="cb-instant-class"><option value="fighter">Fighter</option></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cb-instant-level">Level</label>
+                                    <input type="number" id="cb-instant-level" min="1" max="20" value="1">
+                                </div>
+                            </div>
+                            <div class="cb-instant-actions">
+                                <button type="button" id="cb-instant-create" class="quick-creator-submit">Roll &amp; Open in Editor</button>
+                                <button type="button" id="cb-instant-fill" class="btn-dashed-add">Roll into the form below</button>
+                            </div>
+                            <p id="cb-instant-status" class="quick-creator-status" role="status" aria-live="polite"></p>
+                        </section>
+
                         <section class="form-section quick-creator-section">
                             <h2>Quick Character Builder</h2>
                             <p class="quick-creator-intro">
@@ -999,6 +1072,35 @@
                     </form>
 
                     <form id="quick-creature-form">
+                    <!-- INSTANT CREATURE (js/quickmonster.js): special kinds such as swarms, troops, spirits -->
+                    <section class="form-section quick-creator-section cb-instant" id="qc-instant">
+                        <h2>Instant Creature</h2>
+                        <p class="quick-creator-help">
+                            Type a name, kind and CR (for example <em>Plague Rat Swarm 3</em>) or pick them. Stats follow
+                            the Pathfinder targets for that CR.
+                        </p>
+                        <div class="form-group">
+                            <label for="qc-instant-line">Quick line</label>
+                            <input type="text" id="qc-instant-line" placeholder="Plague Rat Swarm 3" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="cb-instant-row qc-instant-row">
+                            <div class="form-group">
+                                <label for="qc-instant-name">Name</label>
+                                <input type="text" id="qc-instant-name" placeholder="Auto if empty" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="qc-instant-kind">Kind</label>
+                                <select id="qc-instant-kind"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="qc-instant-cr">CR</label>
+                                <input type="text" id="qc-instant-cr" value="3" inputmode="numeric">
+                            </div>
+                        </div>
+                        <button type="button" id="qc-instant-create" class="quick-creator-submit">Create &amp; Open in Editor</button>
+                        <p id="qc-instant-status" class="quick-creator-status" role="status" aria-live="polite"></p>
+                    </section>
+
                     <section class="form-section quick-creator-section">
                         <h2>Quick Creature Creator</h2>
                         <p class="quick-creator-intro">
@@ -1180,6 +1282,10 @@
                         </div>
                     </div>
 
+                    <div class="pf-property-line pf-description" id="wrap-description" style="display: none;">
+                        <i id="out-description"></i>
+                    </div>
+
                     <div class="pf-property-line pf-xp-row" id="wrap-xp">
                         <span class="pf-label">XP</span> <span id="out-xp">400</span>
                     </div>
@@ -1210,12 +1316,12 @@
                         <span class="pf-label">AC</span> <span id="out-ac">10, touch 10, flat-footed 10</span>
                     </div>
                     <div class="pf-property-line">
-                        <span class="pf-label">hp</span> <span id="out-hp">8 (1d8)</span>
+                        <span class="pf-label">hp</span> <span id="out-hp">8 (1d8)</span><span id="out-hp-mods"></span>
                     </div>
                     <div class="pf-property-line">
                         <span class="pf-label">Fort</span> <span id="out-fort">+0</span>,
                         <span class="pf-label">Ref</span> <span id="out-ref">+0</span>,
-                        <span class="pf-label">Will</span> <span id="out-will">+0</span>
+                        <span class="pf-label">Will</span> <span id="out-will">+0</span><span id="out-save-mods"></span>
                     </div>
                     <div class="pf-property-line" id="wrap-def-extras" style="display: none;">
                         <span id="out-def-extras"></span>
@@ -1257,6 +1363,13 @@
                         </div>
                         <div id="out-spells-list"></div>
                     </div>
+                    <div class="pf-property-line pf-spells-notes" id="out-spells-notes" style="display: none;"></div>
+                </div>
+
+                <!-- TACTICS SECTION -->
+                <div class="sb-block sb-block-tactics" id="wrap-tactics" style="display: none;">
+                    <h2 class="pf-section-title">TACTICS</h2>
+                    <div id="out-tactics"></div>
                 </div>
 
                 <!-- STATISTICS SECTION -->
@@ -1305,7 +1418,7 @@
                         <span class="pf-label">Feats</span> <span id="out-feats"></span>
                     </div>
                     <div class="pf-property-line" id="wrap-skills" style="display: none;">
-                        <span class="pf-label">Skills</span> <span id="out-skills"></span>
+                        <span class="pf-label">Skills</span> <span id="out-skills"></span><span id="out-racial-mods"></span>
                     </div>
                     <div class="pf-property-line" id="wrap-languages" style="display: none;">
                         <span class="pf-label">Languages</span> <span id="out-languages"></span>
@@ -1336,6 +1449,7 @@
                     <div class="pf-property-line" id="wrap-treasure">
                         <span class="pf-label">Treasure</span> <span id="out-treasure"></span>
                     </div>
+                    <div class="pf-ecology-text" id="out-ecology-text"></div>
                 </div>
             </div>
         </section>
@@ -1606,7 +1720,8 @@
     <script src="../js/templates.js?v=2"></script>
     <script src="../js/script.js?v=14"></script>
     <script src="../js/charbuilder-data.js?v=1"></script>
-    <script src="../js/charbuilder.js?v=1"></script>
+    <script src="../js/charbuilder.js?v=2"></script>
+    <script src="../js/quickmonster.js?v=2"></script>
     <script src="../js/shell.js?v=5"></script>
 </body>
 

@@ -14,7 +14,7 @@
     "AC": "19",
     "AC_Touch": "10",
     "AC_Flat-footed": "19",
-    "HP": "42",
+    "HP": "37",
     "HD": "5d8",
     "Fort": "+7",
     "Ref": "+1",
@@ -57,6 +57,14 @@
     "IsUserCustom": true,
     "CharacterFlag": "0",
     "SpellLikeAbilities": "",
+    "SpellsPrepared": "{}",
+    "SpellsNotes": "",
+    "Description": "",
+    "Ecology": "",
+    "Tactics": "",
+    "HP_Mods": "",
+    "SaveMods": "",
+    "RacialMods": "",
     "Special Abilities": "Horn Toss (Ex) Whenever the black ox beetle hits with its gore attack, it can attempt a free bull rush combat maneuver check (+10 modifier) without provoking an attack of opportunity. If the check succeeds, the target is pushed back 5 feet (plus 5 additional feet for every 5 by which the check exceeds the target's CMD) and knocked prone.\nPowerful Charge (Ex) When the beetle makes a charge attack, its gore attack deals 2d8+10 damage and gains a +2 bonus on the free combat maneuver check to trigger Horn Toss.\nObsidian Blend (Ex) The beetle's glossy black shell resembles charred wood or basalt rock. It gains a +8 racial bonus on Stealth checks in dark areas, nocturnal settings, charred terrain, or rocky soils. When motionless in such terrain, it can take 20 on Stealth checks.",
     "OriginalState": {
       "basic": {
@@ -85,11 +93,14 @@
         "in-ac-deflection": "0",
         "in-ac-dodge": "0",
         "in-hd-amount": "5",
+        "in-hd-dice": "",
         "in-hd-size": "8",
         "in-hp-extra": "0",
+        "in-hp-mods": "",
         "in-fort": "+7",
         "in-ref": "+1",
         "in-will": "+1",
+        "in-save-mods": "",
         "in-def-abilities": "",
         "in-dr": "5/bludgeoning",
         "in-immune": "mind-affecting effects",
@@ -103,12 +114,13 @@
         "in-sla-cl": "",
         "in-bab": "3",
         "in-cmb": "+8",
-        "in-cmb-extra": "+10 bull rush",
+        "in-cmb-extra": "",
         "in-cmd": "18",
-        "in-cmd-extra": "30 vs. trip",
+        "in-cmd-extra": "",
         "in-feats": "",
         "in-feat-search": "",
         "in-skills": "Climb +9, Fly -8, Perception +4, Stealth +4 (+12 in dark/burned terrain)",
+        "in-racial-mods": "",
         "in-languages": "",
         "in-sq": "obsidian blend, tremorsense 30 ft.",
         "in-gear": "",
@@ -118,10 +130,17 @@
         "in-spell-conc": "0",
         "in-spells-data": "{}",
         "in-spells": "{}",
+        "in-spells-notes": "",
+        "in-tactics": "",
         "in-environment": "temperate or warm forests, volcanic hills, charred plains",
         "in-organization": "solitary, pair, or herd (3-6)",
         "in-treasure": "none",
-        "in-hp": "42 (5d8+15)",
+        "in-description": "",
+        "in-ecology": "",
+        "in-template-select": "",
+        "in-template-applied": "",
+        "stat_type": "monster",
+        "in-hp": "37 (5d8+15)",
         "in-init": "+0",
         "in-ac": "19, touch 10, flat-footed 19 (+9 natural)"
       },
@@ -165,25 +184,38 @@
             "desc": "The beetle's glossy black shell resembles charred wood or basalt rock. It gains a +8 racial bonus on Stealth checks in dark areas, nocturnal settings, charred terrain, or rocky soils. When motionless in such terrain, it can take 20 on Stealth checks."
           }
         ],
+        "special_abilities": [
+          {
+            "name": "Horn Toss (Ex)",
+            "desc": "Whenever the black ox beetle hits with its gore attack, it can attempt a free bull rush combat maneuver check (+10 modifier) without provoking an attack of opportunity. If the check succeeds, the target is pushed back 5 feet (plus 5 additional feet for every 5 by which the check exceeds the target's CMD) and knocked prone."
+          },
+          {
+            "name": "Powerful Charge (Ex)",
+            "desc": "When the beetle makes a charge attack, its gore attack deals 2d8+10 damage and gains a +2 bonus on the free combat maneuver check to trigger Horn Toss."
+          },
+          {
+            "name": "Obsidian Blend (Ex)",
+            "desc": "The beetle's glossy black shell resembles charred wood or basalt rock. It gains a +8 racial bonus on Stealth checks in dark areas, nocturnal settings, charred terrain, or rocky soils. When motionless in such terrain, it can take 20 on Stealth checks."
+          }
+        ],
         "magic_items": [],
         "spells": []
       },
       "_global_index": 5541,
       "id": "5d40e10f-112b-4466-b53d-0b1b9dd6cd04",
       "AuthorId": "erdem",
-      "AuthorName": "erdem",
-      "Visibility": "public"
+      "AuthorName": "erdem"
     },
     "_m_name": "black ox beetle",
     "_m_cr": "4",
     "_m_type": "vermin",
+    "_m_size": "medium",
     "_m_align": "n",
     "_m_env": "temperate or warm forests, volcanic hills, charred plains",
     "_m_source": "custom",
+    "_m_search_text": "black ox beetle   custom",
     "id": "5d40e10f-112b-4466-b53d-0b1b9dd6cd04",
-    "_global_index": 5541,
-    "_m_size": "medium",
-    "_m_search_text": "black ox beetle    custom"
+    "_global_index": 5541
   },
   {
     "Name": "Frost Roc",
