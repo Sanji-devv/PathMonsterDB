@@ -1,13 +1,9 @@
-"""
-PathMonsterDB account system.
-
-Accounts need only a username and a password. An e-mail address is optional:
-it is never verified (no mail is sent) and only serves as an alternative login
-name. Records in data/users.json therefore look like
-
-    {"username": "...", "password": "<salt>$<pbkdf2_sha256_hex>"}
-    {"username": "...", "password": "<salt>$<pbkdf2_sha256_hex>", "email": "..."}
-"""
+# PathMonsterDB account system.
+#
+# Accounts are a username and a password, nothing else. Users sign in with
+# their username and password. Records in data/users.json look like
+#
+#     {"username": "...", "password": "<salt>$<pbkdf2_sha256_hex>"}
 
 import os
 import json
@@ -36,12 +32,10 @@ USERNAME_MIN = 3
 USERNAME_MAX = 30
 PASSWORD_MIN = 6
 PASSWORD_MAX = 128
-EMAIL_MAX = 254
 
 PBKDF2_ITERATIONS = 100_000
 _HASH_RE = re.compile(r'^[0-9a-f]{32}\$[0-9a-f]{64}$')
 _USERNAME_RE = re.compile(r'^[A-Za-z0-9_\- .]+$')
-_EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 
 
 # ==========================================
@@ -94,7 +88,7 @@ def _ensure_data_files():
 
 
 def _clean_user(u) -> dict:
-    """Normalise one record to the allowed schema (username, password, optional email)."""
+    # Normalise one record to the allowed schema (username, password).
     if not isinstance(u, dict):
         return None
     username = str(u.get("username") or u.get("name") or "").strip()
@@ -104,9 +98,6 @@ def _clean_user(u) -> dict:
         "username": username,
         "password": str(u.get("password") or u.get("password_hash") or ""),
     }
-    email = normalize_email(u.get("email"))
-    if email:
-        rec["email"] = email
     return rec
 
 
@@ -184,17 +175,8 @@ def validate_username(username: str) -> bool:
     username = username.strip()
     if len(username) < USERNAME_MIN or len(username) > USERNAME_MAX:
         return False
-    # Letters, digits, underscores, hyphens, dots and spaces (never '@',
-    # so a login name containing '@' is always an e-mail address)
+    # Letters, digits, underscores, hyphens, dots and spaces
     return bool(_USERNAME_RE.match(username))
-
-
-def normalize_email(email) -> str:
-    return str(email or '').strip().lower()
-
-
-def validate_email(email: str) -> bool:
-    return bool(email) and len(email) <= EMAIL_MAX and bool(_EMAIL_RE.match(email))
 
 
 def _find_user_by_username(users, username: str):
@@ -205,21 +187,10 @@ def _find_user_by_username(users, username: str):
     return None
 
 
-def _find_user_by_email(users, email: str):
-    key = normalize_email(email)
-    if not key:
-        return None
-    for u in users:
-        if u.get("email", "") == key:
-            return u
-    return None
-
-
 def _public_user(u: dict) -> dict:
     return {
         "id": u["username"],
         "username": u["username"],
-        "email": u.get("email", ""),
     }
 
 
@@ -266,7 +237,7 @@ def get_user_by_token(token: str) -> dict:
             return _public_user(u)
         # Fallback to session info if the record is gone
         if session.get("username"):
-            return {"id": session["username"], "username": session["username"], "email": ""}
+            return {"id": session["username"], "username": session["username"]}
         return None
 
 
@@ -297,7 +268,6 @@ def register_user(data_dict: dict) -> tuple:
     username = str(data_dict.get('username') or data_dict.get('name') or '').strip()
     password = str(data_dict.get('password', ''))
     password_confirm = data_dict.get('password_confirm')
-    email = normalize_email(data_dict.get('email'))
 
     if not username:
         return {"status": "error", "message": "Username is required."}, 400
@@ -309,19 +279,13 @@ def register_user(data_dict: dict) -> tuple:
         return {"status": "error", "message": f"Password must be at most {PASSWORD_MAX} characters."}, 400
     if password_confirm is not None and password != str(password_confirm):
         return {"status": "error", "message": "Passwords do not match."}, 400
-    if email and not validate_email(email):
-        return {"status": "error", "message": "Please enter a valid e-mail address or leave the field empty."}, 400
 
     with _LOCK:
         users = _load_users()
         if _find_user_by_username(users, username):
             return {"status": "error", "message": "Username is already taken."}, 409
-        if email and _find_user_by_email(users, email):
-            return {"status": "error", "message": "This e-mail address is already linked to another account."}, 409
 
         new_user = {"username": username, "password": hash_password(password)}
-        if email:
-            new_user["email"] = email
         users.append(new_user)
         _save_users()
 
@@ -335,23 +299,18 @@ def register_user(data_dict: dict) -> tuple:
 
 
 def login_user(data_dict: dict) -> tuple:
-    identifier = str(
-        data_dict.get('identifier') or data_dict.get('username') or
-        data_dict.get('email') or data_dict.get('name') or ''
-    ).strip()
+    username = str(data_dict.get('username') or data_dict.get('name') or '').strip()
     password = str(data_dict.get('password', ''))
 
-    if not identifier or not password:
-        return {"status": "error", "message": "Username (or e-mail) and password are required."}, 400
+    if not username or not password:
+        return {"status": "error", "message": "Username and password are required."}, 400
 
     with _LOCK:
         users = _load_users()
-        matched_user = _find_user_by_username(users, identifier)
-        if not matched_user and '@' in identifier:
-            matched_user = _find_user_by_email(users, identifier)
+        matched_user = _find_user_by_username(users, username)
 
     if not matched_user or not verify_password(password, matched_user.get("password")):
-        return {"status": "error", "message": "Invalid username/e-mail or password."}, 401
+        return {"status": "error", "message": "Invalid username or password."}, 401
 
     token = create_session(matched_user)
     return {
@@ -363,12 +322,10 @@ def login_user(data_dict: dict) -> tuple:
 
 
 def update_account(user: dict, data_dict: dict, current_token: str = '') -> tuple:
-    """Change the optional e-mail and/or the password of the signed-in user.
-
-    - "email": new address, or "" to remove it (omit the key to keep it).
-    - "new_password" (+ "new_password_confirm"): needs "current_password".
-    Changing the password signs out every other session of the account.
-    """
+    # Change the password of the signed-in user.
+    #
+    # - "new_password" (+ "new_password_confirm"): needs "current_password".
+    # Changing the password signs out every other session of the account.
     if not user:
         return {"status": "error", "message": "Unauthorized"}, 401
 
@@ -379,20 +336,6 @@ def update_account(user: dict, data_dict: dict, current_token: str = '') -> tupl
             return {"status": "error", "message": "Account not found."}, 404
 
         changed = []
-
-        if 'email' in data_dict:
-            email = normalize_email(data_dict.get('email'))
-            if email and not validate_email(email):
-                return {"status": "error", "message": "Please enter a valid e-mail address or leave the field empty."}, 400
-            other = _find_user_by_email(users, email) if email else None
-            if other is not None and other is not rec:
-                return {"status": "error", "message": "This e-mail address is already linked to another account."}, 409
-            if email != rec.get("email", ""):
-                if email:
-                    rec["email"] = email
-                else:
-                    rec.pop("email", None)
-                changed.append("email")
 
         new_password = data_dict.get('new_password')
         if new_password:

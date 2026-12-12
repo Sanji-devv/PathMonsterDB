@@ -1298,5 +1298,1230 @@
   {
     "name": "Floral Camouflage (Ex)",
     "description": "The creature gains a substantial racial bonus on Stealth checks (+8, or +16 in floral/vegetated terrain). When motionless among flora, it can take 20 on Stealth checks and hide even while being observed."
+  },
+  {
+    "name": "Crush (Ex)",
+    "description": "A flying or jumping Huge or larger dragon can land on foes as a standard action, using its whole body to crush them. Crush attacks are effective only against opponents three or more size categories smaller than the dragon. A crush attack affects as many creatures as fit in the dragon's space. Creatures in the affected area must succeed on a Reflex save (DC equal to that of the dragon's breath weapon) or be pinned, automatically taking bludgeoning damage during the next round unless the dragon moves off them. If the dragon chooses to maintain the pin, it must succeed at a combat maneuver check as normal. Pinned foes take damage from the crush each round if they don't escape. A crush attack deals the indicated damage plus 1-1/2 times the dragon's Strength bonus.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/monster-listings/dragons/dragon/"
+  },
+  {
+    "name": "Tail Sweep (Ex)",
+    "description": "This allows a Gargantuan or larger dragon to sweep with its tail as a standard action. The sweep affects a half-circle with a radius of 30 feet (or 40 feet for a Colossal dragon), extending from an intersection on the edge of the dragon's space in any direction. Creatures within the swept area are affected if they are four or more size categories smaller than the dragon. A tail sweep automatically deals the indicated damage plus 1-1/2 times the dragon's Strength bonus (round down). Affected creatures can attempt Reflex saves to take half damage (DC equal to that of the dragon's breath weapon).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/monster-listings/dragons/dragon/"
+  },
+  {
+    "name": "Vulnerable to Critical Hits (Ex)",
+    "description": "Whenever this creature takes extra damage from a critical hit, it must succeed at a DC 15 Fortitude save or be stunned for 1 round. If it succeeds at the save, it is staggered for 1 round.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/monster-listings/templates/robot-cr-0/"
+  },
+  {
+    "name": "Mythic Power (Su)",
+    "description": "A mythic creature can draw on a pool of mythic power a number of times per day (shown in parentheses). Each use fuels one of its mythic abilities, such as surge (adding the listed die to a d20 roll).",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Surge (Su)",
+    "description": "The creature can expend one use of mythic power to add the listed surge die to a d20 roll it just made. This is an immediate action taken after the result of the original roll is revealed.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Hard to Kill (Ex)",
+    "description": "Whenever the creature is below 0 hit points, it automatically stabilizes without needing a Constitution check. Bleed damage still makes it lose hit points. It doesn't die until its total negative hit points equal or exceed double its Constitution score.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Recuperation (Ex)",
+    "description": "The creature is restored to full hit points after 8 hours of rest, as long as it isn't dead. By expending one use of mythic power and resting for 1 hour, it regains hit points equal to half its full hit points and regains the uses of its class features that are limited per day (such as spells per day). This doesn't refresh its mythic power.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Unstoppable (Ex)",
+    "description": "The creature can expend one use of mythic power as a free action to end one harmful condition affecting it, such as blinded, confused, dazed, nauseated, paralyzed, staggered or stunned (the Mythic rules give the full list). Other effects from the same source remain.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Mythic Saves (Ex)",
+    "description": "Whenever the creature succeeds at a saving throw against a spell or special ability, it suffers no effects as long as that ability didn't come from a mythic source. If it fails a saving throw against a mythic source, it takes the full effects as normal.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Weapon Familiarity (Ex)",
+    "description": "Racial trait: the creature is proficient with the weapons traditional to its race, and treats any weapon with its race's name in it (for example a dwarven waraxe) as a martial weapon.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Elf Blood (Ex)",
+    "description": "Racial trait (half-elf): counts as both an elf and a human for any effect related to race.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Orc Blood (Ex)",
+    "description": "Racial trait (half-orc): counts as both a human and an orc for any effect related to race.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Orc Ferocity (Ex)",
+    "description": "Racial trait: once per day, when brought below 0 hit points but not killed, the creature can fight on for one more round as if disabled. At the end of its next turn, unless brought to above 0 hit points, it immediately falls unconscious and begins dying.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Elven Magic (Ex)",
+    "description": "Racial trait: +2 racial bonus on caster level checks made to overcome spell resistance, and +2 racial bonus on Spellcraft checks made to identify the properties of magic items.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Hatred (Ex)",
+    "description": "Racial trait: +1 bonus on attack rolls against humanoids of the subtypes named (dwarves: orc and goblinoid; gnomes: reptilian and goblinoid).",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Stonecunning (Ex)",
+    "description": "Racial trait: +2 bonus on Perception checks to notice unusual stonework, such as traps and hidden doors in stone walls or floors. The creature gets a check to notice such features whenever it passes within 10 feet of them, whether or not it is actively looking.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Slow and Steady (Ex)",
+    "description": "Racial trait: base speed 20 feet, but this speed is never modified by armor or encumbrance.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Crafty (Ex)",
+    "description": "Racial trait (kobold): +2 racial bonus on Craft (trapmaking), Perception and Profession (miner) checks; Craft (trapmaking) and Stealth are always class skills.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Natural Cunning (Ex)",
+    "description": "Although not especially intelligent, the creature has innate cunning and logic: it is immune to maze spells, never becomes lost, and is never caught flat-footed.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Undersized Weapons (Ex)",
+    "description": "Although the creature is Large, its upper torso is the size of a Medium humanoid's, so it wields weapons as if it were one size category smaller than its actual size.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Aura (Ex)",
+    "description": "Class feature (cleric, paladin, antipaladin and similar): the creature has a particularly powerful aura matching its deity's or its own alignment, as seen with detect evil, detect good and similar spells.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Code of Conduct (Ex)",
+    "description": "Class feature (paladin, antipaladin and similar): the creature must keep its class's code of conduct. Grossly violating it costs the creature its class abilities until it atones.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Combat Style (Ex)",
+    "description": "Class feature (ranger): the creature has chosen a combat style (named in parentheses) and gains bonus combat feats from that style's list as it advances, even without meeting their normal prerequisites.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Swift Tracker (Ex)",
+    "description": "Class feature (ranger): can move at normal speed while using Survival to follow tracks without the normal -5 penalty, and takes only a -10 penalty (instead of -20) when moving at up to twice normal speed while tracking.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Maneuver Training (Ex)",
+    "description": "Class feature. Monk: uses its monk level in place of its base attack bonus when calculating its Combat Maneuver Bonus (base attack bonuses from other classes are added normally). Brawler: gains a bonus on combat maneuver checks and to CMD against the combat maneuvers it has chosen.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "High Jump (Ex)",
+    "description": "Class feature (monk): adds its monk level to Acrobatics checks made to jump and always counts as having a running start. By spending 1 point from its ki pool as a swift action, it gains a +20 bonus on Acrobatics checks made to jump for 1 round.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Rogue Talent (Ex)",
+    "description": "Class feature (rogue): the creature has learned the rogue talents named in parentheses, tricks gained at every even rogue level.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Slayer Talent (Ex)",
+    "description": "Class feature (slayer): the creature has learned the slayer talents named in parentheses, gained at every even slayer level.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Death Attack (Ex)",
+    "description": "Class feature (assassin): if the creature studies a victim for 3 rounds and then makes a sneak attack with a melee weapon that deals damage, the attack can also paralyze or kill the target (its choice). The target resists with a Fortitude save (DC 10 + assassin level + Int modifier); paralysis lasts 1d6 rounds plus 1 round per assassin level.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Hand of the Apprentice (Su)",
+    "description": "Wizard school power (universalist): as a standard action, the wizard makes its melee weapon fly from its grasp to strike a foe within 30 feet and then return. The attack uses its base attack bonus plus its Intelligence modifier. Usable 3 + Int modifier times per day.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Metamagic Mastery (Su)",
+    "description": "Wizard school power (universalist): the wizard can apply any one metamagic feat it knows to a spell it is about to cast without preparing it that way in advance; the spell's level and casting time don't increase. Usable once per day at 8th level and one more time per day for every two levels beyond 8th.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Intense Spells (Su)",
+    "description": "Wizard school power (evoker): whenever the wizard casts an evocation spell that deals hit point damage, it adds 1/2 its wizard level (minimum +1) to the damage.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Summoner's Charm (Su)",
+    "description": "Wizard school power (conjurer): whenever the wizard casts a conjuration (summoning) spell, its duration increases by a number of rounds equal to 1/2 its wizard level (minimum 1).",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Destructive Smite (Su)",
+    "description": "Cleric domain power (Destruction): the creature can make a single melee attack with a morale bonus on the damage roll equal to 1/2 its cleric level (minimum 1), declared before the attack. Usable 3 + Wis modifier times per day.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Scythe of Evil (Su)",
+    "description": "Cleric domain power (Evil): the creature gives a weapon it touches the unholy special weapon quality for a number of rounds equal to 1/2 its cleric level. Usable once per day at 8th level and one more time per day for every four levels beyond 8th.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Touch of Corruption (Su)",
+    "description": "Class feature (antipaladin): with a touch attack, the creature deals 1d6 points of damage for every two antipaladin levels (or heals an undead creature by the same amount). At higher levels the touch can also add a cruelty such as sickened or shaken. Usable a number of times per day equal to 1/2 its antipaladin level + Cha modifier.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Fiendish Boon (Sp)",
+    "description": "Class feature (antipaladin): a bond with dark powers, either empowering its weapon with a fiendish spirit for a time or granting a fiendish servant; the choice is given in parentheses.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Banner (Ex)",
+    "description": "Class feature (cavalier): allies within 60 feet who can see the cavalier's banner gain a morale bonus on saving throws against fear and a morale bonus on attack rolls made as part of a charge; the bonuses (in the statblock) grow with level.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Blessings (Su)",
+    "description": "Class feature (warpriest): the creature's deity grants blessings from two chosen domains (named in parentheses). It can use them a number of times per day equal to 3 + 1/2 its warpriest level.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Hardness (Ex)",
+    "description": "Whenever the creature or object takes damage, subtract its hardness from the damage. Only damage in excess of its hardness is deducted from its hit points.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Weapon Damage",
+    "description": "Immunity: the creature takes no damage from weapons. Swarms of Diminutive or Fine creatures have this immunity; spells and area effects still harm them.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Aging",
+    "description": "Immunity: the creature does not suffer the effects of aging and cannot be magically aged.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Sickened",
+    "description": "Condition: -2 penalty on all attack rolls, weapon damage rolls, saving throws, skill checks and ability checks. A creature immune to it ignores this condition.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Nauseated",
+    "description": "Condition: the creature is unable to attack, cast spells, concentrate on spells or do anything else requiring attention; the only action it can take is a single move action per turn. A creature immune to it ignores this condition.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Staggered",
+    "description": "Condition: the creature can take only a single move action or standard action each round (not both, and no full-round actions); it can still take swift, immediate and free actions. A creature immune to it ignores this condition.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Negative Energy Affinity (Ex)",
+    "description": "The creature is alive, but it reacts to positive and negative energy as if it were undead: positive energy harms it and negative energy heals it.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Rejuvenation (Su)",
+    "description": "The creature is hard to destroy for good: when destroyed it re-forms after a time (often days) unless the special condition of its kind is met, such as a ghost's unfinished business, a lich's phylactery or a graveknight's armor. See the creature or template description.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Create Spawn (Su)",
+    "description": "Creatures slain by this creature (in the way its description names) rise as its spawn after a time; spawn are usually under their creator's control. See the creature or template description.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Shadowless (Ex)",
+    "description": "The creature casts no shadow and has no reflection in a mirror.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Vampire Weaknesses (Ex)",
+    "description": "Vampires cannot tolerate the strong odor of garlic and will not enter an area laced with it. They recoil from mirrors and strongly presented holy symbols (staying 5 feet away and making no melee attacks against the bearer; after 1 round a DC 25 Will save each round overcomes this). They cannot enter a private dwelling unless invited. Direct sunlight staggers a vampire on the first round of exposure and destroys it on the second consecutive round; immersion in running water removes one-third of its hit points each round, destroying it at the end of the third round; a wooden stake through the heart of a helpless vampire slays it until the stake is removed.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Lycanthropic Empathy (Ex)",
+    "description": "In any form, the lycanthrope can communicate and empathize with animals related to its animal form. It can use Diplomacy to alter such an animal's attitude, with a +4 racial bonus on the check.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Powerful Blows (Ex)",
+    "description": "The creature adds one and a half times its Strength modifier to damage with the attacks named in parentheses (some creatures, such as iron golems, also threaten a critical hit on a 19-20 with them).",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Swift Reactions (Ex)",
+    "description": "Clockwork trait: the creature gains Improved Initiative and Lightning Reflexes as bonus feats and a +2 dodge bonus to AC.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Winding (Ex)",
+    "description": "Clockwork trait: the creature must be wound with a special key to function. As a general rule, a fully wound clockwork stays active for 1 day per Hit Die, but shorter or longer durations are possible.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Difficult to Create (Ex)",
+    "description": "Clockwork trait: the time and gp cost required to create the creature are 150% of normal.",
+    "source": "PathMonsterDB summary of the Pathfinder 1e rule"
+  },
+  {
+    "name": "Amazing Initiative (Ex)",
+    "description": "The creature has a bonus on initiative checks equal to its Mythic Rank. As a free action on its turn, it can expend one use of Mythic Power to take an additional standard action during that turn. This additional standard action can’t be used to cast a spell. It can’t gain an extra action in this way more than once per round.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Amazing-Initiative-MA-Ex-"
+  },
+  {
+    "name": "Apocalyptic Resurrection (Ex)",
+    "description": "If a creature with this ability is killed, its body withers away into rot and corruption, leaving behind any gear it held or carried, while it is immediately restored to life (as per true resurrection) in a location of its choice in its domain. A Horseman can’t use this ability again for 1 year and avoids direct combat if possible until that year has passed. If slain again within 1 year or if killed by unusual methods (such as by a true deity, an artifact created for this purpose, or another Horseman), a Horseman is slain forever. When this occurs, the CRs of the three remaining Horsemen immediately increase by 1 (typically via gaining a few Hit Dice and perhaps increasing some ability scores by 2 to 4 points), while an entirely new Horseman ascends to the vacant role as a CR 27 demigod with its own unique abilities.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Apocalyptic-Resurrection-Ex"
+  },
+  {
+    "name": "Archdevil Traits (Ex, Sp, or Su)",
+    "description": "An archdevil rules a domain in Hell. Archdevils are lawful evil outsiders with a minimum CR of 26. Archdevils share the following traits and have the devil subtype (unless otherwise noted in a creature’s entry).\n\n- An archdevil can grant spells as if it were a deity. Each archdevil has a favored weapon and grants the Evil and Law domains, plus two other domains and four subdomains.\n- An archdevil’s natural weapons, as well as any weapons it wields, are treated as epic, evil, and lawful for the purpose of overcoming damage reduction.\n- Frightful Presence (Su): An archdevil can activate its frightful presence as a free action as part of any attack, special attack, or spell-like ability, or by speaking aloud.\n- Infernal Resurrection (Ex): If an archdevil is killed, its body crumbles into ashes, leaving behind any gear it held or carried, while it is immediately restored to life (as per true resurrection) in a location of its choosing in its domain. An archdevil can’t use this ability again for 1 year, and it avoids direct combat if possible until that year has passed. If slain again or killed by unusual methods (such as by a true deity or an artifact created for this purpose), an archdevil is slain forever. An archdevil who does not control a domain does not gain this ability (and is technically an infernal duke rather than a true archdevil).\n- Immunities: Ability damage, ability drain, charm, compulsion, death effects, energy drain, and petrification.\n- Language Mastery (Ex): An archdevil knows all languages, as though using a tongues spell, although this ability is not supernatural and cannot be dispelled. Linguistics is always a class skill for an archdevil.\n- Regeneration (Ex): Only mythic damage or damage from a creature of equal or greater standing (such as another archdevil, deity, empyreal lord, Great Old One, Horseman, or qlippoth lord) interrupts an archdevil’s regeneration.\n- Resistance acid/cold 30.\n- Summon Devils (Sp): Three times per day as a swift action, an archdevil can summon any devil or combination of devils whose total combined CR is 20 or lower. This otherwise works like the summon universal monster rule with a 100% chance of success, and it counts as a 9th-level spell effect.\n- Telepathy 300 feet.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Archdevil-Traits-Ex-Sp-or-Su"
+  },
+  {
+    "name": "Burrow (Ex)",
+    "description": "Note! Burrow details were not included in this game so the details shown here were copied from d20srd.org.\n\nA creature with a burrow speed can tunnel through dirt, but not through rock unless the descriptive text says otherwise. Creatures cannot charge or run while burrowing. Most burrowing creatures do not leave behind tunnels other creatures can use (either because the material they tunnel through fills in behind them or because they do not actually dislocate any material when burrowing); see the individual creature descriptions for details.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Burrow-Ex-"
+  },
+  {
+    "name": "Climb",
+    "description": "A creature with a climb speed has a +8 racial bonus on all Climb checks. The creature must make a Climb check to climb any wall or slope with a DC higher than 0, but it can always choose to take 10, even if rushed or threatened while climbing.\n\nIf a creature with a climb speed chooses an accelerated climb*, it moves at double its climb speed (or at its base land speed, whichever is slower) and makes a single Climb check at a –5 penalty. Such a creature retains its Dexterity bonus to Armor Class (if any) while climbing, and opponents get no special bonus to their attacks against it. It cannot, however, use the run action while climbing.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Climb"
+  },
+  {
+    "name": "Curse of Lycanthropy (Su)",
+    "description": "A natural lycanthrope’s bite attack in animal or hybrid form infects a humanoid target with lycanthropy (Fortitude DC 15 negates). If the victim’s size is not within one size category of the lycanthrope’s size, this ability has no effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Curse-of-Lycanthropy-Su-"
+  },
+  {
+    "name": "Demon Lord Traits (Ex, Sp, or Su)",
+    "description": "A demon lord is a powerful, unique demon that rules a layer of the Abyss. All demon lords are chaotic evil outsiders that are, at a minimum, CR 26. Demon lords have a particular suite of traits (unless otherwise noted in a creature’s entry) as summarized here.\n\n- A demon lord can grant spells to its worshipers as if it were a deity. A demon lord’s domains are Chaos, Evil, and two other domains relevant to its theme and interests. Like a deity, a demon lord has a favored weapon.\n- A demon lord’s natural weapons, as well as any weapons it wields, are treated as chaotic, epic, and evil for the purpose of overcoming damage reduction.\n- Abyssal Resurrection (Ex) A demon lord rules an Abyssal realm, a vast world that not only serves as its home but provides it with power. If a demon lord is slain, its body rapidly melts into corruption (leaving behind any gear it held or carried), its soul returns to a hidden location within its realm, and it is immediately restored to life (as true resurrection) at that location. Once this occurs, a demon lord can’t use this ability again until a full year has passed. A demon lord realizes it is vulnerable during this time and usually doesn’t risk further battles for the remainder of that year, relying on the defenses of its realm and its legions of minions to protect it. A demon lord that is slain again during this year or is killed by unusual methods (such as by a true deity or an artifact created for this purpose) is slain forever—its remains appearing somewhere deep in the Abyss among other dead demon lords from the ages. A demon lord who does not control a domain does not gain this ability.\n- Frightful Presence (Su) A demon lord can activate its frightful presence as a free action as part of any attack, spell-like ability, special attack, or by speaking aloud.\n- Immunity to ability damage, ability drain, charm effects, compulsion effects, death effects, energy drain, and petrification.\n- Regeneration (Ex) Only epic and good damage, or damage from a creature of equal or greater power (such as an archdevil, deity, demon lord, or protean lord) interrupts a demon lord’s regeneration.\n- Resistance Demon lords have resistance to acid 30, cold 30, and fire 30.\n- Summon Demons (Sp) Three times per day as a swift action, a demon lord can summon any demon or combination of demons whose total combined CR is 20 or lower. This otherwise works like the summon universal monster rule with a 100% chance of success, and counts as a 9th-level spell effect.\n- Telepathy 300 feet.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Demon-Lord-Traits-Ex-Sp-or-Su-"
+  },
+  {
+    "name": "Display of Strength (Su)",
+    "description": "As a free action, the creature can expend one use of Mythic Power to attempt a feat of Strength, gaining a +20 circumstance bonus on one Strength-based skill check or Strength ability check. Alternatively, the creature can use this ability to apply a +20 circumstance bonus to its Strength score for a number of hours equal to its Mythic Rank for the purpose of determining its carrying capacity.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Display-of-Strength-MA-Su-"
+  },
+  {
+    "name": "Dragon Senses (Ex)",
+    "description": "Dragons have darkvision 120 ft. and blindsense 60 ft. They see four times as well as a human in dim light and twice as well in normal light.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Dragon-Senses"
+  },
+  {
+    "name": "Dual Initiative (Ex)",
+    "description": "The creature gets two turns each round, one on its initiative count and another on its initiative count – 20. For example, if the monster’s initiative is 23, for its first turn it could make a full attack (and take a 5 foot step) at initiative 23, and for its second turn at initiative 3 it could take a move action and cast a spell. This allows the monster to perform two actions per round that normally take an entire round, such as using a summon monster spell. For the purposes of spells and effects that have a duration of a round or longer or trigger at the beginning of the creature’s round or the start of its turn (such as saving throws against ongoing effects or taking bleed damage), only the creature’s first turn each round counts toward such durations.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Dual-Initiative-MA-Ex-"
+  },
+  {
+    "name": "Emotion Aura (Su)",
+    "description": "Source PRG:OB\n\nA creature with this ability surrounds itself with an area of swirling, chaotic emotions.\n\nThese emotions make it difficult for spellcasters to cast spells with the emotion component. Living creatures within 30 feet must succeed at a concentration check (DC = 10 + 1/2 the HD of the creature with an emotion aura + that creature’s Charisma modifier) to cast a spell with an emotion component. Failing this check causes the spell to be lost with no effect. In addition, any spellcaster casting spells with the emotion or fear descriptor on targets inside this aura must succeed at this check or the spell fails to affect targets within the aura (although others outside the area are affected as normal).\n\nCreatures with this ability are immune to its effects and can cast spells normally.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Emotion-Aura-Su-"
+  },
+  {
+    "name": "Empyreal Lord Traits (Ex, Sp, or Su)",
+    "description": "Empyreal lords are the greatest members of the agathion, angel, archon, and azata races, and are sometimes worshiped as if they were deities. All empyreal lords are good outsiders that are, at a minimum, CR 21. In addition to having agathion, angel, archon, or azata traits, Empyreal lords have a particular suite of traits (unless otherwise noted in a creature’s entry) as summarized here.\n\n- An empyreal lord’s natural weapons, as well as any weapons he or she wields, are treated as epic and good for the purpose of overcoming damage reduction. If the empyreal lord is chaotic or lawful, these attacks also count as that alignment for the purpose of overcoming damage reduction.\n- Agathion, angel, archon, or azata energy resistances are increased to 30.\n- An empyreal lord can grant spells to its worshipers as if it were a deity. An empyreal lord’s domains are Chaos (if chaotic), Good, Law (if lawful), and two other domains relevant to its theme and interests (or three if it is neither chaotic nor lawful). Like a deity, an empyreal lord has a favored weapon.\n- Blindsense 60 feet.\n- Greater Teleport (Sp) An empyreal lord can use greater teleport at will (caster level 20th).\n- Immunity to ability damage, ability drain, charm effects, compulsion effects, death effects, energy drain, and petrification.\n- Primal Aura (Su) An aura of primeval power surrounds every empyreal lord. The effects of this aura are unique to each empyreal lord.\n- Regeneration (Ex) Only epic and evil damage, or damage from a creature of equal or greater power (such as an archdevil, deity, demon lord, or protean lord) interrupts an empyreal lord’s regeneration.\n- Seed of Life (Sp) An empyreal lord can touch a willing creature and imbue it with magical healing power. The target radiates an aura of good as if it were an outsider and gains a +2 insight bonus on all saving throws against negative energy and death effects. As a standard action, the target can release this energy, turning it inward as a heal spell upon itself or outward as a mass cure serious wounds spell on allies within 30 feet (caster level 15th). If not released, the energy dissipates harmlessly after 24 hours. The empyreal lord can use this ability 5 times per day, but only on other creatures.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Empyreal-Lord-Traits-Ex-Sp-or-Su-"
+  },
+  {
+    "name": "Entrap (Ex or Su)",
+    "description": "The creature has an ability that restricts another creature’s movement, usually with a physical attack such as ice, mud, lava, or webs. The target of an entrap attack must make a Fortitude save or become entangled for the listed duration. If a target is already entangled by this ability, a second entrap attack means the target must make a Fortitude save or become helpless for the listed duration. The save DCs are Constitution-based. A target made helpless by this ability is conscious but can take no physical actions (except attempting to break free) until the entrapping material is removed. The target can use spells with only verbal components or spell-like abilities if it can make a DC 20 concentration check. An entangled creature can make a Strength check (at the same DC as the entrap saving throw DC) as a full-round action to break free; the DC for a helpless creature is +5 Greater than the saving throw DC. Destroying the entrapping material frees the creature.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Entrap-Ex-or-Su-"
+  },
+  {
+    "name": "Expanding Blindsense",
+    "description": "[Source]\n\nThe mechanics of blindsense and blindsight have always been a bit nebulous, describing a variety of possible sources but doing little to discriminate between their effects. GMs and players interested in further detailing their characters’ enhanced senses (and distinguishing them from the real-life phenomenon of blindsight) may instead use one of the following rulesets, using the listed names in place of blindsense and blindsight (respectively) to clarify how specifically an ability works.\n\nThe senses listed before the slash (which replace blindsense) allow the creature to notice and locate creatures within range of the ability without attempting Perception checks, provided that the sense is not blocked by other effects specific to the sense. These senses bypass visual obstructions like darkness or fog. The sense after the slash (which replaces blindsight) functions in the same way, save that it is precise enough to allow the creature to ignore invisibility and concealment (even magical darkness) for targets in range (though it still cannot see ethereal creatures).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Expanding-Blindsense"
+  },
+  {
+    "name": "Fear Cone and Ray (Su)",
+    "description": "These effects usually work like the fear spell.\n\nIf a fear effect allows a saving throw, it is a Will save (DC = 10 + 1/2 the fearsome creature’s racial HD + that creature’s Charisma modifier; the exact DC is given in the creature’s descriptive text). All fear attacks are mind-affecting fear effects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Fear-Cone-Sp-and-Ray-Su"
+  },
+  {
+    "name": "Formian Traits (Ex or Su)",
+    "description": "Formians are a spacefaring race of insectlike creatures from a forest world that aggressively colonize other worlds. A formian possesses the following traits (unless otherwise noted in a creature’s entry).\n\n- Darkvision 60 feet and blindsense 30 feet.\n- Hive Mind (Ex) Formians share a telepathic bond with other members of their hive that enhances their hive mates’ perception. As long as a formian is within telepathic range of at least one hive mate, it gains a +4 racial bonus on initiative checks and Perception checks. If at least one formian disbelieves an illusion, all formians within its telepathic range are also considered to disbelieve that illusion. If one formian is aware of combatants, all other hive mates within the range of its telepathy are also aware of those combatants.\n- Resistance to sonic 10.\n- Telepathic Caster (Ex) Due to a formian’s telepathic nature, if it casts spells it does so as spell-like abilities.\n- Telepathy 60 ft.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Formian-Traits-Ex-or-Su-"
+  },
+  {
+    "name": "Greensight (Su)",
+    "description": "The monster can see through thick plant matter as though it were transparent, usually with a range of 60 feet. Leaves, vines, greenery, and undergrowth offer no concealment to the monster’s sight, though solid wood still blocks its line of sight.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Greensight-Su-"
+  },
+  {
+    "name": "Horseman Traits (Ex, Sp, or Su)",
+    "description": "A Horseman is a powerful, unique daemon that rules a major portion of Abaddon and personifies Death, Famine, Pestilence, or War. All Horsemen are evil outsiders that are, at a minimum, CR 27. Horsemen have a particular suite of traits (unless otherwise noted in a creature’s entry) as summarized here.\n\n- A Horseman can grant spells to its worshipers as if it were a deity. A Horseman’s domains are Evil and three other domains and four subdomains relevant to its theme and interests. Like a deity, a Horseman has a favored weapon.\n- A Horseman’s natural weapons, as well as any weapons it wields, are treated as epic and evil for the purpose of overcoming damage reduction.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Horseman-Traits-Ex-Sp-or-Su"
+  },
+  {
+    "name": "Mental Static Aura (Su)",
+    "description": "Source PRG:OB\n\nA creature with this ability creates a field around it that makes concentrating difficult for those without this ability. Living creatures within 30 feet must succeed at a concentration check (DC = 10 + 1/2 the HD of the creature with a mental static aura + that creature’s Charisma modifier) to cast a spell with a thought component. Failing this check causes the spell to be lost with no effect. In addition, all spellcasters must attempt this check at the start of their turns if they are concentrating on an active spell or effect.\n\nFailing it means that they cease concentrating on the spell or effect. Creatures with this ability are immune to its effects and can cast spells normally.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Mental-Static-Aura-Su-"
+  },
+  {
+    "name": "Mythic Immortality (Su)",
+    "description": "If the creature is killed, it returns to life 24 hours later, regardless of the condition of its body or the means by which it was killed. When it returns to life, it isn’t treated as if it had rested, and doesn’t regain the use of abilities that recharge with rest until it next rests. This ability doesn’t apply if it is killed by a coup de grace or critical hit performed by either a Mythic creature (or creature of even greater power) or a Non-Mythic creature wielding a weapon capable of bypassing epic damage reduction. If the creature is Mythic Rank 10, it can be killed only by a coup de grace or critical hit made with an artifact. (This ability is called “immortal” in Mythic Adventures.)",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Mythic-Immortality-MA-Su-"
+  },
+  {
+    "name": "Mythic Magic (Su)",
+    "description": "Up to three times per day, when the creature casts a spell, it can cast the Mythic version instead (as with all Mythic Spells, the creature must expend Mythic Power to cast a Mythic spell in this way).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Mythic-Magic-MA-Su-"
+  },
+  {
+    "name": "Natural Attacks",
+    "description": "Most creatures possess one or more natural attacks (attacks made without a weapon). These attacks fall into one of two categories, primary and secondary attacks. Primary attacks are made using the creature’s full base attack bonus and add the creature’s full Strength bonus on damage rolls. Secondary attacks are made using the creature’s base attack bonus –5 and add only 1/2 the creature’s Strength bonus on damage rolls. If a creature has only one natural attack, it is always made using the creature’s full base attack bonus and adds 1-1/2 times the creature’s Strength bonus on damage rolls. This increase does not apply if the creature has multiple attacks but only takes one. If a creature has only one type of attack, but has multiple attacks per round, that attack is treated as a primary attack, regardless of its type. You do not receive additional natural attacks for a high base attack bonus. Instead, you receive additional attack rolls for multiple limb and body parts capable of making the attack (as noted by the race or ability that grants the attacks).\n\nTable: Natural Attacks by Size lists some of the most common types of natural attacks and their classifications.\n\nNatural Attack | \r\nBase Damage by Size* | \r\nDamage Type | \r\nAttack type | \r\n\n\r\n\r\nFine | \r\nDim. | \r\nTiny | \r\nSmall | \r\nMedium | \r\nLarge | \r\nHuge | \r\nGarg. | \r\nCol. | \r\n\n\r\n\r\n\r\n\r\nBite | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\n4d6 | \r\nB, P, and S | \r\nPrimary | \r\n\n\r\n\r\nClaw | \r\n– | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\nB and S | \r\nPrimary | \r\n\n\r\n\r\nGore | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\n4d6 | \r\nP | \r\nPrimary | \r\n\n\r\n\r\nHoof, Tentacle, Wing | \r\n– | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\nB | \r\nSecondary | \r\n\n\r\n\r\nPincers, Tail Slap | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\n4d6 | \r\nB | \r\nSecondary | \r\n\n\r\n\r\nSlam | \r\n– | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\nB | \r\nPrimary | \r\n\n\r\n\r\nSting | \r\n– | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\nP | \r\nPrimary | \r\n\n\r\n\r\nTalons | \r\n– | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\nS | \r\nPrimary | \r\n\n\r\n\r\nOther | \r\n– | \r\n1 | \r\n1d2 | \r\n1d3 | \r\n1d4 | \r\n1d6 | \r\n1d8 | \r\n2d6 | \r\n2d8 | \r\nB, P, or S | \r\nSecondary |\n\nIndividual creatures vary from this value as appropriate.\n\nSome creatures treat one or more of their attacks differently, such as Dragons, which always receive 1-1/2 times their Strength bonus on damage rolls with their bite attack. These exceptions are noted in the creature’s description.\n\nCreatures with natural attacks and attacks made with weapons can use both as part of a full attack action (although often a creature must forgo one natural attack for each weapon clutched in that limb, be it a claw, tentacle, or slam). Such creatures attack with their weapons normally but treat all of their available natural attacks as secondary attacks during that attack, regardless of the attack’s original type.\n\nSome creatures do not have natural attacks. These creatures can make unarmed strikes just like humans do. See Table: Natural Attacks by Size for typical damage values for natural attacks by creature size.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Natural-Attacks"
+  },
+  {
+    "name": "Plantbringer (Su)",
+    "description": "All plants within a 1-mile radius of the creature grow at double their normal rate and don’t suffer from any diseases or maladies. Allied plant creatures within 30 feet of the creature gain fast healing equal to the creature’s Mythic Rank. If the creature uses plant shape or wild shape to take the form of a plant, it gains this fast healing in plant form.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Plantbringer-MA-Su-"
+  },
+  {
+    "name": "Poisonous Blood (Ex)",
+    "description": "Any creature that confirms a critical hit against the monster with a piercing or slashing melee weapon is sprayed with poison. (Melee weapons with reach don’t endanger their users in this way.) The type of poison depends on the monster. Unless otherwise stated, this poison uses the poison’s normal DC, though some monsters might have a poison DC that’s Constitution-based.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Poisonous-Blood-Ex-"
+  },
+  {
+    "name": "Psychic Magic (Sp)",
+    "description": "Source PRG:OB\n\nA creature with this ability can use the power of its mind to cast certain spells. Each spell cast using psychic magic consumes an amount of psychic energy. The creature has a maximum amount of psychic energy (PE) per day that refreshes after a night’s rest. A creature with this ability can cast any of the spells listed in this entry as long as it has enough psychic energy remaining to pay the spell’s PE cost. The DC for any of these spells is equal to 10 + the amount of psychic energy used to cast the spell + the creature’s Charisma or Intelligence modifier (whichever is higher). Creatures that gain access to undercast spells via this ability can cast an undercast version of the spell by spending 1 PE fewer for each level lower that the spell is cast. A psychic magic spell with a PE cost of 0 can be cast any number of times, and can be cast even if the creature has 0 PE remaining. The psychic magic granted by this ability has the same thought and emotion components as psychic spells. The monster can apply metamagic feats to these spells by spending an amount of additional PE equal to the level increase of the metamagic feat and by increasing the casting time as normal for spontaneously casting a metamagic spell. Because this ability grants psychic spellcasting, it also allows the creature to use occult skill unlocks.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Psychic-Magic-Sp-"
+  },
+  {
+    "name": "Psychic Resilience (Ex)",
+    "description": "Creatures with this ability are resistant to the effects of many psychic spells. They gain a +4 bonus on saving throws against all psychic spells.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Psychic-Resilience-Ex-"
+  },
+  {
+    "name": "Qlippoth Lord Traits (Ex, Sp, or Su)",
+    "description": "A qlippoth lord is a powerful, unique qlippoth that once ruled a region of the Abyss but has been forced to retreat to forgotten corners of reality deep in the Abyss. At the dawn of creation, qlippoth lords were powerful creatures, perhaps even on par with deities, but today they have dwindled to a pale shadow of that power. Still, they remain potent dangers to mortal life in the rare instances when they are encountered. All qlippoth lords are chaotic evil qlippoth in the range of CR 21 to CR 25. Qlippoth lords have a particular suite of traits (unless otherwise noted in a creature’s entry), as summarized here.\n\n- A qlippoth lord can grant spells to its worshipers as if it were a deity. A qlippoth lord’s domains are Chaotic and Evil, plus two other domains and four subdomains relevant to its theme and interests. Like a deity, a qlippoth lord has a favored weapon.\n- A qlippoth lord’s natural weapons, as well as any weapons it wields, are treated as chaotic, epic, and evil for the purpose of overcoming damage reduction.\n- Horrific Appearance (Su) This ability functions similarly to the typical qlippoth ability, save that a qlippoth lord’s horrific appearance creates physical effects and changes in its victims. Despite these physical effects, a qlippoth lord’s horrific appearance remains a mind-affecting effect.\n- Immunity to cold, death effects, mind-affecting effects, and poison.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Qlippoth-Lord-Traits-Ex-Sp-or-Su"
+  },
+  {
+    "name": "Smother (Ex)",
+    "description": "If the creature’s opponent is holding its breath, the creature can reduce the time until the target has to attempt suffocation checks. As a free action, the creature can attempt a grapple combat maneuver against the opponent. If it succeeds, the opponent reduces the remaining duration it can hold its breath by 1d6 rounds.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Smother-Ex-"
+  },
+  {
+    "name": "Spell-Like Abilities (Sp)",
+    "description": "Spell-like abilities are magical and work just like spells (though they are not spells and so have no verbal, somatic, focus, or material components). They go away in an antimagic field and are subject to spell resistance if the spell the ability is based on would be subject to spell resistance.\n\nA spell-like ability usually has a limit on how often it can be used. A constant spell-like ability or one that can be used at will has no use limit; unless otherwise stated, a creature can only use a constant spell-like ability on itself. Reactivating a constant spell-like ability is a swift action. Using all other spell-like abilities is a standard action unless noted otherwise, and doing so provokes attacks of opportunity. It is possible to make a concentration check to use a spell-like ability defensively and avoid provoking an attack of opportunity, just as when casting a spell. A spell-like ability can be disrupted just as a spell can be. Spell-like abilities cannot be used to counterspell, nor can they be counterspelled.\n\nFor creatures with spell-like abilities, a designated caster level defines how difficult it is to dispel their spell-like effects and to define any level-dependent variables (such as range and duration) the abilities might have. The creature’s caster level never affects which spell-like abilities the creature has; sometimes the given caster level is lower than the level a spellcasting character would need to cast the spell of the same name. If no caster level is specified, the caster level is equal to the creature’s Hit Dice. The saving throw (if any) against a spell-like ability is 10 + the level of the spell the ability resembles or duplicates + the creature’s Charisma modifier.\n\nSome spell-like abilities duplicate spells that work differently when cast by characters of different classes. A monster’s spell-like abilities are presumed to be the sorcerer/wizard versions. If the spell in question is not a sorcerer/wizard spell, then default to cleric, druid, bard, paladin, and ranger, in that order.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Spell-Like-Abilities-Sp-"
+  },
+  {
+    "name": "Spells/Spellcasting",
+    "description": "The creature is able to cast spells like a member of a spellcasting class. The creature counts as a member of that class for the purpose of any effect or ability relating to casting spells as that class. For example, it can use spell completion and spell trigger items usable by that class or use magic items that affect that class’s spellcasting (such as incense of meditation or a pearl of power). If the creature has any other abilities relating to that class (such as cleric domains or a sorcerer bloodline), this is explained in its entry. If the creature gains levels in that spellcasting class, these abilities stack (for example, a spirit naga who gains 3 sorcerer levels casts spells as a 10th-level sorcerer). Some creatures may have unusual abilities unavailable to spellcasters of that class (such as a spirit naga’s ability to learn cleric spells with her sorcerer spells known).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Spells-Spellcasting"
+  },
+  {
+    "name": "Summon (Sp)",
+    "description": "A creature with the summon ability can summon other specific creatures of its kind much as though casting a summon monster spell, but it usually has only a limited chance of success (as specified in the creature’s entry). Roll d%: On a failure, no creature answers the summons. Summoned creatures automatically return whence they came after 1 hour. A creature summoned in this way cannot use any spells or spell-like abilities that require material components costing more than 1 gp unless those components are supplied, nor can it use its own summon ability for 1 hour. An appropriate spell level is given for each summoning ability for purposes of Will saves, caster level checks, and concentration checks. No experience points are awarded for defeating summoned monsters.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Summon-Sp-"
+  },
+  {
+    "name": "Thoughtsense (Su)",
+    "description": "Source PRG:OB\n\nCreatures with this ability automatically detect and locate conscious creatures within the specified range (usually 60 feet). This ability functions similarly to blindsight. Nondetection, mind blank, and similar effects can block thoughtsense.\n\nThoughtsense can distinguish between sentient (Intelligence 3 or greater) and non-sentient (Intelligence 1–2) creatures, but otherwise provides no information about the creatures it detects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Thoughtsense-Su-"
+  },
+  {
+    "name": "Unnatural Aura (Su)",
+    "description": "Animals do not willingly approach the creature unless the animal’s master makes a DC 25 Handle Animal, Ride, or wild empathy check.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Unnatural-Aura-Su-"
+  },
+  {
+    "name": "Vulnerabilities (Ex or Su)",
+    "description": "A creature with vulnerabilities takes half again as much damage (+50%) from a specific energy type, regardless of whether a saving throw is allowed or if the save is a success or failure. Creatures with a vulnerability that is not an energy type instead take a –4 penalty on saves against spells and effects that cause or use the listed vulnerability (such as spells with the light descriptor). Some creatures might suffer additional effects, as noted in their descriptions.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Vulnerabilities-Ex-or-Su-"
+  },
+  {
+    "name": "Water Dependency (Ex)",
+    "description": "A creature with this special ability can survive out of water for 1 minute per point of Constitution. Beyond this limit, this creature runs the risk of suffocation, as if it were drowning.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Water-Dependency-Ex-"
+  },
+  {
+    "name": "Ability Damage and Drain (Ex or Su)",
+    "description": "Some attacks or special abilities cause ability damage or drain, reducing the designated ability score by the listed amount. Ability damage can be healed naturally. Ability drain is permanent and can only be restored through magic.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/universal-monster-rules/#TOC-Ability-Damage-and-Drain-Ex-or-Su-"
+  },
+  {
+    "name": "Envisaging (Su)",
+    "description": "Aeons communicate wordlessly, almost incomprehensibly. Caring little for the wants and desires of other creatures, they have no need to engage in exchanges of dialogue. Instead, aeons mentally scan beings for their thoughts and intentions, and then retaliate with flashes of psychic projections that emit a single concept in response to whatever the other being was thinking. The flash is usually a combination of a visual and aural stimulation, which displays how the aeon perceives future events might work out. For instance, an aeon seeking to raze a city communicates this concept to non-aeons by sending them a vivid image of the city crumbling to ash. An aeon’s envisaging functions as a non-verbal form of telepathy. Aeons cannot read the thoughts of any creature immune to mind-affecting effects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#aeon_subtype (Aeon Subtype)"
+  },
+  {
+    "name": "Extension of All (Ex)",
+    "description": "Through an aeon’s connection to the multiverse, it gains access to strange and abstruse knowledge that filters through all existence. Much of the knowledge is timeless, comprised of events long past, present, and potentially even those yet to come. Aeons gain a racial bonus equal to half their racial Hit Dice on all Knowledge skill checks. This same connection also binds them to other aeons. As a result, they can communicate with each other freely, over great distances as if using telepathy. This ability also works across planes, albeit less effectively, allowing the communication of vague impressions or feelings, not specific details or sights. Due to the vast scope of the aeon race’s multiplanar concerns, though, even the most dire reports of a single aeon rarely inspire dramatic or immediate action.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#aeon_subtype (Aeon Subtype)"
+  },
+  {
+    "name": "Void form (Su)",
+    "description": "Though aeons aren’t incorporeal , their forms are only a semi-tangible manifestation of something greater. An aeon’s void form grants it a deflection bonus equal to 1/4 its Hit Dice (rounded down).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#aeon_subtype (Aeon Subtype)"
+  },
+  {
+    "name": "Speak with Animals (Su)",
+    "description": "This ability works like speak with Animals (caster level equal to the agathion’s Hit Dice): but is a free action and does not require sound.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#agathion_subtype (Agathion Subtype)"
+  },
+  {
+    "name": "Truespeech (Su)",
+    "description": "All agathions can speak with any creature that has a language, as though using a tongues spell (caster level equal to angel’s Hit Dice). This ability is always active.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#agathion_subtype (Agathion Subtype)"
+  },
+  {
+    "name": "Protective Aura (Su)",
+    "description": "Against attacks made or effects created by evil creatures, this ability provides a +4 deflection bonus to AC and a +4 resistance bonus on saving throws to anyone within 20 feet of the angel. Otherwise, it functions as a magic circle against evil effect and a lesser globe of invulnerability, both with a radius of 20 feet (caster level equals angel’s HD). The defensive benefits from the circle are not included in an angel’s statistics block.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#angel_subtype (Angel Subtype)"
+  },
+  {
+    "name": "Aura of Menace (Su)",
+    "description": "A righteous aura surrounds archons that fight or get angry. Any hostile creature within a 20-foot radius of an archon must succeed on a Will save to resist its effects. The save DC varies with the type of archon, is Charisma-based, and includes a +2 racial bonus. Those who fail take a –2 penalty on attacks, AC, and saves for 24 hours or until they successfully hit the archon that generated the aura. A creature that has resisted or broken the effect cannot be affected again by the same archon’s aura for 24 hours.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#archon_subtype (Archon Subtype)"
+  },
+  {
+    "name": "Teleport (Sp)",
+    "description": "Archons can use greater teleport at will, as the spell (caster level 14th), except that the creature can transport only itself and up to 50 pounds of carried objects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#archon_subtype (Archon Subtype)"
+  },
+  {
+    "name": "Elusive Aura (Su)",
+    "description": "Asuras exist within reality but apart from it. All but the least of asuras exude an aura that affects all creatures within the area as if by a nondetection spell. The size of the aura is proportional to the asura’s power. The caster level check to attempt divination on creatures within the aura is 15 + the spell-like ability caster level of the asura creating the aura.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Asura-Subtype (Asura Subtype)"
+  },
+  {
+    "name": "Automaton Core (Ex)",
+    "description": "All automatons are powered by a planar core infused with life energy. A destroyed automaton leaves behind an automaton core, which can be harvested with a successful Spellcraft check (see above).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Automaton-Subtype (Automaton Subtype)"
+  },
+  {
+    "name": "Intelligent Construct (Ex)",
+    "description": "Automatons are intelligent constructs and can take class levels, can gain feats, and can gain class skills and additional skill points. An automaton gains a number of skill points equal to 4 + its Intelligence modifier (minimum 1) per Hit Die. The following are class skills for automatons: Climb, Craft, Diplomacy, Fly, Intimidate, Knowledge (all), Perception, Sense Motive, Spellcraft, Stealth, and Use Magic Device.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Automaton-Subtype (Automaton Subtype)"
+  },
+  {
+    "name": "Vulnerable Mind (Ex)",
+    "description": "Automatons are not immune to mind-affecting effects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Automaton-Subtype (Automaton Subtype)"
+  },
+  {
+    "name": "Ruinous (Su)",
+    "description": "A behemoth’s natural attacks penetrate damage reduction as if they were epic and magic, and ignore up to 20 points of hardness on objects struck. As a swift action, whenever it strikes a creature or object with a spell effect in place, it can attempt to dispel one randomly determined spell effect on that creature as if with a greater dispel magic (CL 20th).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Behemoth-Subtype (Behemoth Subtype)"
+  },
+  {
+    "name": "Vulnerable to Miracles and Wishes (Su)",
+    "description": "A spell effect created by a miracle or wish spell is particularly effective against a behemoth. A spellcaster gains a +6 bonus on its caster level check to penetrate a behemoth’s SR with a miracle or wish spell, and the behemoth suffers a –6 penalty on saves against these spells. A miracle or a wish spell can negate a behemoth’s regeneration, but only for 1d4 rounds per casting.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Behemoth-Subtype (Behemoth Subtype)"
+  },
+  {
+    "name": "Charged (Ex)",
+    "description": "Equipped with a static generator, a clockwork with this special ability deals an additional 1d6 points of electricity damage with all natural attacks and melee weapons it has. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Efficient Winding (Ex)",
+    "description": "Built for long missions, a clockwork with this special ability can function for 2 days per Hit Die each time it’s wound. If the creature’s CR is 11 or higher, it can function for 3 days per Hit Die each time it is wound. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Embedded Ioun Stone (Ex)",
+    "description": "As a full-round action, an ioun stone can be embedded in (or removed from) a slot in the clockwork creature (usually on its forehead). It is possible to embed or remove an ioun stone only if the clockwork is helpless, pinned, or willing. The clockwork gains the benefit of the ioun stone, including its resonant power. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Grind (Ex)",
+    "description": "A clockwork with this special attack deals additional slashing damage when it makes a successful grapple combat maneuver check because of many twisting gears and churning pistons in its body. This additional damage is equal to 1d4 points (1d6 if Large, 1d8 if Huge, 2d6 if Gargantuan, or 3d6 if Colossal) plus 1-1/2 the creature’s Strength bonus. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Integrated Firearm (Ex)",
+    "description": "One of the clockwork’s arms ends in a firearm. The firearm generally functions as a pistol or musket intended for a creature of the clockwork’s size, but nearly any firearm of suitable size is possible. The clockwork is considered proficient with the weapon. The clockwork can reload an integrated one-handed firearm as a swift action and an integrated two-handed firearm as a move action. As a standard action, the clockwork can remove the broken condition from an integrated firearm, provided that the condition resulted from a misfire. A clockwork usually has 10 rounds of ammunition and gunpowder stored within a reloading mechanism. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Proficient (Ex)",
+    "description": "A clockwork with this special ability is proficient with all simple and martial weapons. The clockwork must have humanlike hands in order to gain this ability. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Repair Clockwork (Ex)",
+    "description": "Clockworks with this special ability are adept at repairing other clockwork constructs. As a standard action that does not provoke an attack of opportunity, the clockwork can repair damage done to either itself or an adjacent clockwork creature, restoring 1d10 hit points to the target. If the repairing creature’s CR is 11 or higher, the amount of hit points restored increases to 2d10. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Self-Destruction (Ex)",
+    "description": "When the hit points of a creature with this special ability are reduced to 10% of its total or less but are still above 0, the creature self-destructs on its next turn, bursting in an explosion of metal scraps and steam in a 20-foot-radius burst. The damage dealt is equal to 1d6 points for each Hit Die above 5 the construct has (clockworks with 5 or fewer Hit Dice cannot gain this ability). Half of this damage is fire damage and half is slashing damage. A target that succeeds at a Reflex save (DC = 10 + half the clockwork’s Hit Dice + the creature’s Constitution modifier [usually 0]) takes half damage. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Standby (Ex)",
+    "description": "A clockwork creature with this special ability can place itself on standby as a standard action. While on standby, the clockwork creature cannot move or take any actions. It remains aware of its surroundings but takes a –4 penalty on Perception checks. Time spent on standby does not count against the clockwork’s wind-down duration. The clockwork can exit standby as a swift action. If it does so to initiate combat, it gains a +4 racial bonus on its Initiative check. Source PAP123",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Tough Alloys (Ex)",
+    "description": "The clockwork gains Toughness as a bonus feat.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Selective Antimagic Aura (Su)",
+    "description": "A colossus exudes a constant antimagic field, as the spell, with a radius equal to its reach. Typically, this field ignores specified schools of magic or spell descriptors. A colossus’s own spell-like abilities and supernatural abilities are not affected by this aura.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Alternate Form (Ex)",
+    "description": "Colossi have the ability to transform themselves into some other shape. This transformation is non-magical, and is not revealed by true seeing or similar magic.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Mythic Quickening (Sp)",
+    "description": "As a swift action, a colossus can expend one use of Mythic Power to cast or activate one of its spell-like abilities as a free action.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Pinning Stomp (Ex)",
+    "description": "When a colossus is in its normal form, as a swift action it can make a single melee attack at its highest base attack against a target three or more size categories smaller than the colossus. This attack deals an amount of damage equal to twice that of its slam attack plus 1-1/2 times the colossus’s Strength bonus. If the colossus hits with this attack, it can attempt a grapple check as a free action. This grapple doesn’t provoke attacks of opportunity. If the grapple is successful, the target is pinned and takes an amount of damage equal to that of the colossus’s slam attack each round at the start of the colossus’s turn until either the pinned creature frees itself or the colossus moves out of the pinned creature’s space. The colossus doesn’t need to attempt grapple checks to continue the pin, nor can it attempt a check to move, further damage, or tie up the grappled creature. A colossus can at most two creatures pinned with this attack at one time.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Mythic Creation (Ex)",
+    "description": "A colossus can be created only by a creator with a Mythic Tier or rank equal to or greater than that of the colossus it is attempting to create.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Mythic Resilience (Ex)",
+    "description": "A colossus can expend one use of Mythic Power as swift action to double its damage reduction for 1 round.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Faith-Stealing Strike (Su)",
+    "description": "When a demodand’s natural attack or melee weapon damages a creature capable of casting divine spells, that creature must make a Will saving throw or be unable to cast any divine spells for 1 round. Once a creature makes this save, it is immune to further faith-stealing strikes from that particular demodand for 24 hours. The save DC is Charisma-based.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Demodand-Subtype (Demodand Subtype)"
+  },
+  {
+    "name": "Heretical Soul (Ex)",
+    "description": "All demodands gain a +4 bonus on saving throws against divine spells. In addition, any attempts to scry on a demodand using divine magic automatically fail. The caster can see the scryed area normally, but the demodand simply does not appear.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Demodand-Subtype (Demodand Subtype)"
+  },
+  {
+    "name": "Hibernation (Ex)",
+    "description": "Godspawn can sleep for years, decades, or even centuries and do not need to eat or breathe during these periods of dormancy. If a godspawn is forced into an environment where it cannot breathe and would suffocate, it goes into hibernation until conditions are right for it to reawaken. While in hibernation, a godspawn’s damage reduction improves to 50/epic and it gains immunity to any spell or spell-like ability that allows spell resistance as well as all divination effects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Godspawn-Subtype (Godspawn Subtype)"
+  },
+  {
+    "name": "Unstoppable Force (Ex)",
+    "description": "A godspawn can always charge, even if its movement is impeded or its path is blocked by another creature. It receives a +20 racial bonus on combat maneuver checks to overrun and Strength checks to break or destroy objects, and can make one such check as a free action as part of a charge. In addition, the natural weapons of a godspawn ignore all forms of damage reduction and hardness.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Godspawn-Subtype (Godspawn Subtype)"
+  },
+  {
+    "name": "Immortality (Ex)",
+    "description": "A Great Old One does not need to eat, drink, or breathe, nor does it age. A Great Old One that is slain does not truly die—rather, it is forced into an extended period of dormancy that can last years, centuries, or longer. Exact details of this vary and are described in individual creature entries. Methods to permanently slay a Great Old One might exist, but such methods have yet to be learned by mortals. Immunity to ability damage, ability drain, aging, cold, death effects, disease, energy drain, mind-affecting effects, paralysis, and petrification.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Great-Old-One-Subtype (Great Old One Subtype)"
+  },
+  {
+    "name": "Insanity (Ex)",
+    "description": "Any creature that attempts to interact directly with a Great Old One’s thoughts (such as via detect thoughts or telepathy) must succeed at a Will save or be driven permanently insane. The save DC is equal to 10 + 1/2 the Great Old One’s Hit Dice + the Great Old One’s Charisma modifier. This duplicates the effect of the insanity spell, or the insanity rules (in which case the save DC is also the ongoing insanity DC). A Great Old One using its telepathy to communicate doesn’t activate this ability unless it spends a standard action to focus its mind on one opponent. This is a mind-affecting effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Great-Old-One-Subtype (Great Old One Subtype)"
+  },
+  {
+    "name": "Mythic (Su)",
+    "description": "A Great Old One has Mythic Power (10/day, Surge +1d12) and counts as a 10th-rank Mythic creature. A Great Old One can use any of its spell-like abilities as the Mythic versions of those spells (if a Mythic version of that spell exists), expending Mythic Power as normal. It can also expend Mythic Power to use the augmented versions of these spell-like abilities.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Great-Old-One-Subtype (Great Old One Subtype)"
+  },
+  {
+    "name": "Otherworldly Insight (Ex)",
+    "description": "All Great Old Ones gain a +10 insight bonus on Initiative checks and to AC.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Great-Old-One-Subtype (Great Old One Subtype)"
+  },
+  {
+    "name": "Unspeakable Presence (Su)",
+    "description": "A Great Old One’s aura inflicts intense mental anguish and torment upon all creatures within 300 feet who can see and hear the Great Old One. The exact effects caused by a Great Old One’s unspeakable presence vary by type. A successful Will save (DC 10 + 1/2 the Great Old One’s Hit Dice + the Great Old One’s Charisma modifier) reduces or negates the effect. This is a mind-affecting effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Great-Old-One-Subtype (Great Old One Subtype)"
+  },
+  {
+    "name": "Always Armed (Su)",
+    "description": "Heralds can summon their signature weapon as a standard action. If a herald doesn’t have a signature weapon, it can summon any non-magical weapon as a standard action (including adamantine, etc.); the weapon disappears if it leaves the herald’s grasp.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Herald-Subtype (Herald Subtype)"
+  },
+  {
+    "name": "Emissary (Ex)",
+    "description": "Heralds can always be summoned by the faithful using greater planar ally or gate, regardless of limitations of that spell, even if it’s not an outsider.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Herald-Subtype (Herald Subtype)"
+  },
+  {
+    "name": "Corrosive Blood (Ex)",
+    "description": "A hive creature’s blood is highly caustic. Every time the hive creature is damaged by a piercing or slashing weapon, the attacking creature takes acid damage according to the table below (or double damage if the attack is a critical hit). Using a reach weapon does not endanger the attacker in this way. If the hive creature has the swallow whole ability, it adds this damage to its swallow whole damage.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Hive-Subtype (Hive Subtype)"
+  },
+  {
+    "name": "Heat Adaptability (Ex)",
+    "description": "Hive creatures are considered to always be under the effect of endure elements with regard to hot climates.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Hive-Subtype (Hive Subtype)"
+  },
+  {
+    "name": "Hive Mind (Ex)",
+    "description": "Hive creatures have no language of their own, instead communicating simple concepts via pheromone discharge and body language that other creatures with the hive subtype understand. This ability functions within line of sight. If one hive creature is able to act in the surprise round of combat, all other hive creatures in line of sight can also act, and a hive creature isn’t flanked unless all hive creatures within line of sight are flanked.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Hive-Subtype (Hive Subtype)"
+  },
+  {
+    "name": "Constructed (Ex)",
+    "description": "Although inevitables are living outsiders , their bodies are constructed of physical components, and in many ways they function as constructs. For the purposes of effects targeting creatures by type (such as a ranger’s favored enemy and bane weapons), inevitables count as both outsiders and constructs. They are immune to death effects, disease, mind-affecting effects, necromancy effects, paralysis, poison, sleep, stun, and any effect that requires a Fortitude save (unless the effect also works on objects, or is harmless). Inevitables are not subject to nonlethal damage, ability damage, ability drain, fatigue, exhaustion, or energy drain. They are not at risk of death from massive damage. They have bonus hit points as constructs of their size.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Inevitable-Subtype (Inevitable Subtype)"
+  },
+  {
+    "name": "Hurl Foe (Ex)",
+    "description": "When a kaiju damages a Huge or smaller foe with one of its natural attacks, it can try to hurl the foe as part of that attack by attempting a combat maneuver check. On a successful check, the foe is knocked back 10 feet in a direction of the kaiju’s choice and falls prone. The distance the foe is hurled increases by 10 feet for every 5 points by which the kaiju’s check exceeds the foe’s CMD. If an obstacle stops the hurled creature before it travels the whole distance, the hurled foe and the obstacle struck each take 1d6 points of damage per 10 feet of distance remaining and the foe is knocked prone in the space adjacent to the obstacle.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kaiju-Subtype (Kaiju Subtype)"
+  },
+  {
+    "name": "Massive (Ex)",
+    "description": "Because kaiju are so massive, uneven ground and other terrain features that form difficult terrain generally pose no significant hindrance to a kaiju’s movement, though areas of forest or settlements are considered difficult terrain to a kaiju. A Huge or smaller creature can move through any square occupied by a kaiju, or vice-versa. A kaiju can make attacks of opportunity only against foes that are Huge or larger, and can be flanked only by Huge or larger foes. A kaiju gains a bonus for being on higher ground only if its entire space is on higher ground than that of its target. It’s possible for a Huge or smaller creature to climb a kaiju—this generally requires a successful DC 30 check, and unlike the normal rules about kaiju and attacks of opportunity, a Small or larger creature that climbs on a kaiju’s body provokes an attack of opportunity from the monster.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kaiju-Subtype (Kaiju Subtype)"
+  },
+  {
+    "name": "Recovery (Ex)",
+    "description": "Whenever a kaiju fails a saving throw against any mind-affecting, paralysis, petrification, polymorph, or immobilizing effect (including binding and temporal stasis but not including imprisonment), it can attempt a new saving throw at the end of its turn to remove the effect. Doing so takes no action. A kaiju can attempt a new save to end the effect as often as it wishes, but can attempt to remove only one such effect per round. Once per year, if a kaiju takes an amount of damage that would normally kill it by reducing its hit points to a negative amount equal to its Constitution score, the damage instead heals the kaiju of twice the amount of damage—but this healing leaves the kaiju disoriented and demoralized. At this point, the creature becomes nauseated and seeks only to return to its lair. Any amount of damage dealt to it by an external source before it reaches its lair, though, immediately negates the nauseated effect and allows the kaiju to end its retreat and attack.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kaiju-Subtype (Kaiju Subtype)"
+  },
+  {
+    "name": "Merge with Ward (Su)",
+    "description": "As a standard action, a kami can merge its body and mind with its ward. When merged, the kami can observe the surrounding region with its senses as if it were using its own body, as well as via any senses its ward might have. It has no control over its ward, nor can it communicate or otherwise take any action other than to emerge from its ward as a standard action. A kami must be adjacent to its ward to merge with or emerge from it. If its ward is a creature, plant, or object, the kami can emerge mounted on the creature provided the kami’s body is at least one size category smaller than the creature. If its ward is a location, the kami may emerge at any point within that location.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kami-Subtype (Kami Subtype)"
+  },
+  {
+    "name": "Ward (Su)",
+    "description": "A kami has a specific ward—a creature with a 2 or lower Intelligence (usually an animal or vermin), a plant (not a plant creature), an object, or a location. The type of ward is listed in parentheses in the kami’s stat block. Several of a kami’s abilities function only when it is either merged with its ward or within 120 feet of it. If a kami’s ward is portable and travels with the kami to another plane, the kami does not gain the extraplanar subtype on that other plane as long as its ward remains within 120 feet. If a ward is destroyed while a kami is merged with it, the kami dies (no save). If a ward is destroyed while a kami is not merged with it, the kami loses its merge with ward ability and its fast healing, and becomes permanently sickened.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kami-Subtype (Kami Subtype)"
+  },
+  {
+    "name": "Unnerving Gaze (Su)",
+    "description": "All kytons have a gaze attack that manipulates the perceptions of those who look upon them. An unnerving gaze has a range of 30 feet, and can be negated by a Will save—the exact effects caused by a particular kyton’s unnerving gaze depend on the type of kyton. All kytons are immune to the unnerving gazes of other kytons. Unnerving gaze is always a mind-affecting fear effect. The save DC is Charisma-based.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kyton-Subtype (Kyton Subtype)"
+  },
+  {
+    "name": "Plantspeech (Ex)",
+    "description": "All leshys can speak with plants as if subject to a continual speak with plants spell, but only with species they are related to.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Leshy-Subtype (Leshy Subtype)"
+  },
+  {
+    "name": "Verdant Burst (Su)",
+    "description": "When slain, a leshy explodes in a burst of fertile energies. All plant creatures within 30 feet of a slain leshy heal 1d8 points of damage plus 1 point per HD of the slain leshy, and plant life of the same type as the leshy itself quickly infests the area. If the terrain can support this type of plant, the undergrowth is dense enough to make the region into difficult terrain for 24 hours, after which the plant life diminishes to a normal level; otherwise, the plant life has no significant effect on movement and withers and dies within an hour.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Leshy-Subtype (Leshy Subtype)"
+  },
+  {
+    "name": "Death Gasp (Su)",
+    "description": "A mortic that holds her breath suspends the majority of her living processes. While holding her breath, a mortic is immune to ability drain, energy drain, and sleep effects. A mortic who holds her breath is also immune to bleed effects, disease, and poison; any such effects are suspended for as long as the mortic holds her breath, although this doesn’t cure any damage that the bleed effect, disease, or poison has already done. A mortic can hold her breath for a number of rounds equal to 4 times her Constitution score.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Mortic-Subtype (Mortic Subtype)"
+  },
+  {
+    "name": "Unliving Nature (Ex)",
+    "description": "Although a mortic is a living creature, she is treated both as undead and as her normal type and subtype for the purposes of spells and effects (for example, she can be detected with detect undead and rendered immobile by either halt undead or hold person). A mortic never takes a penalty on Disguise checks to disguise herself as an undead creature. Mortics gain a +4 racial bonus on saving throws against mind-affecting effects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Mortic-Subtype (Mortic Subtype)"
+  },
+  {
+    "name": "Vulnerable to Consecration (Ex)",
+    "description": "A mortic is staggered within the area of a consecrate effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Mortic-Subtype (Mortic Subtype)"
+  },
+  {
+    "name": "Desecrating Aura (Su)",
+    "description": "All nightshades have a 30-foot- radius emanation equivalent to a desecrate spell centered on a shrine of evil power. Undead within this radius (including the nightshade): gain a +2 profane bonus on attack and damage rolls and saving throws, as well as +2 hit points per die, and the save DC of channeled negative energy is increased by +6 (these adjustments are included for the nightshades in their entries). This aura can be negated by dispel evil, but a nightshade can reactivate it on its turn as a free action. A desecrating aura suppresses and is suppressed by consecrate or hallow; both effects are negated within any overlapping area of effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Nightshade-Subtype (Nightshade Subtype)"
+  },
+  {
+    "name": "Darksense (Ex)",
+    "description": "Nightshades gain true seeing in dim light and darkness. Regardless of light conditions, they can detect living creatures and their health within 60 feet, as blindsense with deathwatch continuously active. Mind blank and nondetection prevent the latter effect but not the nightshade’s true seeing.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Nightshade-Subtype (Nightshade Subtype)"
+  },
+  {
+    "name": "Light Aversion (Ex)",
+    "description": "A nightshade in bright light becomes sickened—the penalties from this condition are doubled when the nightshade is in natural sunlight.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Nightshade-Subtype (Nightshade Subtype)"
+  },
+  {
+    "name": "Freedom of Movement (Su)",
+    "description": "A protean has continuous freedom of movement, as per the spell.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Protean-Subtype (Protean Subtype)"
+  },
+  {
+    "name": "Amorphous Anatomy (Ex)",
+    "description": "A protean’s vital organs shift and change shape and position constantly. This grants it a 50% chance to ignore additional damage caused by critical hits and sneak attacks, and grants it immunity to polymorph effects (unless the protean is a willing target). A protean automatically recovers from physical blindness or deafness after 1 round by growing new sensory organs to replace those that were compromised.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Protean-Subtype (Protean Subtype)"
+  },
+  {
+    "name": "Spirit Touch (Su)",
+    "description": "A psychopomp’s natural weapons, as well as any weapon it wields, are treated as though they had the ghost touch weapon special ability.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Psychopomp-Subtype (Psychopomp Subtype)"
+  },
+  {
+    "name": "Spiritsense (Su)",
+    "description": "A psychopomp notices, locates, and can distinguish between living and undead creatures within 60 feet, just as if it possessed the blindsight ability.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Psychopomp-Subtype (Psychopomp Subtype)"
+  },
+  {
+    "name": "Horrific Appearance (Su)",
+    "description": "All qlippoth have such horrific and mind-rending shapes that those who gaze upon them suffer all manner of ill effects. A qlippoth can present itself as a standard action to assault the senses of all living creatures within 30 feet. The exact effects caused by a qlippoth’s horrific appearance vary by the type of qlippoth. A successful Will save (DC 10 + 1/2 the qlippoth’s Hit Dice + the qlippoth’s Charisma modifier): reduces or negates the effect. This ability is a mind-affecting gaze attack.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Qlippoth-Subtype (Qlippoth Subtype)"
+  },
+  {
+    "name": "Detect Thoughts (Su)",
+    "description": "A rakshasa can detect thoughts as per the spell of the same name. This effect functions at CL 18th. A rakshasa can suppress or resume this ability as a free action. When a rakshasa uses this ability, it always functions as if it had spent 3 rounds concentrating and thus gains the maximum amount of information possible. The Will save DC to resist this effect is equal to 10 + 1/2 the rakshasa’s HD + the rakshasa’s Charisma modifier.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Rakshasa-Subtype (Rakshasa Subtype)"
+  },
+  {
+    "name": "Enhanced Defenses (Ex)",
+    "description": "All rakshasas have DR that can be penetrated by good and piercing weapons only. The amount of damage reduction varies according to the specific rakshasa. In addition, rakshasas are exceptionally resistant to magic, and possess SR equal to their CR + 15.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Rakshasa-Subtype (Rakshasa Subtype)"
+  },
+  {
+    "name": "Master of Deception (Ex)",
+    "description": "All rakshasas gain a +4 racial bonus on Bluff checks and a +8 racial bonus on Disguise checks.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Rakshasa-Subtype (Rakshasa Subtype)"
+  },
+  {
+    "name": "Enhanced Senses (Ex)",
+    "description": "All members of the wild hunt have greensight 60 feet, scent, and see in darkness.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Instinctive Cooperation (Ex)",
+    "description": "Creatures with the wild hunt subtype are immune to all supernatural abilities of other creatures with the wild hunt subtype that allow a saving throw (such as wild gaze).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Planar Acclimation (Ex)",
+    "description": "A creature with the wild hunt subtype is always considered to be on its home plane, regardless of what plane it finds itself upon. It never gains the extraplanar subtype.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Speak with Nature (Sp)",
+    "description": "Wild hunt creatures have know direction, speak with animals, and speak with plants as constant spell-like abilities, and can cast stone tell as a spell-like ability 3 times per day.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Wild Gaze (Su)",
+    "description": "All creatures within 30 feet that fail a Will save against the gaze of a member of the wild hunt instinctively recognize their power. Humanoids and monstrous humanoids stand frozen in awe, becoming paralyzed. Magical beasts and animals become frightened, and all other creatures become confused. These effects last for 1 round, and multiple failed saving throws against multiple members of the wild hunt in a single round do not cause this duration to stack. A creature that succeeds on a saving throw against this special attack is immune to the wild gaze from any member of the wild hunt for 24 hours. This is a mind-affecting effect. The save DC is Charisma-based.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Wild Grace (Su)",
+    "description": "Wild hunt creatures add their Charisma modifier as a deflection bonus to their AC.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Wild Hunt Link (Su)",
+    "description": "Members of the wild hunt can communicate telepathically across great distances and share abilities with each other. As long as a member of the hunt is not more than 500 feet away from the nearest other member of its hunt, it can participate in the wild hunt link. Each wild hunt creature shares a different set of abilities with other creatures in the link. A lone member of the wild hunt does not gain the benefit of any abilities it grants via its wild hunt link, and identical abilities granted by multiple wild hunt fey do not stack.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
+  },
+  {
+    "name": "Aberration Traits",
+    "description": "An aberration has a bizarre anatomy, strange abilities, an alien mindset, or any combination of the three.\n\nAn aberration has the following features.\n\nd8 Hit Die.\n\nBase attack bonus equal to 3/4 total Hit Dice (medium progression).\n\nGood Will Saves.\n\nSkill points equal to 4 + Int modifier (minimum 1) per Hit Die. The following are class skills for aberrations: Acrobatics, Climb, Escape Artist, Fly, Intimidate, Knowledge (pick one), Perception, Spellcraft, Stealth, Survival, and Swim.\n\nTraits: An aberration possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet.\n\nProficient with its natural weapons. If generally humanoid in form, proficient with all simple weapons and any weapon it is described as using.\n\nProficient with whatever type of armor (light, medium, or heavy) it is described as wearing, as well as all lighter types. Aberrations not indicated as wearing armor are not proficient with armor. Aberrations are proficient with shields if they are proficient with any form of armor.\n\nAberrations breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#aberration (Aberration)"
+  },
+  {
+    "name": "Animal Traits",
+    "description": "An animal is a living, nonhuman creature, usually a vertebrate with no magical abilities and no innate capacity for language or culture. Animals usually have additional information on how they can serve as companions.\n\nAn animal has the following features (unless otherwise noted).\n\nd8 Hit Die.\n\nBase attack bonus equal to 3/4 total Hit Dice (medium progression).\n\nGood Fortitude and Reflex saves.\n\nSkill points equal to 2 + Int modifier (minimum 1) per Hit Die. The following are class skills for animals: Acrobatics, Climb, Fly, Perception, Stealth, and Swim.\n\nTraits: An animal possesses the following traits (unless otherwise noted in a creature’s entry).\n\nIntelligence score of 1 or 2 (no creature with an Intelligence score of 3 or higher can be an animal).\n\nLow-light vision.\n\nAlignment: Always neutral.\n\nTreasure: None.\n\nProficient with its natural weapons only. A noncombative herbivore treats its natural weapons as secondary attacks. Such attacks are made with a –5 penalty on the creature’s attack rolls, and the animal receives only 1/2 its Strength modifier as a damage adjustment.\n\nProficient with no armor unless trained for war. (See FAQs and Handle Animal Skill.)\n\nAnimals breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#animal (Animal)"
+  },
+  {
+    "name": "Fey Traits",
+    "description": "A fey is a creature with supernatural abilities and connections to nature or to some other force or place. Fey are usually human-shaped.\n\nA fey has the following features.\n\nd6 Hit Die.\n\nBase attack bonus equal to 1/2 total Hit Dice (slow progression).\n\nGood Reflex and Will Saves.\n\nSkill points equal to 6 + Int modifier (minimum 1) per Hit Die. The following are class skills for fey: Acrobatics, Bluff, Climb, Craft, Diplomacy, Disguise, Escape Artist, Fly, Knowledge (geography), Knowledge (local), Knowledge (nature), Perception, Perform, Sense Motive, Sleight of Hand, Stealth, Swim, Use Magic Device.\n\nTraits: A fey possesses the following traits (unless otherwise noted in a creature’s entry).\n\nLow-light vision.\n\nProficient with all simple weapons and any weapons mentioned in its entry.\n\nProficient with whatever type of armor (light, medium, or heavy) it is described as wearing, as well as all lighter types. Fey not indicated as wearing armor are not proficient with armor. Fey are proficient with shields if they are proficient with any form of armor.\n\nFey breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#fey (Fey)"
+  },
+  {
+    "name": "Humanoid Traits",
+    "description": "A humanoid usually has two arms, two legs, and one head, or a human-like torso, arms, and a head. humanoids have few or no supernatural or extraordinary abilities, but most can speak and usually have well-developed societies. They are usually Small or Medium (with the exception of giants). Every humanoid creature also has a specific subtype to match its race, such as human, dark folk, or goblinoid.\n\nHumanoids with 1 Hit Die exchange the features of their humanoid Hit Die for the class features of a PC or NPC class. Humanoids of this sort are typically presented as 1st-level warriors, which means they have average combat ability and poor saving throws. Humanoids with more than 1 Hit Die (such as giants) are the only humanoids who make use of the features of the humanoid type.\n\nA humanoid has the following features (unless otherwise noted in a creature’s entry).\n\nd8 Hit Die, or by character class.\n\nBase attack bonus equal to 3/4 total Hit Dice (medium progression).\n\nOne good save, usually Reflex.\n\nSkill points equal to 2 + Int modifier (minimum 1) per Hit Die or by character class. The following are class skills for humanoids without a character class: Climb, Craft, Handle Animal, Heal, Profession, Ride, and Survival. Humanoids with both a character class and racial HD add these skills to their list of class skills.\n\nTraits: A humanoid possesses the following traits (unless otherwise noted in a creature’s entry).\n\nProficient with all simple weapons, or by character class.\n\nProficient with whatever type of armor (light, medium, or heavy) it is described as wearing, or by character class. If a humanoid does not have a class and wears armor, it is proficient with that type of armor and all lighter types. Humanoids not indicated as wearing armor are not proficient with armor. Humanoids are proficient with shields if they are proficient with any form of armor.\n\nHumanoids breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#humanoid (Humanoid)"
+  },
+  {
+    "name": "Magical Beast Traits",
+    "description": "Magical Beasts are similar to animals but can have Intelligence scores higher than 2 (in which case the creature knows at least one language, but can’t necessarily speak). Magical Beasts usually have supernatural or extraordinary abilities, but are sometimes merely bizarre in appearance or habits.\n\nA magical beast has the following features.\n\nd10 Hit Die.\n\nBase attack bonus equal to total Hit Dice (fast progression).\n\nGood Fortitude and Reflex saves.\n\nSkill points equal to 2 + Int modifier (minimum 1) per Hit Die. The following are class skills for magical beasts: Acrobatics, Climb, Fly, Perception, Stealth, Swim.\n\nTraits: A magical beast possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet.\n\nLow-light vision.\n\nProficient with its natural weapons only.\n\nProficient with no armor.\n\nMagical beasts breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#magical_beast (Magical Beast)"
+  },
+  {
+    "name": "Monstrous Humanoid Traits",
+    "description": "Monstrous humanoids are similar to humanoids, but with monstrous or animalistic features. They often have magical abilities as well.\n\nA monstrous humanoid has the following features.\n\nd10 Hit Die.\n\nBase attack bonus equal to total Hit Dice (fast progression).\n\nGood Reflex and Will Saves.\n\nSkill points equal to 4 + Int modifier (minimum 1) per Hit Die. The following are class skills for monstrous humanoids: Climb, Craft, Fly, Intimidate, Perception, Ride, Stealth, Survival, and Swim.\n\nTraits: A monstrous humanoid possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet.\n\nProficient with all simple weapons and any weapons mentioned in its entry.\n\nProficient with whatever type of armor (light, medium, or heavy) it is described as wearing, as well as all lighter types. Monstrous humanoids not indicated as wearing armor are not proficient with armor. Monstrous humanoids are proficient with shields if they are proficient with any form of armor.\n\nMonstrous humanoids breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#monstrous_humanoid (Monstrous Humanoid)"
+  },
+  {
+    "name": "Outsider Traits",
+    "description": "An outsider is at least partially composed of the essence (but not necessarily the material) of some plane other than the Material Plane. Some creatures start out as some other type and become outsiders when they attain a higher (or lower) state of spiritual existence.\n\nAn outsider has the following features.\n\nd10 Hit Dice.\n\nBase attack bonus equal to total Hit Dice (fast progression).\n\nTwo good saving throws, usually Reflex and Will.\n\nSkill points equal to 6 + Int modifier (minimum 1) per Hit Die. The following are class skills for outsiders: Bluff, Craft, Knowledge (planes), Perception, Sense Motive, and Stealth. Due to their varied nature, outsiders also receive 4 additional class skills determined by the creature’s theme.\n\nTraits: An outsider possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet.\n\nUnlike most living creatures, an outsider does not have a dual nature—its soul and body form one unit. When an outsider is slain, no soul is set loose. Spells that restore souls to their bodies, such as raise dead, reincarnate, and resurrection, don’t work on an outsider. It takes a different magical effect, such as limited wish, wish, miracle, or true resurrection to restore it to life. An outsider with the native subtype can be raised, reincarnated, or resurrected just as other living creatures can be.\n\nProficient with all simple and martial weapons and any weapons mentioned in its entry.\n\nProficient with whatever type of armor (light, medium, or heavy) it is described as wearing, as well as all lighter types. Outsiders not indicated as wearing armor are not proficient with armor. Outsiders are proficient with shields if they are proficient with any form of armor.\n\nOutsiders breathe, but do not need to eat or sleep (although they can do so if they wish). Native outsiders breathe, eat, and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#outsider (Outsider)"
+  },
+  {
+    "name": "Adlet Traits",
+    "description": "This subtype is applied to the strange humanoid wolf creatures called adlets, and to creatures related to adlets.\n\nEditor’s Note: Adlet is a real-world mythological creature. Read about it at Wikipedia.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#adlet_subtype (Adlet Subtype)"
+  },
+  {
+    "name": "Aeon Traits",
+    "description": "Aeons are a race of neutral outsiders who roam the planes maintaining the balance of reality.\n\nAeons have the following traits:\n\nImmunity to cold, poison, and critical hits.\n\nResistance to electricity 10 and fire 10.\n\nEnvisaging (Su): Aeons communicate wordlessly, almost incomprehensibly. Caring little for the wants and desires of other creatures, they have no need to engage in exchanges of dialogue. Instead, aeons mentally scan beings for their thoughts and intentions, and then retaliate with flashes of psychic projections that emit a single concept in response to whatever the other being was thinking. The flash is usually a combination of a visual and aural stimulation, which displays how the aeon perceives future events might work out. For instance, an aeon seeking to raze a city communicates this concept to non-aeons by sending them a vivid image of the city crumbling to ash. An aeon’s envisaging functions as a non-verbal form of telepathy. Aeons cannot read the thoughts of any creature immune to mind-affecting effects.\n\nExtension of All (Ex): Through an aeon’s connection to the multiverse, it gains access to strange and abstruse knowledge that filters through all existence. Much of the knowledge is timeless, comprised of events long past, present, and potentially even those yet to come. Aeons gain a racial bonus equal to half their racial Hit Dice on all Knowledge skill checks. This same connection also binds them to other aeons. As a result, they can communicate with each other freely, over great distances as if using telepathy. This ability also works across planes, albeit less effectively, allowing the communication of vague impressions or feelings, not specific details or sights. Due to the vast scope of the aeon race’s multiplanar concerns, though, even the most dire reports of a single aeon rarely inspire dramatic or immediate action.\n\nVoid form (Su): Though aeons aren’t incorporeal , their forms are only a semi-tangible manifestation of something greater. An aeon’s void form grants it a deflection bonus equal to 1/4 its Hit Dice (rounded down).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#aeon_subtype (Aeon Subtype)"
+  },
+  {
+    "name": "Agathion Traits",
+    "description": "Agathions are beast-aspect outsiders native to Nirvana.\n\nAgathion have the following traits:\n\nLow-light vision\n\nImmunity to electricity and petrification.\n\nResistance to cold 10 and sonic 10.\n\nLay on hands as a paladin whose level equals the agathion’s Hit Dice.\n\n+4 racial bonus on saving throws against poison.\n\nExcept where otherwise noted, agathions speak Celestial, Infernal, and Draconic.\n\nSpeak with Animals (Su): This ability works like speak with Animals (caster level equal to the agathion’s Hit Dice): but is a free action and does not require sound.\n\nTruespeech (Su): All agathions can speak with any creature that has a language, as though using a tongues spell (caster level equal to angel’s Hit Dice). This ability is always active.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#agathion_subtype (Agathion Subtype)"
+  },
+  {
+    "name": "Air Traits",
+    "description": "This subtype is usually used for outsiders with a connection to the Elemental Planes of Air. Air creatures always have fly speeds and usually have perfect maneuverability. Air creatures treat Fly as a class skill.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#air_subtype (Air Subtype)"
+  },
+  {
+    "name": "Angel Traits",
+    "description": "Angels are a race of celestials, or good outsiders, native to the good-aligned outer planes.\n\nTraits: An angel possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet and low-light vision.\n\nImmunity to acid, cold, and petrification.\n\nResistance to electricity 10 and fire 10.\n\n+4 racial bonus on saves against poison.\n\nProtective Aura (Su) Against attacks made or effects created by evil creatures, this ability provides a +4 deflection bonus to AC and a +4 resistance bonus on saving throws to anyone within 20 feet of the angel. Otherwise, it functions as a magic circle against evil effect and a lesser globe of invulnerability, both with a radius of 20 feet (caster level equals angel’s HD). The defensive benefits from the circle are not included in an angel’s statistics block.\n\nTruespeech (Su) All angels can speak with any creature that has a language, as though using a tongues spell (caster level equal to angel’s Hit Dice). This ability is always active.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#angel_subtype (Angel Subtype)"
+  },
+  {
+    "name": "Aquatic Traits",
+    "description": "These creatures always have swim speeds and can move in water without making Swim checks. An aquatic creature can breathe water. It cannot breathe air unless it has the amphibious special quality. Aquatic creatures always treat Swim as a class skill.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#aquatic_subtype (Aquatic Subtype)"
+  },
+  {
+    "name": "Archon Traits",
+    "description": "Archons are a race of celestials, or good outsiders, native to lawful good-aligned outer planes.\n\nTraits: An archon possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet and low-light vision.\n\nAura of Menace (Su) A righteous aura surrounds archons that fight or get angry. Any hostile creature within a 20-foot radius of an archon must succeed on a Will save to resist its effects. The save DC varies with the type of archon, is Charisma-based, and includes a +2 racial bonus. Those who fail take a –2 penalty on attacks, AC, and saves for 24 hours or until they successfully hit the archon that generated the aura. A creature that has resisted or broken the effect cannot be affected again by the same archon’s aura for 24 hours.\n\nImmunity to electricity and petrification.\n\n+4 racial bonus on saves against poison.\n\nTeleport (Sp) Archons can use greater teleport at will, as the spell (caster level 14th), except that the creature can transport only itself and up to 50 pounds of carried objects.\n\nTruespeech (Su) All archons can speak with any creature that has a language, as though using a tongues spell (caster level 14th). This ability is always active.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#archon_subtype (Archon Subtype)"
+  },
+  {
+    "name": "Asura Traits",
+    "description": "An asura has the following traits, unless otherwise noted in the creature’s entry.\n\nImmunity to curses, disease, and poison.\n\nResistance to acid 10 and electricity 10.\n\n+2 racial bonus on saving throws against enchantment spells.\n\nTelepathy.\n\nElusive Aura (Su) Asuras exist within reality but apart from it. All but the least of asuras exude an aura that affects all creatures within the area as if by a nondetection spell. The size of the aura is proportional to the asura’s power. The caster level check to attempt divination on creatures within the aura is 15 + the spell-like ability caster level of the asura creating the aura.\n\nRegeneration (Ex) The divine spark at the core of their being allows asuras to regenerate at varying rates. Good weapons and spells can kill an asura.\n\nSpell Resistance (Ex) Most asuras are resistant to magic and have an SR equal to 11 + their CR. Only the weakest asuras lack this ability.\n\nSummon (Sp) Asuras share the ability to summon others of their kind, typically another of their type or a small number of weaker asuras.\n\nAn asura’s natural weapons, as well as any weapons it wields, are treated as lawful and evil for the purpose of overcoming damage reduction.\n\n+6 racial bonus on Escape Artist checks and a +4 racial bonus on Perception checks.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Asura-Subtype (Asura Subtype)"
+  },
+  {
+    "name": "Augmented Traits",
+    "description": "A creature receives this subtype when something (usually a template) changes its original type. Some creatures (those with an inherited template) are born with this subtype; others acquire it when they take on an acquired template. The augmented subtype is always paired with the creature’s original type.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Augmented-Subtype (Augmented Subtype)"
+  },
+  {
+    "name": "Automaton Traits",
+    "description": "PCS:CH\n\nAutomatons are lawful neutral constructs with the extraplanar subtype. An automaton has the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 120 feet and low-light vision.\n\nImmunity to electricity.\n\nResistance to cold 10 and sonic 10.\n\nMost automatons are resistant to magic. Such an automaton has SR equal to 11 + its CR.\n\nTelepathy.\n\nAn automaton is proficient with its natural weapons, all simple weapons, and all weapons mentioned in its entry.\n\nAn automaton’s natural weapons, as well as any weapons it wields, are treated as lawful and magic for the purpose of overcoming damage reduction.\n\nAutomaton Core (Ex) All automatons are powered by a planar core infused with life energy. A destroyed automaton leaves behind an automaton core, which can be harvested with a successful Spellcraft check (see above).\n\nIntelligent Construct (Ex) Automatons are intelligent constructs and can take class levels, can gain feats, and can gain class skills and additional skill points. An automaton gains a number of skill points equal to 4 + its Intelligence modifier (minimum 1) per Hit Die. The following are class skills for automatons: Climb, Craft, Diplomacy, Fly, Intimidate, Knowledge (all), Perception, Sense Motive, Spellcraft, Stealth, and Use Magic Device.\n\nVulnerable Mind (Ex) Automatons are not immune to mind-affecting effects.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Automaton-Subtype (Automaton Subtype)"
+  },
+  {
+    "name": "Azata Traits",
+    "description": "Azatas are a race of celestials, or good outsiders, native to chaotic good-aligned outer planes.\n\nTraits: An azata possesses the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet and low-light vision.\n\nImmunity to electricity and petrification.\n\nResistance to cold 10 and fire 10.\n\nTruespeech (Su) All azatas can speak with any creature that has a language, as though using a tongues spell (caster level 14th). This ability is always active.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Azata-Subtype (Azata Subtype)"
+  },
+  {
+    "name": "Behemoth Traits",
+    "description": "A behemoth is a neutral Colossal magical beast of great strength and power. Behemoths possess the following traits unless otherwise noted.\n\nBlindsense 60 feet.\n\nImmunity to ability damage, aging, bleed, disease, energy drain, fire, mind-affecting effects, negative levels, paralysis, permanent wounds, petrification, poison, and polymorph. Some behemoths possess additional immunities.\n\nRegeneration (Ex) No form of attack can suppress a behemoth’s regeneration—it regenerates even if disintegrated or slain by a death effect. If a behemoth fails a save against an effect that would kill it instantly, it rises from death 3 rounds later with 1 hit point if no further damage is dealt to its remains. It can be banished or otherwise transported away as a means to save a region, but the only way to truly kill a behemoth is to use miracle or wish to negate its regeneration (see below).\n\nDR 15/epic.\n\nSpell Resistance equal to 11 + the behemoth’s CR.\n\nBehemoths understand Aklo, but cannot speak.\n\nBehemoths eat, but do not breathe or sleep.\n\nRuinous (Su) A behemoth’s natural attacks penetrate damage reduction as if they were epic and magic, and ignore up to 20 points of hardness on objects struck. As a swift action, whenever it strikes a creature or object with a spell effect in place, it can attempt to dispel one randomly determined spell effect on that creature as if with a greater dispel magic (CL 20th).\n\nUnstoppable (Ex) If a behemoth starts its turn suffering from any or all of the following conditions, it recovers from them at the end of its turn: blind, confused, dazed, deafened, dazzled, exhausted, fatigued, nauseated, sickened, slowed, staggered, and stunned.\n\nVulnerable to Miracles and Wishes (Su) A spell effect created by a miracle or wish spell is particularly effective against a behemoth. A spellcaster gains a +6 bonus on its caster level check to penetrate a behemoth’s SR with a miracle or wish spell, and the behemoth suffers a –6 penalty on saves against these spells. A miracle or a wish spell can negate a behemoth’s regeneration, but only for 1d4 rounds per casting.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Behemoth-Subtype (Behemoth Subtype)"
+  },
+  {
+    "name": "Catfolk Traits",
+    "description": "This subtype is applied to the humanoid felines called catfolk and creatures related to catfolk.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Catfolk-Subtype (Catfolk Subtype)"
+  },
+  {
+    "name": "Chaotic Traits",
+    "description": "This subtype is usually applied to outsiders native to the chaotic-aligned Outer Planes. Most creatures that have this subtype also have chaotic alignments; however, if their alignments change, they still retain the subtype. Any effect that depends on alignment affects a creature with this subtype as if the creature had a chaotic alignment, no matter what its alignment actually is. The creature also suffers effects according to its actual alignment. A creature with the chaotic subtype overcomes damage reduction as if its natural weapons and any weapons it wields are chaotically aligned.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Chaotic-Subtype (Chaotic Subtype)"
+  },
+  {
+    "name": "Clockwork Traits",
+    "description": "Clockworks are constructs created through a fusion of magic and technology. They have the following traits unless otherwise noted.\n\nWinding (Ex) Clockwork constructs must be wound with special keys in order to function. As a general rule, a fully wound clockwork can remain active for 1 day per Hit Die, but shorter or longer durations are possible.\n\nVulnerable to Electricity: Clockwork constructs take 150% as much damage as normal from electricity attacks.\n\nSwift Reactions (Ex) Clockwork constructs generally react much more swiftly than other constructs. They gain Improved Initiative and Lightning Reflexes as bonus feats, and gain a +2 dodge bonus to AC.\n\nDifficult to Create (Ex) The time and gp cost required to create a clockwork is 150% of normal. Construction requirements in individual clockwork monster entries are already increased.\n\nIn addition to the standard special abilities and qualities granted by the clockwork subtype, many clockwork designs incorporate more abilities designed by their engineers. The following examples are intended to help GMs build new clockworks or modify existing ones.\n\nSome of the most common clockwork special abilities have been gathered in this section along with a number of new ones.\n\nCharged (Ex): Equipped with a static generator, a clockwork with this special ability deals an additional 1d6 points of electricity damage with all natural attacks and melee weapons it has. Source PAP123\n\nEfficient Winding (Ex): Built for long missions, a clockwork with this special ability can function for 2 days per Hit Die each time it’s wound. If the creature’s CR is 11 or higher, it can function for 3 days per Hit Die each time it is wound. Source PAP123\n\nEmbedded Ioun Stone (Ex): As a full-round action, an ioun stone can be embedded in (or removed from) a slot in the clockwork creature (usually on its forehead). It is possible to embed or remove an ioun stone only if the clockwork is helpless, pinned, or willing. The clockwork gains the benefit of the ioun stone, including its resonant power. Source PAP123\n\nGrind (Ex): A clockwork with this special attack deals additional slashing damage when it makes a successful grapple combat maneuver check because of many twisting gears and churning pistons in its body. This additional damage is equal to 1d4 points (1d6 if Large, 1d8 if Huge, 2d6 if Gargantuan, or 3d6 if Colossal) plus 1-1/2 the creature’s Strength bonus. Source PAP123\n\nIntegrated Firearm (Ex): One of the clockwork’s arms ends in a firearm. The firearm generally functions as a pistol or musket intended for a creature of the clockwork’s size, but nearly any firearm of suitable size is possible. The clockwork is considered proficient with the weapon. The clockwork can reload an integrated one-handed firearm as a swift action and an integrated two-handed firearm as a move action. As a standard action, the clockwork can remove the broken condition from an integrated firearm, provided that the condition resulted from a misfire. A clockwork usually has 10 rounds of ammunition and gunpowder stored within a reloading mechanism. Source PAP123\n\nProficient (Ex): A clockwork with this special ability is proficient with all simple and martial weapons. The clockwork must have humanlike hands in order to gain this ability. Source PAP123\n\nRepair Clockwork (Ex): Clockworks with this special ability are adept at repairing other clockwork constructs. As a standard action that does not provoke an attack of opportunity, the clockwork can repair damage done to either itself or an adjacent clockwork creature, restoring 1d10 hit points to the target. If the repairing creature’s CR is 11 or higher, the amount of hit points restored increases to 2d10. Source PAP123\n\nSelf-Destruction (Ex): When the hit points of a creature with this special ability are reduced to 10% of its total or less but are still above 0, the creature self-destructs on its next turn, bursting in an explosion of metal scraps and steam in a 20-foot-radius burst. The damage dealt is equal to 1d6 points for each Hit Die above 5 the construct has (clockworks with 5 or fewer Hit Dice cannot gain this ability). Half of this damage is fire damage and half is slashing damage. A target that succeeds at a Reflex save (DC = 10 + half the clockwork’s Hit Dice + the creature’s Constitution modifier [usually 0]) takes half damage. Source PAP123\n\nStandby (Ex): A clockwork creature with this special ability can place itself on standby as a standard action. While on standby, the clockwork creature cannot move or take any actions. It remains aware of its surroundings but takes a –4 penalty on Perception checks. Time spent on standby does not count against the clockwork’s wind-down duration. The clockwork can exit standby as a swift action. If it does so to initiate combat, it gains a +4 racial bonus on its Initiative check. Source PAP123\n\nTough Alloys (Ex): The clockwork gains Toughness as a bonus feat.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Clockwork-Subtype (Clockwork Subtype)"
+  },
+  {
+    "name": "Cold Traits",
+    "description": "A creature with the cold subtype has immunity to cold and vulnerability to fire.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Cold-Subtype (Cold Subtype)"
+  },
+  {
+    "name": "Colossus Traits",
+    "description": "Colossi are Mythic constructs of Gargantuan size or larger. Unless otherwise noted in a creature’s entry, colossi have the following traits.\n\nSelective Antimagic Aura (Su) A colossus exudes a constant antimagic field, as the spell, with a radius equal to its reach. Typically, this field ignores specified schools of magic or spell descriptors. A colossus’s own spell-like abilities and supernatural abilities are not affected by this aura.\n\nAlternate Form (Ex) Colossi have the ability to transform themselves into some other shape. This transformation is non-magical, and is not revealed by true seeing or similar magic.\n\nMythic Quickening (Sp) As a swift action, a colossus can expend one use of Mythic Power to cast or activate one of its spell-like abilities as a free action.\n\nPinning Stomp (Ex) When a colossus is in its normal form, as a swift action it can make a single melee attack at its highest base attack against a target three or more size categories smaller than the colossus. This attack deals an amount of damage equal to twice that of its slam attack plus 1-1/2 times the colossus’s Strength bonus. If the colossus hits with this attack, it can attempt a grapple check as a free action. This grapple doesn’t provoke attacks of opportunity. If the grapple is successful, the target is pinned and takes an amount of damage equal to that of the colossus’s slam attack each round at the start of the colossus’s turn until either the pinned creature frees itself or the colossus moves out of the pinned creature’s space. The colossus doesn’t need to attempt grapple checks to continue the pin, nor can it attempt a check to move, further damage, or tie up the grappled creature. A colossus can at most two creatures pinned with this attack at one time.\n\nMythic Creation (Ex) A colossus can be created only by a creator with a Mythic Tier or rank equal to or greater than that of the colossus it is attempting to create.\n\nMythic Resilience (Ex) A colossus can expend one use of Mythic Power as swift action to double its damage reduction for 1 round.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Colossus-Subtype (Colossus Subtype)"
+  },
+  {
+    "name": "Daemon Traits",
+    "description": "Daemons are neutral evil outsiders that eat souls and thrive on disaster and ruin.\n\nDaemons have the following traits (unless otherwise noted):\n\nImmunity to acid, death effects, disease, and poison.\n\nResistance to cold 10, electricity 10, and fire 10.\n\nSummon (Sp): Daemons share the ability to summon others of their kind, typically another of their type or a small number of less powerful daemons.\n\nTelepathy.\n\nExcept where otherwise noted, daemons speak Abyssal, Draconic, and Infernal.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Daemon-Subtype (Daemon Subtype)"
+  },
+  {
+    "name": "Dark Folk Traits",
+    "description": "Dark folk are reclusive subterranean humanoids with an aversion to light.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Dark-Folk-Subtype (Dark Folk Subtype)"
+  },
+  {
+    "name": "Deep One Traits",
+    "description": "This subtype is applied to deep ones and creatures related to deep ones, such as deep one hybrids. Creatures with the deep one subtype have lowlight vision.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Deep-One-Subtype (Deep One Subtype)"
+  },
+  {
+    "name": "Demodand Traits",
+    "description": "Demodands are chaotic evil outsiders who stalk the Abyss. Unless otherwise noted in a creature’s entry, demodands possess the following traits.\n\nImmunity to acid and poison.\n\nResistance to fire 10 and cold 10.\n\nSummon (Sp) Demodands share the ability to summon others of their kind, typically another of their type or a small number of less powerful demodands.\n\nFaith-Stealing Strike (Su) When a demodand’s natural attack or melee weapon damages a creature capable of casting divine spells, that creature must make a Will saving throw or be unable to cast any divine spells for 1 round. Once a creature makes this save, it is immune to further faith-stealing strikes from that particular demodand for 24 hours. The save DC is Charisma-based.\n\nHeretical Soul (Ex) All demodands gain a +4 bonus on saving throws against divine spells. In addition, any attempts to scry on a demodand using divine magic automatically fail. The caster can see the scryed area normally, but the demodand simply does not appear.\n\nExcept when otherwise noted, demodands speak Abyssal, Celestial, and Common.\n\nA demodand’s natural weapons, as well as any weapons it wields, are treated as chaotic and evil for the purpose of resolving damage reduction.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Demodand-Subtype (Demodand Subtype)"
+  },
+  {
+    "name": "Demon Traits",
+    "description": "Demons are chaotic evil outsiders that call the Abyss their home.\n\nTraits: Demons possess a particular suite of traits (unless otherwise noted in a creature’s entry) as summarized here.\n\nImmunity to electricity and poison.\n\nResistance to acid 10, cold 10, and fire 10.\n\nSummon (Sp) Demons share the ability to summon others of their kind, typically another of their type or a small number of less powerful demons.\n\nTelepathy.\n\nExcept where otherwise noted, demons speak Abyssal, Celestial, and Draconic.\n\nA demon’s natural weapons, as well as any weapon it wields, is treated as chaotic and evil for the purpose of resolving damage reduction",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Demon-Subtype (Demon Subtype)"
+  },
+  {
+    "name": "Devil Traits",
+    "description": "Devils are lawful evil outsiders that hail from the plane of Hell.\n\nTraits: Devils possess a particular suite of traits (unless otherwise noted in a creature’s entry).\n\nImmunity to fire and poison.\n\nResistance to acid 10 and cold 10.\n\nSee in Darkness (Su) Some devils can see perfectly in darkness of any kind, even that created by a deeper darkness spell.\n\nSummon (Sp) Devils share the ability to summon others of their kind, typically another of their type or a small number of less-powerful devils.\n\nTelepathy.\n\nExcept when otherwise noted, devils speak Celestial, Draconic, and Infernal.\n\nA devil‘s natural weapons, as well as any weapons it wields, are treated as lawful and evil for the purpose of resolving damage reduction.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Devil-Subtype (Devil Subtype)"
+  },
+  {
+    "name": "Div Traits",
+    "description": "Divs are neutral evil outsiders that sow misfortune and ruin. They have the following traits unless otherwise noted.\n\nImmunity to fire and poison.\n\nResistance to acid 10 and electricity 10.\n\nSee in Darkness (Su) Some divs can see perfectly in darkness of any kind, even that created by a deeper darkness spell.\n\nSummon (Sp) Some divs share the ability to summon others of their kind. Each entry describes the success chance and type of divs summoned.\n\nTelepathy.\n\nExcept where otherwise noted, divs speak Abyssal, Celestial, and Infernal.\n\nEditor’s Note: Divs are based on Daeva. Read more about Daeva at Wikipedia.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Div-Subtype (Div Subtype)"
+  },
+  {
+    "name": "Dwarf Traits",
+    "description": "This subtype is applied to dwarves and creatures related to dwarves. creatures with the dwarf subtype have darkvision 60 feet.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Dwarf-Subtype (Dwarf Subtype)"
+  },
+  {
+    "name": "Earth Traits",
+    "description": "This subtype is usually used for outsiders with a connection to the Elemental Planes of Earth. Earth creatures usually have burrow speeds, and most earth creatures can burrow through solid rock. Earth creatures with a burrow speed possess tremorsense.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Earth-Subtype (Earth Subtype)"
+  },
+  {
+    "name": "Elf Traits",
+    "description": "This subtype is applied to elves and creatures related to elves. Creatures with the elf subtype have low-light vision.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Elf-Subtype (Elf Subtype)"
+  },
+  {
+    "name": "Evil Traits",
+    "description": "This subtype is usually applied to Outsiders native to the evil-aligned Outer Planes. Evil Outsiders are also called fiends. Most creatures that have this subtype also have evil alignments; however, if their alignments change, they still retain the subtype. Any effect that depends on alignment affects a creature with this subtype as if the creature has an evil alignment, no matter what its alignment actually is. The creature also suffers effects according to its actual alignment. A creature with the evil subtype overcomes damage reduction as if its natural weapons and any weapons it wields are evil-aligned.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Evil-Subtype (Evil Subtype)"
+  },
+  {
+    "name": "Extraplanar Traits",
+    "description": "This subtype is applied to any creature when it is on a plane other than its native plane. A creature that travels the planes can gain or lose this subtype as it goes from plane to plane. Monster entries assume that encounters with creatures take place on the Material Plane, and every creature whose native plane is not the Material Plane has the extraplanar subtype (but would not have it when on its home plane). Every extraplanar creature in this book has a home plane mentioned in its description. creatures not labeled as extraplanar are natives of the Material Plane, and they gain the extraplanar subtype if they leave the Material Plane. No creature has the extraplanar subtype when it is on a transitive plane, such as the Astral Plane, the Ethereal Plane, or the Plane of Shadow.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Extraplanar-Subtype (Extraplanar Subtype)"
+  },
+  {
+    "name": "Fire Traits",
+    "description": "A creature with the fire subtype has immunity to fire and vulnerability to cold.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Fire-Subtype (Fire Subtype)"
+  },
+  {
+    "name": "Giant Traits",
+    "description": "A giant is a humanoid creature of great strength, usually of at least Large size. Giants have a number of racial Hit Dice and never substitute such Hit Dice for class levels like some humanoids. Giants have low-light vision, and treat Intimidate and Perception as class skills.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Giant-Subtype (Giant Subtype)"
+  },
+  {
+    "name": "Gnome Traits",
+    "description": "This subtype is applied to gnomes and creatures related to gnomes. creatures with the gnome subtype have low-light vision.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Gnome-Subtype (Gnome Subtype)"
+  },
+  {
+    "name": "Goblinoid Traits",
+    "description": "Goblinoids are stealthy humanoids who live by hunting and raiding and who all speak Goblin. Goblinoids treat Stealth as a class skill.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Goblinoid-Subtype (Goblinoid Subtype)"
+  },
+  {
+    "name": "Godspawn Traits",
+    "description": "Source: PZO9267\n\nAll Godspawn are Colossal magical beasts that possess the following traits.\n\nHibernation (Ex) Godspawn can sleep for years, decades, or even centuries and do not need to eat or breathe during these periods of dormancy. If a godspawn is forced into an environment where it cannot breathe and would suffocate, it goes into hibernation until conditions are right for it to reawaken. While in hibernation, a godspawn’s damage reduction improves to 50/epic and it gains immunity to any spell or spell-like ability that allows spell resistance as well as all divination effects.\n\nRegeneration (Ex) All godspawn possess regeneration, and no form of attack can suppress this regeneration; they regenerate even if disintegrated or slain by a death effect. If a godspawn fails a save against an effect that would kill it instantly, it rises from death 3 rounds later with 1 hit point if no further damage is dealt to its remains. It can be banished or otherwise transported as a means to save a region, but a method to kill godspawn has yet to be discovered.\n\nUnstoppable Force (Ex) A godspawn can always charge, even if its movement is impeded or its path is blocked by another creature. It receives a +20 racial bonus on combat maneuver checks to overrun and Strength checks to break or destroy objects, and can make one such check as a free action as part of a charge. In addition, the natural weapons of a godspawn ignore all forms of damage reduction and hardness.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Godspawn-Subtype (Godspawn Subtype)"
+  },
+  {
+    "name": "Good Traits",
+    "description": "This subtype is usually applied to outsiders native to the good-aligned Outer Planes. Most creatures that have this subtype also have good alignments; however, if their alignments change, they still retain the subtype. Any effect that depends on alignment affects a creature with this subtype as if the creature has a good alignment, no matter what its alignment actually is. The creature also suffers effects according to its actual alignment. A creature with the good subtype overcomes damage reduction as if its natural weapons and any weapons it wields are good-aligned.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Good-Subtype (Good Subtype)"
+  },
+  {
+    "name": "Great Old One Traits",
+    "description": "A Great Old One is a powerful, alien entity—a being from another world, from another dimension, or even from the distant past or future. All Great Old Ones are chaotic, and most of them are also evil. They can be any creature type, but most are aberrations or magical beasts. Great Old Ones have the following traits.\n\nA Great Old One’s natural weapons, as well as any weapon it wields, are treated as chaotic, epic, and Mythic for the purpose of overcoming damage reduction.\n\nAlthough Great Old Ones grant spells to their worshipers, they don’t seem to be interested in their worshipers beyond their own inscrutable ends—a Great Old One is just as likely to destroy one of its cultists as it is to destroy a nonbeliever. A Great Old One grants access to four domains and four subdomains, and its cults have a favored weapon—the exact details vary for each Great Old One.\n\nImmortality (Ex) A Great Old One does not need to eat, drink, or breathe, nor does it age. A Great Old One that is slain does not truly die—rather, it is forced into an extended period of dormancy that can last years, centuries, or longer. Exact details of this vary and are described in individual creature entries. Methods to permanently slay a Great Old One might exist, but such methods have yet to be learned by mortals. Immunity to ability damage, ability drain, aging, cold, death effects, disease, energy drain, mind-affecting effects, paralysis, and petrification.\n\nInsanity (Ex) Any creature that attempts to interact directly with a Great Old One’s thoughts (such as via detect thoughts or telepathy) must succeed at a Will save or be driven permanently insane. The save DC is equal to 10 + 1/2 the Great Old One’s Hit Dice + the Great Old One’s Charisma modifier. This duplicates the effect of the insanity spell, or the insanity rules (in which case the save DC is also the ongoing insanity DC). A Great Old One using its telepathy to communicate doesn’t activate this ability unless it spends a standard action to focus its mind on one opponent. This is a mind-affecting effect.\n\nMythic (Su) A Great Old One has Mythic Power (10/day, Surge +1d12) and counts as a 10th-rank Mythic creature. A Great Old One can use any of its spell-like abilities as the Mythic versions of those spells (if a Mythic version of that spell exists), expending Mythic Power as normal. It can also expend Mythic Power to use the augmented versions of these spell-like abilities.\n\nOtherworldly Insight (Ex) All Great Old Ones gain a +10 insight bonus on Initiative checks and to AC.\n\nUnspeakable Presence (Su) A Great Old One’s aura inflicts intense mental anguish and torment upon all creatures within 300 feet who can see and hear the Great Old One. The exact effects caused by a Great Old One’s unspeakable presence vary by type. A successful Will save (DC 10 + 1/2 the Great Old One’s Hit Dice + the Great Old One’s Charisma modifier) reduces or negates the effect. This is a mind-affecting effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Great-Old-One-Subtype (Great Old One Subtype)"
+  },
+  {
+    "name": "Halfling Traits",
+    "description": "This subtype is applied to halflings and creatures related to halflings.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Halfling-Subtype (Halfling Subtype)"
+  },
+  {
+    "name": "Herald Traits",
+    "description": "Source: PZO9267\n\nHeralds are a special class of unique, godly servants. With few exceptions, each deity has its own herald, a favored minion that serves as a messenger and emissary throughout the planes. Creatures of myth, the heralds’ interventions on the Material Plane mark lives and are events of legend.\n\nHeralds are unique outsiders of approximately CR 15 with 18 or fewer Hit Dice, making them available for summons via greater greater planar ally. Only a deity’s worshipers can summon its herald. In addition, only divine spellcasters can summon heralds, preventing arcane casters and spells like planar binding from effectively calling upon such beings. Even if a character proves powerful enough to call out to a herald, a deity has the final say in whether or not its emissary answers a worshiper’s summons, granting its herald’s service only to followers in the most extreme need or whose acts directly further its will.\n\nHeralds are unique representatives of their respective gods and sometimes have a specific outsider subtype such as “devil” or “psychopomp” that grants it additional abilities. A herald has the following traits.\n\nAlways Armed (Su) Heralds can summon their signature weapon as a standard action. If a herald doesn’t have a signature weapon, it can summon any non-magical weapon as a standard action (including adamantine, etc.); the weapon disappears if it leaves the herald’s grasp.\n\nEmissary (Ex) Heralds can always be summoned by the faithful using greater planar ally or gate, regardless of limitations of that spell, even if it’s not an outsider.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Herald-Subtype (Herald Subtype)"
+  },
+  {
+    "name": "Hive Traits",
+    "description": "Source PZO1135\n\nThe hive are an invasive species of aberrations that consume worlds like locusts. Hive creatures have the following traits (unless otherwise noted in a creature’s entry).\n\nImmunity Hives are immune to acid damage.\n\nBlind: A hive creature is blind. It is immune to gaze attacks, visual effects, illusions, and other attack forms that rely on sight. Unlike other aberrations, a hive creature doesn’t have darkvision.\n\nBlindsense Hives have blindsense 60 feet.\n\nBlindsight Hives have blindsight 10 feet.\n\nCorrosive Blood (Ex) A hive creature’s blood is highly caustic. Every time the hive creature is damaged by a piercing or slashing weapon, the attacking creature takes acid damage according to the table below (or double damage if the attack is a critical hit). Using a reach weapon does not endanger the attacker in this way. If the hive creature has the swallow whole ability, it adds this damage to its swallow whole damage.\n\nDeath Throes (Ex) When a hive creature dies, it exudes a pool of its corrosive blood in the space it occupies. This pool deals 1d6 points of acid damage per Hit Die of the hive creature for 3 rounds to objects and creatures in those squares (Reflex half ). This acid damages whatever surface it is on, and if it deals enough damage to destroy the surface, the acid falls down to any subsequent floor below and continues to deal damage. The save DC is Constitution-based.\n\nHeat Adaptability (Ex) Hive creatures are considered to always be under the effect of endure elements with regard to hot climates.\n\nHive Mind (Ex) Hive creatures have no language of their own, instead communicating simple concepts via pheromone discharge and body language that other creatures with the hive subtype understand. This ability functions within line of sight. If one hive creature is able to act in the surprise round of combat, all other hive creatures in line of sight can also act, and a hive creature isn’t flanked unless all hive creatures within line of sight are flanked.\n\nA hive creature doesn’t need to eat, drink, or sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Hive-Subtype (Hive Subtype)"
+  },
+  {
+    "name": "Human Traits",
+    "description": "This subtype is applied to humans and creatures related to humans.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Human-Subtype (Human Subtype)"
+  },
+  {
+    "name": "Incorporeal Traits",
+    "description": "An incorporeal creature has no physical body. An incorporeal creature is immune to critical hits and precision-based damage (such as sneak attack damage) unless the attacks are made using a weapon with the ghost touch special weapon quality. In addition, creatures with the incorporeal subtype gain the incorporeal special quality.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Incorporeal-Subtype (Incorporeal Subtype)"
+  },
+  {
+    "name": "Inevitable Traits",
+    "description": "Inevitables are construct-like outsiders built by the axiomites to enforce law.\n\nInevitables have the following traits:\n\nLow-light vision\n\nConstructed (Ex): Although inevitables are living outsiders , their bodies are constructed of physical components, and in many ways they function as constructs. For the purposes of effects targeting creatures by type (such as a ranger’s favored enemy and bane weapons), inevitables count as both outsiders and constructs. They are immune to death effects, disease, mind-affecting effects, necromancy effects, paralysis, poison, sleep, stun, and any effect that requires a Fortitude save (unless the effect also works on objects, or is harmless). Inevitables are not subject to nonlethal damage, ability damage, ability drain, fatigue, exhaustion, or energy drain. They are not at risk of death from massive damage. They have bonus hit points as constructs of their size.\n\nSaves: An inevitable’s good saving throws are Fortitude and Will.\n\nSkills: In addition to the class skills all outsiders have, inevitables have Acrobatics, Diplomacy, Intimidate, and Survival as class skills.\n\nRegeneration (Ex): Inevitables have regeneration /chaotic. The regeneration amount varies by the type of inevitable.\n\nTruespeech (Su): An inevitable can speak with any creature that has a language, as if using a tongues spell (caster level 14th). This ability is always active.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Inevitable-Subtype (Inevitable Subtype)"
+  },
+  {
+    "name": "Kaiju Traits",
+    "description": "These Colossal creatures inhabit the most desolate places of a world. When they are not slumbering, they roam the world, leaving destruction in their wake. A kaiju possesses the following traits (unless otherwise noted in a creature’s entry).\n\nA kaiju’s natural attacks count as epic and magic for the purpose of overcoming damage reduction.\n\nDamage Reduction 20/epic.\n\nDarkvision 600 feet.\n\nFast healing 30.\n\nFerocity (Ex) All kaiju possess the ferocity universal monster ability.\n\nHurl Foe (Ex) When a kaiju damages a Huge or smaller foe with one of its natural attacks, it can try to hurl the foe as part of that attack by attempting a combat maneuver check. On a successful check, the foe is knocked back 10 feet in a direction of the kaiju’s choice and falls prone. The distance the foe is hurled increases by 10 feet for every 5 points by which the kaiju’s check exceeds the foe’s CMD. If an obstacle stops the hurled creature before it travels the whole distance, the hurled foe and the obstacle struck each take 1d6 points of damage per 10 feet of distance remaining and the foe is knocked prone in the space adjacent to the obstacle.\n\nImmunity to ability damage, ability drain, death effects, disease, energy drain, and fear.\n\nMassive (Ex) Because kaiju are so massive, uneven ground and other terrain features that form difficult terrain generally pose no significant hindrance to a kaiju’s movement, though areas of forest or settlements are considered difficult terrain to a kaiju. A Huge or smaller creature can move through any square occupied by a kaiju, or vice-versa. A kaiju can make attacks of opportunity only against foes that are Huge or larger, and can be flanked only by Huge or larger foes. A kaiju gains a bonus for being on higher ground only if its entire space is on higher ground than that of its target. It’s possible for a Huge or smaller creature to climb a kaiju—this generally requires a successful DC 30 check, and unlike the normal rules about kaiju and attacks of opportunity, a Small or larger creature that climbs on a kaiju’s body provokes an attack of opportunity from the monster.\n\nRecovery (Ex) Whenever a kaiju fails a saving throw against any mind-affecting, paralysis, petrification, polymorph, or immobilizing effect (including binding and temporal stasis but not including imprisonment), it can attempt a new saving throw at the end of its turn to remove the effect. Doing so takes no action. A kaiju can attempt a new save to end the effect as often as it wishes, but can attempt to remove only one such effect per round. Once per year, if a kaiju takes an amount of damage that would normally kill it by reducing its hit points to a negative amount equal to its Constitution score, the damage instead heals the kaiju of twice the amount of damage—but this healing leaves the kaiju disoriented and demoralized. At this point, the creature becomes nauseated and seeks only to return to its lair. Any amount of damage dealt to it by an external source before it reaches its lair, though, immediately negates the nauseated effect and allows the kaiju to end its retreat and attack.\n\nResistance 30 against acid, cold, electricity, fire, negative energy, and sonic.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kaiju-Subtype (Kaiju Subtype)"
+  },
+  {
+    "name": "Kami Traits",
+    "description": "Kami are a race of native outsiders who serve to protect what they refer to as “wards”—animals, plants, objects, and even locations—from being harmed or dishonored. All kami are outsiders with the native subtype. A kami possesses the following traits unless otherwise noted in a creature’s entry.\n\nImmune to bleed, mind-affecting effects, petrification, and polymorph effects.\n\nResist acid 10, electricity 10, fire 10\n\nAlthough they are native outsiders, kami do not eat, drink, or breathe.\n\nTelepathy.\n\nFast Healing (Ex) As long as a kami is within 120 feet of its ward, it gains fast healing. The amount of fast healing it gains depends on the type of kami.\n\nMerge with Ward (Su) As a standard action, a kami can merge its body and mind with its ward. When merged, the kami can observe the surrounding region with its senses as if it were using its own body, as well as via any senses its ward might have. It has no control over its ward, nor can it communicate or otherwise take any action other than to emerge from its ward as a standard action. A kami must be adjacent to its ward to merge with or emerge from it. If its ward is a creature, plant, or object, the kami can emerge mounted on the creature provided the kami’s body is at least one size category smaller than the creature. If its ward is a location, the kami may emerge at any point within that location.\n\nWard (Su) A kami has a specific ward—a creature with a 2 or lower Intelligence (usually an animal or vermin), a plant (not a plant creature), an object, or a location. The type of ward is listed in parentheses in the kami’s stat block. Several of a kami’s abilities function only when it is either merged with its ward or within 120 feet of it. If a kami’s ward is portable and travels with the kami to another plane, the kami does not gain the extraplanar subtype on that other plane as long as its ward remains within 120 feet. If a ward is destroyed while a kami is merged with it, the kami dies (no save). If a ward is destroyed while a kami is not merged with it, the kami loses its merge with ward ability and its fast healing, and becomes permanently sickened.\n\nEditor’s Note: Kami are a real-world mythological creature or concept. Read more about it at Wikipedia.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kami-Subtype (Kami Subtype)"
+  },
+  {
+    "name": "Kasatha Traits",
+    "description": "A kasatha is a nimble four-armed humanoid from another planet.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kasatha-Subtype (Kasatha Subtype)"
+  },
+  {
+    "name": "Kitsune Traits",
+    "description": "A kitsune is a shapechanging humanoid fox-person.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kitsune-Subtype (Kitsune Subtype)"
+  },
+  {
+    "name": "Kyton Traits",
+    "description": "Kytons are a race of lawful evil outsiders native to the Plane of Shadow who feed on fear and pain. Kytons possess the following traits (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet.\n\nRegeneration (Ex) The extent of a kyton’s regeneration varies according to type, and can be neutralized by good weapons, good spells, and silver weapons.\n\nImmunity to cold.\n\nUnnerving Gaze (Su) All kytons have a gaze attack that manipulates the perceptions of those who look upon them. An unnerving gaze has a range of 30 feet, and can be negated by a Will save—the exact effects caused by a particular kyton’s unnerving gaze depend on the type of kyton. All kytons are immune to the unnerving gazes of other kytons. Unnerving gaze is always a mind-affecting fear effect. The save DC is Charisma-based.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Kyton-Subtype (Kyton Subtype)"
+  },
+  {
+    "name": "Lawful Traits",
+    "description": "This subtype is usually applied to outsiders native to the lawful-aligned Outer Planes. Most creatures that have this subtype also have lawful alignments; however, if their alignments change, they still retain the subtype. Any effect that depends on alignment affects a creature with this subtype as if the creature had a lawful alignment, no matter what its alignment actually is. The creature also suffers effects according to its actual alignment. A creature with the lawful subtype overcomes damage reduction as if its natural weapons and any weapons it wields are lawful-aligned.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Lawful-Subtype (Lawful Subtype)"
+  },
+  {
+    "name": "Leshy Traits",
+    "description": "A leshy is a nature spirit that inhabits the body of a specially grown plant. Regardless of their kind, all leshys share the following traits in addition to those granted by the plant type (unless otherwise noted in a creature’s entry).\n\nDarkvision 60 feet and low-light vision.\n\nImmunity to electricity and sonic.\n\nSpell-Like Abilities: All leshys have pass without trace as a constant spell-like ability (CL equal to twice the leshy’s HD).\n\nChange Shape (Su) All leshys can transform into plants, with results similar to the tree shape spell. Unlike that spell, this ability only allows transformation into Small plants of the same type of growth the leshy is related to. In this form, the leshy appears as a particularly healthy specimen of that particular plant. A leshy can assume plant form or revert to its true form as a swift action.\n\nPlantspeech (Ex) All leshys can speak with plants as if subject to a continual speak with plants spell, but only with species they are related to.\n\nVerdant Burst (Su) When slain, a leshy explodes in a burst of fertile energies. All plant creatures within 30 feet of a slain leshy heal 1d8 points of damage plus 1 point per HD of the slain leshy, and plant life of the same type as the leshy itself quickly infests the area. If the terrain can support this type of plant, the undergrowth is dense enough to make the region into difficult terrain for 24 hours, after which the plant life diminishes to a normal level; otherwise, the plant life has no significant effect on movement and withers and dies within an hour.\n\nExcept where otherwise noted, all leshys speak Druidic and Sylvan.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Leshy-Subtype (Leshy Subtype)"
+  },
+  {
+    "name": "Mortic Traits",
+    "description": "Source: PAP139\n\nMortic is a humanoid subtype; the angheuvore and jitterbone on pages 86–87 are examples of mortics, and future volumes of the Tyrant’s Grasp Adventure Path will include additional mortics.\n\nA mortic is a humanoid creature infused with necromantic energy but not truly undead. Although mortics reproduce to create others of their kind, usually living in tight-knit communities, a humanoid of any type might become a mortic through overwhelming exposure to negative energy. Mortics vary in their abilities based on their original humanoid type, and each mortic has a humanoid subtype in addition to the mortic subtype. Mortics have racial Hit Dice and never substitute such Hit Dice for class levels like some humanoids do. All mortics have the following traits unless otherwise noted in a specific creature’s entry.\n\nDarkvision 60 ft.\n\nA mortic’s good save is always Fortitude.\n\nNegative energy affinity.\n\nA mortic treats Intimidate, Perception, and Stealth as class skills.\n\nDeath Gasp (Su) A mortic that holds her breath suspends the majority of her living processes. While holding her breath, a mortic is immune to ability drain, energy drain, and sleep effects. A mortic who holds her breath is also immune to bleed effects, disease, and poison; any such effects are suspended for as long as the mortic holds her breath, although this doesn’t cure any damage that the bleed effect, disease, or poison has already done. A mortic can hold her breath for a number of rounds equal to 4 times her Constitution score.\n\nUnliving Nature (Ex) Although a mortic is a living creature, she is treated both as undead and as her normal type and subtype for the purposes of spells and effects (for example, she can be detected with detect undead and rendered immobile by either halt undead or hold person). A mortic never takes a penalty on Disguise checks to disguise herself as an undead creature. Mortics gain a +4 racial bonus on saving throws against mind-affecting effects.\n\nVulnerable to Consecration (Ex) A mortic is staggered within the area of a consecrate effect.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Mortic-Subtype (Mortic Subtype)"
+  },
+  {
+    "name": "Mythic Traits",
+    "description": "A creature with this subtype is infused with Mythic Power and is capable of terrible and awe-inspiring feats. Some Mythic creatures are powerful versions of existing monsters (such as minotaurs and medusas), others are completely new creatures that do not have a Non-Mythic equivalent (such as the argus and drakainia). Creatures with the Mythic subtype have the following abilities (these are already included in the Mythic monster stat blocks).\n\nAbility score increases, depending on its Mythic Rank.\n\nAdditional hit points per Mythic Rank, based on the type of Hit Dice it has (d6, d8, and so on).\n\nDR 5/epic if the creature has at least 5 Hit Dice. If the creature already had DR, it adds epic to the qualities needed to bypass that reduction.\n\nMythic feats, which generally are improved versions of standard feats. Mythic feats are indicated by an M.\n\nMythic Power (Su) The creature has the Mythic Power and Surge universal monster abilities. The effect of these abilities depend on its Mythic Rank.\n\nMythic rank, a number from 1 to 10, representing its overall Mythic Power.\n\nNatural armor increase equal to its Mythic Rank.\n\nSpell resistance increase (if it has spell resistance) equal to its Mythic Rank.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Mythic-Subtype (Mythic Subtype)"
+  },
+  {
+    "name": "Native Traits",
+    "description": "This subtype is applied only to outsiders. These creatures have mortal ancestors or a strong connection to the Material Plane and can be raised, reincarnated, or resurrected just as other living creatures can be. creatures with this subtype are native to the Material Plane. Unlike true outsiders, native outsiders need to eat and sleep.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Native-Subtype (Native Subtype)"
+  },
+  {
+    "name": "Nightshade Traits",
+    "description": "Nightshades are monstrous undead composed of shadow and evil.\n\nNightshades have the following traits:\n\nLow-light vision\n\nDesecrating Aura (Su): All nightshades have a 30-foot- radius emanation equivalent to a desecrate spell centered on a shrine of evil power. Undead within this radius (including the nightshade): gain a +2 profane bonus on attack and damage rolls and saving throws, as well as +2 hit points per die, and the save DC of channeled negative energy is increased by +6 (these adjustments are included for the nightshades in their entries). This aura can be negated by dispel evil, but a nightshade can reactivate it on its turn as a free action. A desecrating aura suppresses and is suppressed by consecrate or hallow; both effects are negated within any overlapping area of effect.\n\nChannel Energy (Su): A nightshade can channel negative energy as cleric of a level equal to its base CR. It can use this ability a number of times per day equal to 3 + its Charisma modifier.\n\nDarksense (Ex): Nightshades gain true seeing in dim light and darkness. Regardless of light conditions, they can detect living creatures and their health within 60 feet, as blindsense with deathwatch continuously active. Mind blank and nondetection prevent the latter effect but not the nightshade’s true seeing.\n\nLight Aversion (Ex): A nightshade in bright light becomes sickened—the penalties from this condition are doubled when the nightshade is in natural sunlight.\n\nSummon (Sp): Nightshades can summon undead creatures. They can be summoned only within areas of darkness, and summoned undead cannot create spawn. The exact type and number of undead they can summon vary according to the nightshade in question, as detailed in each nightshade’s entry.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Nightshade-Subtype (Nightshade Subtype)"
+  },
+  {
+    "name": "Oni Traits",
+    "description": "An oni is an evil spirit who takes humanoid form to become a native outsider. All oni have the following traits, unless otherwise noted in a specific creature’s entry.\n\nDarkvision 60 feet and low-light vision.\n\nChange Shape (Su) All oni are shapechangers with the shapechanger subtype, but an oni takes only other shapes similar to its normal humanoid form.\n\nHumanoid Shape: As evil spirits clad in humanoid flesh, all oni possess a humanoid subtype.\n\nRegeneration (Ex) The rate of regeneration and damage type that suspends it depends on the type of oni, but is typically acid or fire.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Oni-Subtype (Oni Subtype)"
+  },
+  {
+    "name": "Orc Traits",
+    "description": "This subtype is applied to orcs and creatures related to orcs, such as half-orcs. creatures with the orc subtype have darkvision 60 feet and light sensitivity (half-orcs do not have light sensitivity).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Orc-Subtype (Orc Subtype)"
+  },
+  {
+    "name": "Protean Traits",
+    "description": "Proteans are serpentine outsiders of pure chaos.\n\nProteans have the following traits:\n\nBlindsense (distance varies by protean type).\n\nImmunity to acid.\n\nResistance to electricity 10 and sonic 10.\n\nConstrict and grab as special attacks.\n\nSupernatural flight.\n\nFreedom of Movement (Su): A protean has continuous freedom of movement, as per the spell.\n\nAmorphous Anatomy (Ex): A protean’s vital organs shift and change shape and position constantly. This grants it a 50% chance to ignore additional damage caused by critical hits and sneak attacks, and grants it immunity to polymorph effects (unless the protean is a willing target). A protean automatically recovers from physical blindness or deafness after 1 round by growing new sensory organs to replace those that were compromised.\n\nChange Shape (Su): A protean’s form is not fixed. Once per day as a standard action, a protean may change shape into any Small, Medium, or Large animal, elemental , giant , humanoid, magical beast, monstrous humanoid, ooze, plant , or vermin. A protean can resume its true form as a free action, and when it does so, it gains the effects of a heal spell (CL equal to the protean’s HD).",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Protean-Subtype (Protean Subtype)"
+  },
+  {
+    "name": "Psychopomp Traits",
+    "description": "Psychopomps are a race of neutral outsiders who serve the goddess of death and oversee mortal souls. Psychopomps have a particular suite of traits (unless otherwise noted in a creature’s entry).\n\nA psychopomp possesses the following traits.\n\nDarkvision 60 feet and low-light vision.\n\nImmunity to death effects, disease, and poison.\n\nResistance to cold 10 and electricity 10.\n\nExcept where otherwise noted, psychopomps speak Abyssal, Celestial, and Infernal.\n\nSpirit Touch (Su) A psychopomp’s natural weapons, as well as any weapon it wields, are treated as though they had the ghost touch weapon special ability.\n\nSpiritsense (Su) A psychopomp notices, locates, and can distinguish between living and undead creatures within 60 feet, just as if it possessed the blindsight ability.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Psychopomp-Subtype (Psychopomp Subtype)"
+  },
+  {
+    "name": "Qlippoth Traits",
+    "description": "Qlippoth are chaotic evil outsiders from the deepest reaches of the Abyss.\n\nQlippoth have the following traits:\n\nImmunity to cold, mind-affecting effects, and poison.\n\nResistance to acid 10, electricity 10, and fire 10.\n\nHorrific Appearance (Su): All qlippoth have such horrific and mind-rending shapes that those who gaze upon them suffer all manner of ill effects. A qlippoth can present itself as a standard action to assault the senses of all living creatures within 30 feet. The exact effects caused by a qlippoth’s horrific appearance vary by the type of qlippoth. A successful Will save (DC 10 + 1/2 the qlippoth’s Hit Dice + the qlippoth’s Charisma modifier): reduces or negates the effect. This ability is a mind-affecting gaze attack.\n\nTelepathy.\n\nExcept where otherwise noted, qlippoth speak Abyssal.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Qlippoth-Subtype (Qlippoth Subtype)"
+  },
+  {
+    "name": "Rakshasa Traits",
+    "description": "A rakshasa is a lawful evil spirit born into the Material Plane. A shapechanger that can walk with ease among humanoids, a rakshasa’s true form has animalistic features and strangely jointed limbs. All rakshasas are native to the Material Plane, and have the following traits unless otherwise noted in a creature’s entry.\n\nDarkvision 60 feet.\n\nChange Shape (Su) All rakshasas have the ability to change shape into any humanoid, as if using alter self.\n\nDetect Thoughts (Su) A rakshasa can detect thoughts as per the spell of the same name. This effect functions at CL 18th. A rakshasa can suppress or resume this ability as a free action. When a rakshasa uses this ability, it always functions as if it had spent 3 rounds concentrating and thus gains the maximum amount of information possible. The Will save DC to resist this effect is equal to 10 + 1/2 the rakshasa’s HD + the rakshasa’s Charisma modifier.\n\nEnhanced Defenses (Ex) All rakshasas have DR that can be penetrated by good and piercing weapons only. The amount of damage reduction varies according to the specific rakshasa. In addition, rakshasas are exceptionally resistant to magic, and possess SR equal to their CR + 15.\n\nMaster of Deception (Ex) All rakshasas gain a +4 racial bonus on Bluff checks and a +8 racial bonus on Disguise checks.\n\nSpellcasting: All but the least of rakshasas have some level of spellcasting ability, and can cast spells as sorcerers. The rakshasa’s effective caster level as a sorcerer depends on its type, but is generally equal to its CR – 3.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Rakshasa-Subtype (Rakshasa Subtype)"
+  },
+  {
+    "name": "Ratfolk Traits",
+    "description": "This subtype is applied to the humanoid rodents called ratfolk and creatures related to ratfolk.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Ratfolk-Subtype (Ratfolk Subtype)"
+  },
+  {
+    "name": "Reptilian Traits",
+    "description": "These creatures are scaly and usually cold-blooded. The reptilian subtype is only used to describe a set of humanoid races, not all animals and monsters that are true reptiles.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Reptilian-Subtype (Reptilian Subtype)"
+  },
+  {
+    "name": "Robot Traits",
+    "description": "Although some people call them things like “automatons,” “metal men,” or the like, these technological creations are all robots, and as such, they share similar traits. Robots share some features with clockwork constructs, and as with clockworks, you can simply remove the robot subtype from a robot (along with its attendant traits) to transform it into a typical construct animated by magic.\n\nLikewise, you can add the robot subtype (and traits) to any existing construct to transform it into something created by technology. Adding the robot subtype to a construct does not affect its CR. A single construct cannot possess both the robot and the clockwork subtype.\n\nAll robots gain the following traits.\n\nRobot Subtype: The construct gains the “robot” subtype.\n\nIntelligent: Robots are intelligent, and thus have skills and feats as appropriate for their Hit Dice. Unless otherwise indicated for a specific robot, all robots have Intelligence scores of 10. The following are class skills for robots: Climb, Disable Device, Fly, Knowledge (all), Linguistics, Perception, and Sense Motive.\n\nVulnerable to Critical Hits: Whenever a robot takes extra damage from a critical hit, it must make a DC 15 Fortitude save to avoid being stunned for 1 round. If it makes the saving throw, it is instead staggered for 1 round.\n\nVulnerable to Electricity: Robots take 150% as much damage as normal from electricity attacks, unless they are immune to electricity via other special defenses.\n\nDifficult to Create: Increase the time and gp cost required to create a robot by 50% over normal for a construct, unless the creator has access to a significant amount of technological resources.\n\nSource: PCS:DoG",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Robot-Subtype (Robot Subtype)"
+  },
+  {
+    "name": "Samsaran Traits",
+    "description": "A samsaran is a humanoid creature whose spirit always reincarnates into another samsaran.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Samsaran-Subtype (Samsaran Subtype)"
+  },
+  {
+    "name": "Sasquatch Traits",
+    "description": "This subtype is applied to the humanoid beings called sasquatches and creatures related to sasquatches.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Sasquatch-Subtype (Sasquatch Subtype)"
+  },
+  {
+    "name": "Shapechanger Traits",
+    "description": "A shapechanger has the supernatural ability to assume one or more alternate forms. Many magical effects allow some kind of shapeshifting, and not every creature that can change shape has the shapechanger subtype.\n\nA shapechanger possesses the following traits (unless otherwise noted in a creature’s entry).\n\nProficient with its natural weapons, with simple weapons, and with any weapons mentioned in the creature’s description.\n\nProficient with any armor mentioned in the creature’s description, as well as all lighter forms. If no form of armor is mentioned, the shapechanger is not proficient with armor. A shapechanger is proficient with shields if it is proficient with any type of armor.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Shapechanger-Subtype (Shapechanger Subtype)"
+  },
+  {
+    "name": "Troop Traits",
+    "description": "The troop subtype represents an organized group of trained soldiers that act as a unit, rather than as individuals. A troop is something of an abstraction, in that the component creatures that make up the troop are mostly irrelevant; only the troop as a whole matters for the purposes of combat. A troop is similar to a swarm, but is normally composed of Small or Medium creatures. Large groups of Tiny or smaller creatures should use the normal swarm rules.\n\nTraits: A troop is not subject to flanking, but it is subject to critical hits and sneak attacks if its component creatures are subject to such attacks. Reducing a troop to 0 hit points or fewer causes it to break up, effectively destroying the troop, though the damage taken until that point does not degrade its ability to attack or resist attack.\n\nAll troops gain the following traits.\n\nTroop Subtype: A troop is a collection of creatures that acts as a single creature, similar to a swarm, but typically as part of a military unit. A troop has the characteristics of its type, except as noted here. A troop has a single pool of Hit Dice and hit points, a single initiative modifier, a single speed, and a single armor class. A troop makes saving throws as a single creature. A single troop occupies a 20-foot-by-20-foot square, equal in size to a Gargantuan creature, though the actual size category of the troop is the same as that of the component creatures. The area occupied by a troop is completely shape-able, though the troop must remain in contiguous squares to accurately reflect the teamwork of trained military units. A troop has a reach equal to that of the component creatures based on size or armament. A troop can move through squares occupied by enemies and vice versa without impediment, although the troop provokes an attack of opportunity if it does so. A troop can move through any area large enough for its component creatures. The exact number of a troop’s component creatures varies, but in general, a troop of Small or Medium creatures consists of approximately 12 to 30 creatures. Larger creatures can form troops, but the area occupied by such a troop should increase proportionally according to the size of the component creatures.\n\nA troop is never staggered or reduced to a dying state by damage.\n\nImmunity to being Tripped or Bull Rushed: A troop cannot be tripped, grappled, or bull rushed, except by area effects that include such effects. A troop can grapple an opponent.\n\nImmunity to Single Target Spells: A troop is immune to any spell or effect that targets a specific number of creatures (including single-target spells such as disintegrate and multiple target spells such as haste), though it is affected by spells or effects that target an area or a nonspecific number of creatures (such as fireball or mass hold monster).\n\nVulnerable to Area Effect Spells: A troop takes half again as much damage (+50%) from spells or effects that affect an area. If a troop is rendered unconscious by means of nonlethal damage, it disperses and does not reform until its hit points exceed its nonlethal damage.\n\nTroop Attack: Creatures with the troop subtype don’t make standard melee attacks. Instead, they deal automatic damage to any creature within reach or whose space they occupy at the end of their move, with no attack roll needed. A troop’s stat block has “troop” in its Melee entry with no attack bonus given. The amount of damage a troop deals is based on its Hit Dice. Unless stated otherwise, a troop’s attacks are non-magical. Damage Reduction sufficient to reduce a troop attack’s damage to 0 or other special abilities can give a creature immunity (or at least resistance) to the troop’s attacks. Some troops also have other special attacks in addition to normal damage. Troops threaten all creatures within their reach or within their area, and attempt attacks of opportunity as normal with their troop attack.\n\nChaos of Combat: Because of the chaos of combat, spellcasting or concentrating on spells within the area of a troop or within its reach requires a caster level check (DC 20 + spell level). Using skills that involve patience and concentration requires a successful DC 20 Will save.\n\nLooting Troops Although troops are composed of a number of individual creatures, the chaos and destruction of battle means that not all of these creatures’ equipment survives the rigors of combat. As a result, parties who wish to claim usable gear or treasure from slain foes treat a troop as a single creature for the purposes of looting.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Troop-Subtype (Troop Subtype)"
+  },
+  {
+    "name": "Udaeus Traits",
+    "description": "An udaeus is a member of a warlike Mythic humanoid race originally created from dragon teeth.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Udaeus-Subtype (Udaeus Subtype)"
+  },
+  {
+    "name": "Unbreathing Traits",
+    "description": "Source: Adventurer’s Handbook: Genius Guide Volume 1\n\nUnbreathing is a subtype that can be applied to magical beasts and humanoids. Unbreathing creatures are alive, but share the appearance of and some traits with undead creatures. Unbreathing creatures have strong connections to the powers of death, just as creatures with the cold or fire subtype are connected to those forces. Unbreathing are not undead, however, and must eat, sleep and even (occasionally) breathe. Most unbreathing creatures look like zombie or ghoul versions of their normal cousins, though a rare few have transparent hide and flesh, making them look like animate skeletons.\n\nUnbreathing creatures can choose to not breathe for a duration of one minute per point of Constitution score. After this duration, they use normal drowning/suffocation rules.\n\nSpells and effects that affect or damage undead also affect or damage unbreathing creatures. Spells or effects that specify they do not affect undead do not affect unbreathing creatures.\n\nUnbreathing creatures cannot have the fire subtype. They gain resistance to cold equal to one point per level or hit die.\n\nUnbreathing creatures are resistant to healing magic. They receive only half the hp of healing granted by any magic source of healing.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Unbreathing-Subtype (Unbreathing Subtype)"
+  },
+  {
+    "name": "Vanara Traits",
+    "description": "This subtype is applied to vanaras and creatures related to vanaras.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Vanara-Subtype (Vanara Subtype)"
+  },
+  {
+    "name": "Vishkanya Traits",
+    "description": "This subtype is applied to vishkanyas and creatures related to vishkanyas.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Vishkanya-Subtype (Vishkanya Subtype)"
+  },
+  {
+    "name": "Water Traits",
+    "description": "This subtype is usually used for Outsiders with a connection to the Elemental Planes of Water. Creatures with the water subtype always have swim speeds and can move in water without making Swim checks. A water creature can breathe underwater and can usually breathe air as well. Water creatures treat the Swim skill as a class skill.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Water-Subtype (Water Subtype)"
+  },
+  {
+    "name": "Wayang Traits",
+    "description": "A wayang is a gangly humanoid originating from the Shadow Plane.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#TOC-Wayang-Subtype (Wayang Subtype)"
+  },
+  {
+    "name": "Wild Hunt Traits",
+    "description": "Source PRG:B6\n\nAll creatures that ride as a part of the wild hunt are chaotic neutral fey that have the following abilities (unless otherwise noted in a creature’s entry).\n\nImmunity to cold.\n\nResistance to electricity and fire 10.\n\nEnhanced Senses (Ex): All members of the wild hunt have greensight 60 feet, scent, and see in darkness.\n\nInstinctive Cooperation (Ex): Creatures with the wild hunt subtype are immune to all supernatural abilities of other creatures with the wild hunt subtype that allow a saving throw (such as wild gaze).\n\nPlanar Acclimation (Ex): A creature with the wild hunt subtype is always considered to be on its home plane, regardless of what plane it finds itself upon. It never gains the extraplanar subtype.\n\nSpeak with Nature (Sp): Wild hunt creatures have know direction, speak with animals, and speak with plants as constant spell-like abilities, and can cast stone tell as a spell-like ability 3 times per day.\n\nWild Gaze (Su): All creatures within 30 feet that fail a Will save against the gaze of a member of the wild hunt instinctively recognize their power. Humanoids and monstrous humanoids stand frozen in awe, becoming paralyzed. Magical beasts and animals become frightened, and all other creatures become confused. These effects last for 1 round, and multiple failed saving throws against multiple members of the wild hunt in a single round do not cause this duration to stack. A creature that succeeds on a saving throw against this special attack is immune to the wild gaze from any member of the wild hunt for 24 hours. This is a mind-affecting effect. The save DC is Charisma-based.\n\nWild Grace (Su): Wild hunt creatures add their Charisma modifier as a deflection bonus to their AC.\n\nWild Hunt Link (Su): Members of the wild hunt can communicate telepathically across great distances and share abilities with each other. As long as a member of the hunt is not more than 500 feet away from the nearest other member of its hunt, it can participate in the wild hunt link. Each wild hunt creature shares a different set of abilities with other creatures in the link. A lone member of the wild hunt does not gain the benefit of any abilities it grants via its wild hunt link, and identical abilities granted by multiple wild hunt fey do not stack.",
+    "source": "d20pfsrd: https://www.d20pfsrd.com/bestiary/rules-for-monsters/creature-types/#wild_hunt_subtype (Wild Hunt Subtype)"
   }
 ]

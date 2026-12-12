@@ -13,9 +13,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fira+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"></noscript>
     <link rel="icon" type="image/png" href="../assets/logo-64.png">
-    <link rel="stylesheet" href="../css/style.css?v=15">
-    <link rel="stylesheet" href="../css/themes.css?v=8">
-    <link rel="stylesheet" href="../css/shell.css?v=9">
+    <link rel="stylesheet" href="../css/style.css?v=20">
 
     <script>
         // Display settings are mirrored into one small first-party cookie (pf_ui,
@@ -311,6 +309,7 @@
                 <div class="rail-label">Tools</div>
                 <button type="button" class="tab-btn" data-tab="tab-quick-creator" data-ico="bolt" title="Build a creature from an average baseline"><span class="tab-label">Quick Build</span></button>
                 <button type="button" class="tab-btn" data-tab="tab-templates" data-ico="layers" title="Apply Pathfinder 1e templates"><span class="tab-label">Templates</span><span class="rail-badge" aria-hidden="true"></span></button>
+                <button type="button" class="tab-btn" data-tab="tab-cr-check" data-ico="check" title="Compare the creature with the recommended stats for its CR"><span class="tab-label">CR Check</span><span class="rail-badge cr-rail-badge" aria-hidden="true"></span></button>
                 <div id="rail-tools-slot" style="display: contents;"></div>
             </nav>
 
@@ -327,11 +326,15 @@
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label>CR (Challenge Rating)</label>
+                                <label for="in-cr" title="Challenge Rating">CR</label>
                                 <input type="text" id="in-cr" value="1">
                             </div>
+                            <div class="form-group form-group-narrow">
+                                <label for="in-mr" title="Mythic rank (tier) of a mythic creature; mythic feats use it">MR</label>
+                                <input type="number" id="in-mr" value="" min="0" max="10" placeholder="-">
+                            </div>
                             <div class="form-group">
-                                <label>XP</label>
+                                <label for="in-xp" title="Experience points">XP</label>
                                 <input type="text" id="in-xp" value="400">
                             </div>
                         </div>
@@ -626,6 +629,14 @@
                             <div id="melee-container"></div>
                             <button type="button" id="btn-add-melee" class="btn-dashed-add">+ Add Melee Attack</button>
                         </div>
+                        <!-- conditional feat choices; shown only when the creature has the feat -->
+                        <div class="combat-options" id="combat-options" hidden>
+                            <span class="combat-options-title">Combat options</span>
+                            <label class="combat-option"><input type="checkbox" id="opt-power-attack" data-option="power_attack"> Power Attack</label>
+                            <label class="combat-option"><input type="checkbox" id="opt-deadly-aim" data-option="deadly_aim"> Deadly Aim</label>
+                            <label class="combat-option"><input type="checkbox" id="opt-combat-expertise" data-option="combat_expertise"> Combat Expertise</label>
+                            <input type="hidden" id="in-combat-options" value="">
+                        </div>
                         <div class="form-group">
                             <label>Ranged Attacks</label>
                             <div id="ranged-container"></div>
@@ -636,6 +647,14 @@
                             <label>Special Attacks</label>
                             <textarea id="in-special-attacks" rows="2"
                                 placeholder="e.g. mandibles (bite +7, 1d8+4), sudden strike"></textarea>
+                        </div>
+                        <!-- special attacks with live formulas (data/umr.json, js/mechanics.js) -->
+                        <div class="live-sa" id="live-sa">
+                            <div class="live-sa-list" id="live-sa-list"></div>
+                            <select id="live-sa-select" class="live-sa-select" aria-label="Add special attack" title="Adds a special attack whose DC and damage follow HD, ability scores and size">
+                                <option value="">Add special attack...</option>
+                            </select>
+                            <input type="hidden" id="in-special-attacks-live" value="">
                         </div>
                     </section>
 
@@ -726,10 +745,15 @@
                         <div class="form-group" style="position: relative;">
                             <label>Feats</label>
                             <input type="hidden" id="in-feats" value="">
+                            <!-- feat line at import: printed numbers already count these (js/mechanics.js) -->
+                            <input type="hidden" id="in-feats-baseline" value="">
+                            <input type="hidden" id="in-stats-baseline" value="">
                             <div id="selected-feats-container" class="selected-tags-container"></div>
                             <input type="text" id="in-feat-search" placeholder="Type feat name or prefix (e.g. Weapon Focus, wf, pa, ii)... ▼"
                                 autocomplete="off">
                             <ul id="feat-autocomplete-list" class="autocomplete-list" style="display: none;"></ul>
+                            <!-- what each recognised feat does (js/mechanics.js describe) -->
+                            <div class="feat-effects" id="feat-effects" aria-live="polite" hidden></div>
                         </div>
 
                         <div class="form-group">
@@ -891,7 +915,7 @@
                         <button type="button" class="tw-chip" role="tab" aria-selected="false" data-qb-mode="character">Character (Race &amp; Class)</button>
                     </div>
 
-                    <!-- QUICK CHARACTER BUILDER (js/charbuilder.js, rules in js/charbuilder-data.js) -->
+                    <!-- QUICK CHARACTER BUILDER (js/charbuilder.js, rules in js/charbuilder.js section 1) -->
                     <form id="quick-character-form" class="cb-form" style="display:none;" novalidate>
                         <section class="form-section quick-creator-section cb-instant" id="cb-instant">
                             <h2>Instant Character</h2>
@@ -1072,7 +1096,7 @@
                     </form>
 
                     <form id="quick-creature-form">
-                    <!-- INSTANT CREATURE (js/quickmonster.js): special kinds such as swarms, troops, spirits -->
+                    <!-- INSTANT CREATURE (js/charbuilder.js section 3): special kinds such as swarms, troops, spirits -->
                     <section class="form-section quick-creator-section cb-instant" id="qc-instant">
                         <h2>Instant Creature</h2>
                         <p class="quick-creator-help">
@@ -1266,6 +1290,24 @@
                         <input type="hidden" id="tw-sync" value="">
                     </section>
                 </div>
+
+                <!-- CR CHECK against Monster Statistics by CR (js/mechanics.js section 4); editor only -->
+                <div id="tab-cr-check" class="tab-pane" style="display:none;">
+                    <section class="form-section">
+                        <h2>CR Check</h2>
+                        <p class="tw-intro">
+                            Compares the creature in the preview (templates included) with the recommended
+                            numbers of its final CR (Bestiary, Monster Statistics by CR). Nothing here is added
+                            to the stat block.
+                        </p>
+                        <div class="cr-check" id="cr-check" aria-live="polite" hidden></div>
+                        <p class="cr-check-empty" id="cr-check-empty">Enter a CR between 1/2 and 30 to see the recommended ranges.</p>
+                    </section>
+                    <section class="form-section">
+                        <h2>Recommended Ranges by CR</h2>
+                        <div class="cr-ref-wrap" id="cr-ref"></div>
+                    </section>
+                </div>
             </div>
         </aside>
 
@@ -1279,6 +1321,7 @@
                         <div class="pf-cr-box">
                             <div class="pf-cr-label">CR</div>
                             <div id="out-cr" class="pf-cr-value">1</div>
+                            <div class="pf-mr-value" id="wrap-mr" hidden>/MR <span id="out-mr"></span></div>
                         </div>
                     </div>
 
@@ -1337,8 +1380,14 @@
                     <div class="pf-property-line" id="wrap-melee" style="display: none;">
                         <span class="pf-label">Melee</span> <span id="out-melee"></span>
                     </div>
+                    <div class="pf-property-line pf-option-line" id="wrap-melee-options" hidden>
+                        <span class="pf-label" id="out-melee-options-label"></span> <span id="out-melee-options"></span>
+                    </div>
                     <div class="pf-property-line" id="wrap-ranged" style="display: none;">
                         <span class="pf-label">Ranged</span> <span id="out-ranged"></span>
+                    </div>
+                    <div class="pf-property-line pf-option-line" id="wrap-ranged-options" hidden>
+                        <span class="pf-label" id="out-ranged-options-label"></span> <span id="out-ranged-options"></span>
                     </div>
                     <div class="pf-property-line" id="wrap-space-reach">
                         <span id="out-space-reach"><span class="pf-label">Space</span> 5 ft.; <span
@@ -1711,17 +1760,12 @@
     <datalist id="ranged-weapons-list"></datalist>
     <datalist id="magic-items-list"></datalist>
     <!-- Application Scripts -->
-    <script src="../js/state.js?v=9"></script>
-    <script src="../js/ui.js?v=10"></script>
-    <script src="../js/mechanics.js?v=8"></script>
-    <script src="../js/spells.js?v=9"></script>
-    <script src="../js/inventory.js?v=9"></script>
-    <script src="../js/auth.js?v=11"></script>
-    <script src="../js/templates.js?v=2"></script>
-    <script src="../js/script.js?v=14"></script>
-    <script src="../js/charbuilder-data.js?v=1"></script>
-    <script src="../js/charbuilder.js?v=2"></script>
-    <script src="../js/quickmonster.js?v=2"></script>
+    <script src="../js/state.js?v=14"></script>
+    <script src="../js/ui.js?v=11"></script>
+    <script src="../js/mechanics.js?v=9"></script>
+    <script src="../js/auth.js?v=12"></script>
+    <script src="../js/script.js?v=23"></script>
+    <script src="../js/charbuilder.js?v=5"></script>
     <script src="../js/shell.js?v=5"></script>
 </body>
 

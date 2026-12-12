@@ -413,6 +413,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (/^greater\s+spell\s+focus(\s*\(|\s*-|\s*$)/i.test(cleanTitle)) {
                 resolvedHTML = `<strong>Benefit:</strong> Add +1 to the DC for all saving throws against spells from the school of magic you select (+2 total with Spell Focus).`;
             } else {
+                // The creature's own Special Abilities text comes first (strict name rules, js/state.js).
+                const own = window.PMDBLib ? window.PMDBLib.findAbility(title) : null;
+                if (own && own.kind === 'This creature') {
+                    modalBody.innerHTML = own.html;
+                    modalOverlay.classList.add('active');
+                    return;
+                }
                 const strippedTitle = cleanTitle.replace(/\s*\([^)]*\)\s*/g, '').replace(/\s*-[^-]*$/g, '').trim();
                 const findIn = (arr) => {
                     if (!arr || !arr.length) return null;
@@ -432,12 +439,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (res) return res;
                     }
 
-                    // 3. Substring match
-                    return arr.find(item => {
-                        const itemName = (typeof item === 'object' && item !== null ? (item.name || item.spell || '') : item) || '';
-                        const cleanItem = itemName.toLowerCase().trim();
-                        return cleanItem === cleanTitle || cleanTitle.includes(cleanItem) || cleanItem.includes(cleanTitle);
-                    });
+                    // No substring guessing: "fire" must not open "Fire Resistance".
+                    return null;
                 };
 
                 const entry = findIn(window.allSpecialAbilitiesDB) ||
@@ -451,7 +454,12 @@ document.addEventListener('DOMContentLoaded', () => {
                               findIn(window.allArmorsDB) ||
                               findIn(window.allWeaponsDB);
 
-                if (entry && typeof entry === 'object') {
+                if (!entry && own) {
+                    // Library entry through the shared name rules ("rend (2 claws, 1d8+6)" -> Rend,
+                    // "vulnerable to fire" -> Vulnerability to Fire, class features ...)
+                    resolvedHTML = own.html + (own.name && own.name.toLowerCase() !== cleanTitle
+                        ? `<br><br><em>Library entry: ${own.name.replace(/</g, '&lt;')} (${own.kind})</em>` : '');
+                } else if (entry && typeof entry === 'object') {
                     if (entry.dmg_m || entry.crit) {
                         resolvedHTML = `<strong>Category:</strong> ${entry.type || 'Weapon'}<br><strong>Damage (M):</strong> ${entry.dmg_m || '—'}<br><strong>Critical:</strong> ${entry.crit || '20/x2'}${entry.dmg_type ? `<br><strong>Type:</strong> ${entry.dmg_type}` : ''}`;
                     } else if (entry.ac_bonus !== undefined || entry.acp !== undefined) {
@@ -468,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 } else {
-                    resolvedHTML = `<em>Pathfinder 1e reference for <strong>${title}</strong>.</em>`;
+                    resolvedHTML = `<em>No description for <strong>${String(title).replace(/</g, '&lt;')}</strong> in the PathMonsterDB libraries.</em>`;
                 }
             }
         }

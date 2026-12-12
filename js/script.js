@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'Zombie': { str: 2, dex: -2, con: 0, int: 0, wis: 10, cha: 10, natAc: 2, cr: 0, size: 0 }
     };
     window.templatesData = templatesData;
-    // Templates are defined in data/template.json and interpreted by js/templates.js.
+    // Templates are defined in data/template.json and interpreted by js/mechanics.js.
     const isSupportedTemplate = name => !!(name && window.PMDBTemplates && window.PMDBTemplates.find(name));
     let quickBuildTemplate = '';
 
@@ -309,6 +309,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Feat effects panel under the feat list: what each recognised feat does to the numbers.
+    // Feats of the imported feat line are already counted in its printed numbers.
+    function renderFeatEffects(FX, cur, base) {
+        const box = document.getElementById('feat-effects');
+        if (!box) return;
+        const rows = FX && cur ? FX.describe(cur) : [];
+        if (!rows.length) { box.hidden = true; box.innerHTML = ''; return; }
+        const esc = window.PMDBLib ? window.PMDBLib.escapeHtml : (t => String(t));
+        const baseNames = new Set(base ? FX.describe(base).map(r => r.name.toLowerCase() + (r.mythic ? '|m' : '')) : []);
+        const needsTier = cur.tier === 0 && rows.some(r => r.mythic);
+        box.innerHTML = '<div class="feat-effects-head"><span class="feat-effects-title">Feat effects</span>'
+            + `<span class="feat-effects-count">${rows.length} recognised</span></div>`
+            + (needsTier ? '<div class="feat-effects-warn" role="note">Mythic feats use the mythic rank: set MR on the Core tab.</div>' : '')
+            + '<ul class="feat-effects-list">' + rows.map(r => {
+                const known = baseNames.has(r.name.toLowerCase() + (r.mythic ? '|m' : ''));
+                const tags = (r.mythic ? '<span class="feat-effect-tag tag-mythic" title="Mythic version">M</span>' : '')
+                    + (known ? '<span class="feat-effect-tag tag-base" title="Part of the imported feat line: the printed numbers already count it">in print</span>' : '');
+                return `<li class="feat-effect feat-effect-${r.kind}"><span class="feat-effect-name">${esc(r.name)}</span>${tags}`
+                    + `<span class="feat-effect-text">${esc(r.text || 'no number change')}</span></li>`;
+            }).join('') + '</ul>';
+        box.hidden = false;
+    }
+
     function updatePreview() {
         // FEAT SYSTEM: STATE MANAGEMENT
         let featsRaw = document.getElementById('in-feats') ? document.getElementById('in-feats').value : '';
@@ -342,8 +365,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return { name: String(f || ''), description: '' };
         }).filter(f => f.name);
-        const featNames = currentFeats.map(f => f.name.toLowerCase());
-        // Template layer (data/template.json via js/templates.js). `tpl` is null when no template applies.
+        const featNames = currentFeats.map(f => (window.PMDBLib
+            ? (() => { const t = window.PMDBLib.parseFeatToken(f.name); return t.name + (t.param ? ' ' + t.param : ''); })()
+            : f.name).toLowerCase());
+        // Template layer (data/template.json via js/mechanics.js). `tpl` is null when no template applies.
         const appliedTemplateInput = document.getElementById('in-template-applied');
         const tplBaseAbilities = {};
         ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
@@ -376,6 +401,17 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // Feat effects (data/feat_effects.json, js/mechanics.js). Printed values (saves, AC
+        // dodge/natural, RAW attacks) get current minus baseline; built values get the full effect.
+        const FX = window.PMDBFeatEffects;
+        const featFx = FX ? FX.totals(currentFeats.map(f => f.name)) : null;
+        const baseFx = FX ? FX.totals(document.getElementById('in-feats-baseline')?.value || '') : null;
+        const featDelta = FX ? FX.delta(featFx, baseFx) : { fort: 0, ref: 0, will: 0, ac_dodge: 0, ac_natural: 0 };
+        window.activeFeatFx = featFx ? { cur: featFx, base: baseFx } : null;
+        if (FX) FX.syncOptionControls(featFx);
+        renderFeatEffects(FX, featFx, baseFx);
+        const combatOptions = FX && featFx ? FX.activeOptions(featFx) : new Set();
+
         updateQuickTemplateControls();
 
         // Magic Items Modifiers (Pathfinder 1e Stacking Rules)
@@ -392,11 +428,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Custom rendering for feats
                     if (currentFeats.length > 0) {
                         output.innerHTML = currentFeats.map(f => {
-                            const featName = (f.name || '').trim();
-                            const rawDesc = window.getFeatDescription(featName, f.description);
+                            let featName = (f.name || '').trim();
+                            let lookupName = featName;
+                            let marks = '';
+                            if (window.PMDBLib) {
+                                // "Weapon Finesse B" / "Improved Critical (bite) M*": markers become superscripts,
+                                // the description comes from the library entry the name links to.
+                                const t = window.PMDBLib.parseFeatToken(featName);
+                                marks = window.PMDBLib.markHtml(t);
+                                featName = t.name + (t.param ? ' ' + t.param : '');
+                                lookupName = (t.feat ? t.feat.name : t.name) + (t.param ? ' ' + t.param : '');
+                            }
+                            const rawDesc = window.getFeatDescription(lookupName, f.description);
                             const safeName = featName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
                             const desc = rawDesc.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                            return `<a href="#" onclick="if(window.showInfoModal) window.showInfoModal('${safeName}', '${desc}', 'Feat'); return false;" class="pf-feat" style="color: inherit; text-decoration: underline dotted;" title="${sanitizeText(featName)}">${sanitizeText(featName)}</a>`;
+                            return `<a href="#" onclick="if(window.showInfoModal) window.showInfoModal('${safeName}', '${desc}', 'Feat'); return false;" class="pf-feat" style="color: inherit; text-decoration: underline dotted;" title="${sanitizeText(featName)}">${sanitizeText(featName)}</a>${marks}`;
                         }).join(', ');
                     } else {
                         output.innerHTML = '';
@@ -411,19 +457,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         text = tpl.alignment;
                     } else if (field === 'fort') {
                         let baseVal = parseInt(text) || 0;
-                        if (featNames.some(f => f.includes('great fortitude'))) baseVal += 2;
+                        baseVal += featDelta.fort;
                         baseVal += (itemMods.saves_resistance || itemMods.fort_resistance || 0);
                         if (tpl) baseVal += tpl.saveDelta.fort;
                         text = formatMod(baseVal);
                     } else if (field === 'ref') {
                         let baseVal = parseInt(text) || 0;
-                        if (featNames.some(f => f.includes('lightning reflexes'))) baseVal += 2;
+                        baseVal += featDelta.ref;
                         baseVal += (itemMods.saves_resistance || itemMods.ref_resistance || 0);
                         if (tpl) baseVal += tpl.saveDelta.ref;
                         text = formatMod(baseVal);
                     } else if (field === 'will') {
                         let baseVal = parseInt(text) || 0;
-                        if (featNames.some(f => f.includes('iron will'))) baseVal += 2;
+                        baseVal += featDelta.will;
                         baseVal += (itemMods.saves_resistance || itemMods.will_resistance || 0);
                         if (tpl) baseVal += tpl.saveDelta.will;
                         // Conditional save modifiers ("+3; +2 vs. enchantments") follow the Will save.
@@ -455,12 +501,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 outCr.textContent = baseCrStr;
             }
         }
+        // Mythic rank: "CR 10/MR 4" like the books
+        const mrVal = parseInt(document.getElementById('in-mr')?.value, 10) || 0;
+        const outMr = document.getElementById('out-mr');
+        const wrapMr = document.getElementById('wrap-mr');
+        if (outMr && wrapMr) { outMr.textContent = mrVal > 0 ? String(mrVal) : ''; wrapMr.hidden = mrVal <= 0; }
         const outXp = document.getElementById('out-xp');
         const templateXp = outCr ? crToXp[outCr.textContent.trim()] : '';
         if (appliedTemplate && outXp && templateXp) outXp.textContent = templateXp;
 
         // Stats & Modifiers
         let mods = {};
+        const finalScores = {};   // null = no score ("-"); used by live special attacks and DCs
         ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
             const input = document.getElementById(`in-${stat}`);
             const outScore = document.getElementById(`out-${stat}`);
@@ -472,9 +524,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     score += (itemMods[stat] || 0);
                     const mod = calculateModifier(score);
                     mods[stat] = mod;
+                    finalScores[stat] = score;
                     outScore.textContent = score;
                     outMod.textContent = `(${formatMod(mod)})`;
                 } else {
+                    finalScores[stat] = null;
                     outScore.textContent = (tpl && tpl.removed.includes(stat)) ? "—" : "-";
                     outMod.textContent = "";
                     mods[stat] = 0;
@@ -490,6 +544,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (outSize) {
             outSize.textContent = size;
         }
+
+        // Numbers typed in text (DCs, skills, SLA DCs) follow the stat changes since import (js/mechanics.js)
+        const shiftCtx = window.PMDBStatShift
+            ? window.PMDBStatShift.context({ hd: templateHd, size, abilities: finalScores,
+                armor: document.getElementById('in-armor-name')?.value || '', shield: document.getElementById('in-shield-name')?.value || '' },
+                currentFeats.map(f => f.name),
+                document.getElementById('in-feats-baseline')?.value || '', document.getElementById('in-stats-baseline')?.value || '')
+            : null;
+        window.activeStatShift = shiftCtx && shiftCtx.active ? shiftCtx : null;
+        const typedHtml = text => (window.activeStatShift ? window.activeStatShift.specialAttacksHtml(text, sanitizeText) : sanitizeText(text));
 
         // Subtypes
         const typeVal = document.getElementById('in-type') ? document.getElementById('in-type').value : '';
@@ -521,9 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const extraInit = parseInt(document.getElementById('in-init-extra').value) || 0;
         let totalInit = mods['dex'] + extraInit;
 
-        if (featNames.some(f => f.includes('improved init') || f.includes('improved initiative'))) {
-            totalInit += 4;
-        }
+        totalInit += featFx ? featFx.init : 0;
 
         const outInit = document.getElementById('out-init');
         if (outInit) outInit.textContent = formatMod(totalInit);
@@ -555,8 +617,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const hpModStat = (creatureType.includes('undead')) ? mods['cha'] : mods['con'];
 
         let hpBonus = hdAmt * hpModStat;
-        if (featNames.some(f => f.includes('toughness'))) {
-            hpBonus += Math.max(3, hdAmt);
+        if (featFx && featFx.toughness) {
+            hpBonus += Math.max(3, hdAmt) * (featFx.toughnessMult || 1);   // mythic Toughness doubles it
         }
 
         if (creatureType === 'construct') {
@@ -593,13 +655,15 @@ document.addEventListener('DOMContentLoaded', () => {
         let acNat = baseNatAc + (tpl ? tpl.natAc : 0);
         if (tpl && tpl.natAcMin !== null && baseNatAc >= tpl.natAcMin) acNat = Math.max(tpl.natAcMin, acNat);
         if (tpl && tpl.natAcFloor !== null && tpl.natAcFloor !== undefined) acNat = Math.max(tpl.natAcFloor, acNat);
-        acNat += (itemMods.ac_natural || 0);
+        acNat += (itemMods.ac_natural || 0) + featDelta.ac_natural;
         let acDef = (parseInt(document.getElementById('in-ac-deflection').value) || 0) + (itemMods.ac_deflection || 0);
         let acDodge = parseInt(document.getElementById('in-ac-dodge').value) || 0;
 
-        if (featNames.some(f => f.includes('dodge'))) {
-            acDodge += 1;
-        }
+        acDodge += featDelta.ac_dodge;
+        // Combat Expertise (switched on) never changes the AC line: its dodge bonus (step, +2
+        // mythic) is shown on its own option line under the attacks (renderAttacks).
+        const ceDodge = combatOptions.has('combat_expertise')
+            ? FX.optionStep(parseInt(document.getElementById('in-bab').value, 10) || 0) + (featFx.optionDodge || 0) : 0;
 
         const defAbsText = document.getElementById('in-def-abilities') ? document.getElementById('in-def-abilities').value.toLowerCase() : '';
         const isIncorporeal = subtypes.concat(tpl ? tpl.subtypes : []).map(s => s.toLowerCase()).includes('incorporeal') || /\bincorporeal\b/.test(defAbsText);
@@ -634,6 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             outAc.innerHTML = `${totalAc}, touch ${touchAc}, flat-footed ${flatAc}${details.length > 0 ? ` (${details.join(', ')})` : ''}`;
         }
+        window.activeCeDefense = ceDodge ? { dodge: ceDodge, ac: totalAc + ceDodge, touch: touchAc + ceDodge, flat: flatAc } : null;
 
         // CMB & CMD
         const bab = parseInt(document.getElementById('in-bab').value) || 0;
@@ -644,7 +709,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cmdExtra = parseInt(document.getElementById('in-cmd-extra') ? document.getElementById('in-cmd-extra').value : 0) || 0;
 
         let cmbStrMod = mods['str'];
-        if (['Fine', 'Diminutive', 'Tiny'].includes(size) || featNames.some(f => f.includes('agile maneuvers'))) {
+        if (['Fine', 'Diminutive', 'Tiny'].includes(size) || (featFx && featFx.cmbDex)) {
             cmbStrMod = Math.max(mods['str'], mods['dex']);
         }
 
@@ -674,6 +739,22 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        // Combat maneuver feats (Improved / Greater Grapple ...): "+14 (+16 grapple)", "27 (29 vs. grapple)".
+        // Built values get the items; printed (imported) text moves by the feats added / removed since import.
+        if (FX && featFx) {
+            const custom = el => el && el.dataset.custom === 'true';
+            if (custom(inCmbEl)) displayCmb = FX.shiftManeuverText(displayCmb, 'cmb', featFx, baseFx);
+            else {
+                const items = FX.maneuverItems(featFx, 'cmb', calculatedCmb);
+                if (items.length) displayCmb += ` (${items.join(', ')})`;
+            }
+            if (custom(inCmdEl)) displayCmd = FX.shiftManeuverText(displayCmd, 'cmd', featFx, baseFx);
+            else {
+                const items = FX.maneuverItems(featFx, 'cmd', calculatedCmd);
+                if (items.length) displayCmd += ` (${items.join(', ')})`;
+            }
+            if (window.activeCeDefense) window.activeCeDefense.cmd = parseInt(displayCmd, 10) + window.activeCeDefense.dodge;
+        }
         if (outCmbEl) outCmbEl.textContent = displayCmb;
         if (outCmdEl) outCmdEl.textContent = displayCmd;
 
@@ -681,7 +762,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const inSA = document.getElementById('in-special-attacks');
         const outSA = document.getElementById('out-special-attacks');
         if (inSA && outSA) {
-            outSA.innerHTML = sanitizeText(inSA.value.trim());
+            // Picked special attacks (js/mechanics.js): rebuilt from the final numbers on every preview
+            const umrCtx = {
+                hd: templateHd, abilities: finalScores, size, bab, natAc: acNat, hp: avgHp,
+                feats: currentFeats.map(f => f.name)
+            };
+            window.PMDBUmrContext = () => umrCtx;
+            const liveSA = window.PMDBUmr ? window.PMDBUmr.renderAll(umrCtx) : [];
+            if (window.PMDBUmr) window.PMDBUmr.refreshRowOutputs(umrCtx);
+            const typedSA = inSA.value.trim();
+            if (liveSA.length) {
+                // mergeInto puts the live lines last: typed part first, then one link per live line
+                const lines = liveSA.map(l => l.text);
+                const merged = window.PMDBUmr.mergeInto(typedSA, lines);
+                const typedPart = merged.slice(0, merged.length - lines.join(', ').length).replace(/,\s*$/, '');
+                const links = liveSA.map(l => {
+                    const nm = escapeHtml(l.text.split(/\s*[(+]/)[0]).replace(/'/g, "\\'");
+                    return `<a href="#" class="pf-live-sa" title="${escapeHtml(l.how || 'Calculated from the current stats')}" onclick="if(window.showInfoModal) window.showInfoModal('${nm}', '', 'Special Attack'); return false;">${escapeHtml(l.text)}</a>`;
+                });
+                outSA.innerHTML = (typedPart ? [typedHtml(typedPart)] : []).concat(links).join(', ');
+            } else {
+                outSA.innerHTML = typedHtml(typedSA);
+            }
             if (tpl) {
                 const existingSA = inSA.value.toLowerCase();
                 tpl.specialAttacks.forEach(attack => {
@@ -714,7 +816,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const outSkills = document.getElementById('out-skills');
         const wrapSkills = document.getElementById('wrap-skills');
         if (outSkills && wrapSkills) {
-            outSkills.textContent = skillsArr.length > 0 ? skillsArr.join(', ') : '';
+            if (window.activeStatShift && skillsArr.length) {
+                outSkills.innerHTML = skillsArr.map(s => window.activeStatShift.skillHtml(s)).join(', ');
+            } else {
+                outSkills.textContent = skillsArr.length > 0 ? skillsArr.join(', ') : '';
+            }
             wrapSkills.style.display = skillsArr.length > 0 ? 'block' : 'none';
         }
 
@@ -912,6 +1018,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof updateGearDisplay === 'function') updateGearDisplay();
         renderLoreFields();
         if (typeof updateStatBadges === 'function') updateStatBadges();
+        if (window.PMDBCrCheck) window.PMDBCrCheck.refresh();
 
         if (typeof window.applyMechanics === 'function') window.applyMechanics();
         if (typeof paginateStatblock === 'function') paginateStatblock();
@@ -1212,6 +1319,23 @@ document.addEventListener('DOMContentLoaded', () => {
             list.innerHTML = '';
 
             const items = document.querySelectorAll('.sla-item');
+            // DC context for spells without a written DC: the creature's own offset, else its Cha modifier
+            const slaCtx = { offset: null, chaMod: 0 };
+            if (window.PMDBLib) {
+                const lines = [];
+                items.forEach(item => {
+                    const f = item.querySelector('.sla-freq'), s = item.querySelector('.sla-spells');
+                    lines.push((s && s.value) || '');
+                    if (f && f.value && /[—–-]/.test(f.value)) lines.push(f.value.split(/[—–-]/).slice(1).join('-'));
+                });
+                slaCtx.offset = window.PMDBLib.slaDcOffset(lines);
+                // written DCs follow the Cha change since import (js/mechanics.js)
+                slaCtx.chaShift = window.activeStatShift ? window.activeStatShift.chaDelta() : 0;
+                if (slaCtx.offset !== null) slaCtx.offset += slaCtx.chaShift;
+                // final Charisma as shown on the sheet (templates and items included), else the entered score
+                const chaScore = parseInt(document.getElementById('out-cha')?.textContent, 10);
+                slaCtx.chaMod = calculateModifier(!isNaN(chaScore) ? chaScore : (parseInt(document.getElementById('in-cha')?.value, 10) || 10));
+            }
             items.forEach(item => {
                 const freqInput = item.querySelector('.sla-freq');
                 const spellsInput = item.querySelector('.sla-spells');
@@ -1261,18 +1385,39 @@ document.addEventListener('DOMContentLoaded', () => {
                     let html = '';
                     if (freq) html += `<span class="pf-label">${freq}</span>—`;
 
-                    if (spells) {
-                        const spellTokens = spells.split(',').map(s => s.trim()).filter(Boolean);
-                        const formattedSpells = spellTokens.map(tok => {
-                            const mNote = tok.match(/^(.*?)\s*(\([^)]+\)|\[[^\]]+\])$/);
-                            if (mNote && mNote[1]) {
-                                const sName = mNote[1].trim();
-                                const note = mNote[2].trim();
-                                return `<i>${sName}</i> ${note}`;
+                    if (spells && window.PMDBLib) {
+                        // Every spell links to data/spells.json. A written DC is never changed; a spell
+                        // the official stat blocks always give a save gets a calculated DC when none is written.
+                        const lib = window.PMDBLib;
+                        const esc = lib.escapeHtml;
+                        html += lib.slaEntries(spells).map(e => {
+                            let note = e.note ? ' ' + esc(e.note) : '';
+                            if (note && slaCtx.chaShift) {
+                                note = note.replace(/\bDC\s*(\d+)/gi, (m, n) => `<span class="pf-auto-dc" title="was DC ${n}; ${slaCtx.chaShift > 0 ? '+' : ''}${slaCtx.chaShift} Cha">DC ${parseInt(n, 10) + slaCtx.chaShift}</span>`);
                             }
-                            return `<i>${tok}</i>`;
-                        });
-                        html += formattedSpells.join(', ');
+                            if (!e.spell) {
+                                // not a spell: a class power (touch of evil ...) or a library rule (summon)
+                                const hit = lib.findAbility(e.name);
+                                return hit ? `<i><a href="#" class="pf-spell pf-power" data-pm-ability="${esc(e.name)}" title="${esc(hit.kind)}">${esc(e.name)}</a></i>${note}` : `<i>${esc(e.name)}</i>${note}`;
+                            }
+                            const writtenRaw = (e.note.match(/\bDC\s*(\d+)/i) || [])[1];
+                            const written = writtenRaw ? String(parseInt(writtenRaw, 10) + (slaCtx.chaShift || 0)) : writtenRaw;
+                            let dcAttr = written ? `${written} (as written)` : '';
+                            let auto = '';
+                            const lvl = lib.slaLevel(e.spell);
+                            if (!e.note && lvl !== null && lib.spellSave(e.spell) === true) {
+                                const off = slaCtx.offset !== null ? slaCtx.offset : slaCtx.chaMod;
+                                const dc = 10 + lvl + off;
+                                const how = slaCtx.offset !== null
+                                    ? `10 + spell level ${lvl} + ${off} (the offset of this creature's other DCs)`
+                                    : `10 + spell level ${lvl} + Cha modifier ${off}`;
+                                dcAttr = `${dc}: ${how}`;
+                                auto = ` <span class="pf-auto-dc" title="Calculated: ${esc(how)}">(DC ${dc})</span>`;
+                            }
+                            return `<i><a href="#" class="pf-spell" data-pm-spell="${esc(e.spell.name)}" data-pm-dc="${esc(dcAttr)}">${esc(e.name)}</a></i>${note}${auto}`;
+                        }).join(', ');
+                    } else if (spells) {
+                        html += spells.split(',').map(s => s.trim()).filter(Boolean).map(tok => `<i>${tok}</i>`).join(', ');
                     }
                     div.innerHTML = html;
                 }
@@ -1311,11 +1456,31 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof updatePreview === 'function') updatePreview();
         }, 40);
     }
-    PMDBData.json('/data/auras.json').then(d => { window.allAurasDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load auras.json:', e));
+    // auras, immunities, resistances, weaknesses: one file (data/defenses.json), one request
+    PMDBData.json('/data/defenses.json').then(d => {
+        window.allAurasDB = d.auras || [];
+        window.allImmunitiesDB = d.immunities || [];
+        window.allResistancesDB = d.resistances || [];
+        window.allWeaknessesDB = d.weaknesses || [];
+        refreshPreviewSoon();
+    }).catch(e => console.warn('Could not load defenses.json:', e));
     PMDBData.json('/data/special_abilities.json').then(d => { window.allSpecialAbilitiesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load special_abilities.json:', e));
-    PMDBData.json('/data/immunities.json').then(d => { window.allImmunitiesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load immunities.json:', e));
-    PMDBData.json('/data/resistances.json').then(d => { window.allResistancesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load resistances.json:', e));
-    PMDBData.json('/data/weaknesses.json').then(d => { window.allWeaknessesDB = d; refreshPreviewSoon(); }).catch(e => console.warn('Could not load weaknesses.json:', e));
+    // spell_saves.json (which spells take a save DC) and class_features.json for PMDBLib (js/state.js)
+    if (window.PMDBLib) window.PMDBLib.load(refreshPreviewSoon);
+    // data/cr_table.json for the CR check badges (PMDBCrCheck, js/mechanics.js)
+    if (window.PMDBCrCheck) window.PMDBCrCheck.load(refreshPreviewSoon);
+    // data/umr.json text_shift rules for numbers inside text (js/mechanics.js)
+    if (window.PMDBStatShift) window.PMDBStatShift.load(refreshPreviewSoon);
+    // data/umr.json special attack picker (js/mechanics.js)
+    if (window.PMDBUmr) {
+        window.PMDBUmr.load(refreshPreviewSoon);
+        window.PMDBUmr.bind(refreshPreviewSoon);
+    }
+    // data/feat_effects.json (js/mechanics.js) and the Power Attack / Deadly Aim / Combat Expertise switches
+    if (window.PMDBFeatEffects) {
+        window.PMDBFeatEffects.load(refreshPreviewSoon);
+        window.PMDBFeatEffects.bindOptionControls(() => { renderAttacks(); updatePreview(); });
+    }
 
     // =========================================================
     // ATTACK SYSTEM
@@ -1415,82 +1580,102 @@ document.addEventListener('DOMContentLoaded', () => {
         const rawStrDelta = strMod - modOf(baseStrScore);
         const rawDexDelta = dexMod - modOf(baseDexScore);
 
-        function applyPAtoRaw(text, rawEl, babVal, isMelee) {
+        // RAW attack lines are printed numbers: they keep everything the stat block already
+        // counts and change only by what differs now (BAB, template Str/Dex/size, weapon feats
+        // added or removed since import). Each attack is matched by its own name, so Weapon
+        // Focus (bite) changes the bite and nothing else. opts: the combat options to fold in
+        // (empty for the stat block line, the switched-on ones for the option line).
+        function applyPAtoRaw(text, rawEl, babVal, isMelee, opts) {
             if (!text) return text;
 
-            let baseBab = parseInt(rawEl.getAttribute('data-base-bab'));
-            let babDiff = 0;
-            if (!isNaN(baseBab)) {
-                babDiff = babVal - baseBab;
-            }
+            const baseBab = parseInt(rawEl.getAttribute('data-base-bab'), 10);
+            const babDiff = isNaN(baseBab) ? 0 : babVal - baseBab;
+            const FX = window.PMDBFeatEffects;
+            const cur = window.activeFeatFx ? window.activeFeatFx.cur : null;
+            const base = window.activeFeatFx ? window.activeFeatFx.base : null;
+            const none = { attack: 0, damage: 0, threat: 0 };
+            const options = opts || new Set();
+            const step = FX ? FX.optionStep(babVal) : 0;
+            const powerAttack = isMelee && options.has('power_attack');
+            const deadlyAim = !isMelee && options.has('deadly_aim');
+            const expertise = isMelee && options.has('combat_expertise');
+            const tplAtkDelta = (isMelee ? rawStrDelta : rawDexDelta) + rawSizeAtkDelta;
+            const tplDmgDelta = isMelee ? rawStrDelta : 0;
 
-            const featList = window.activeFeats ? window.activeFeats.map(f => (typeof f === 'object' && f !== null ? (f.name || '') : String(f || '')).toLowerCase()) : [];
-            let wfBonus = 0;
-            let wsBonus = 0;
-            if (featList.some(f => f.includes('weapon focus'))) wfBonus += 1;
-            if (featList.some(f => f.includes('greater weapon focus'))) wfBonus += 1;
-            if (featList.some(f => f.includes('weapon specialization'))) wsBonus += 2;
-            if (featList.some(f => f.includes('greater weapon specialization'))) wsBonus += 2;
+            const attackRe = /([+-]\d+(?:\/[+-]?\d+)*)\s*\(\s*(\d+d\d+)(?:\s*([+-])\s*(\d+))?([^\)]*)\)/gi;
+            const count = (text.match(attackRe) || []).length;
+            // secondary natural attacks print -5 (-2 with Multiattack) below the primary ones (all rows of the list)
+            const listEl = rawEl.closest('#melee-container, #ranged-container');
+            const listText = listEl ? [...listEl.querySelectorAll('.atk-raw')].map(el => el.value).join(', ') : text;
+            const topBonus = Math.max(...[...listText.matchAll(attackRe)].map(m => parseInt(m[1], 10)).filter(n => !isNaN(n)), -99);
+            let index = 0;
+            let prevEnd = 0;
 
-            const paPenalty = -1 - Math.floor(babVal / 4);
+            return text.replace(attackRe, (match, atkStr, diceStr, sign, dmgVal, critStr, offset) => {
+                // the attack's name: text since the previous attack, without "," / "or" / "and"
+                const name = text.slice(prevEnd, offset).replace(/^[\s,;]*(?:(?:or|and)\b)?\s*/i, '').trim();
+                prevEnd = offset + match.length;
+                const first = index === 0;
+                index++;
 
-            return text.replace(/([+-]\d+(?:\/[+-]?\d+)*)\s*\(\s*(\d+d\d+)(?:\s*([+-])\s*(\d+))?([^\)]*)\)/gi, (match, atkStr, diceStr, sign, dmgVal, critStr, offset, fullStr) => {
-                const textBefore = fullStr.substring(Math.max(0, offset - 30), offset).toLowerCase();
-                let paBonus = 0;
-                let currentPenalty = 0;
-
-                // Only apply PA/Deadly Aim bonuses if the feat is active
-                if ((isMelee && featList.some(f => f.includes('power attack'))) || (!isMelee && featList.some(f => f.includes('deadly aim')))) {
-                    currentPenalty = paPenalty;
-                    paBonus = (-paPenalty) * 2;
-                    let isTwoHanded = textBefore.match(/great|spear|halberd|two-handed|falchion|glaive|guisarme|lance|scythe|earth breaker/);
-                    if (isMelee && isTwoHanded) {
-                        paBonus = (-paPenalty) * 3;
-                    } else if (isMelee && textBefore.match(/off-hand|secondary/)) {
-                        paBonus = (-paPenalty) * 1;
+                const now = FX && cur ? FX.weaponBonus(cur, name) : none;
+                const then = FX && base ? FX.weaponBonus(base, name) : none;
+                let optAtk = 0;
+                let optDmg = 0;
+                let furiousRefund = 0;
+                if (powerAttack) {
+                    // a lone natural attack (Str x1.5): the only attack of the only melee row, no "2 claws"
+                    const rows = document.querySelectorAll('#melee-container .dynamic-item-row').length;
+                    const several = /^\s*(\d+)\s/.test(name) && parseInt(name, 10) > 1;
+                    // printed damage shows how much Str the attack adds: 1.5x Str -> x3, 0.5x Str -> x1
+                    const s = modOf(baseStrScore);
+                    const printedDmg = sign && dmgVal ? parseInt(sign + dmgVal, 10) : 0;
+                    let strShare = '';
+                    if (s >= 2 && FX.isNatural(name)) {
+                        if (printedDmg >= Math.floor(s * 1.5) && Math.floor(s * 1.5) > s) strShare = 'high';
+                        else if (printedDmg <= Math.floor(s / 2)) strShare = 'low';
+                        else strShare = 'normal';
                     }
-
-                    // Furious Focus: Removes Power Attack negative attack penalty completely while keeping damage bonus
-                    if (isMelee && featList.some(f => f.includes('furious focus'))) {
-                        currentPenalty = 0;
-                    }
+                    const secondary = FX.isNatural(name) && topBonus - parseInt(atkStr, 10) >= 2;
+                    const mult = FX.powerAttackMultiplier(name, { lone: count === 1 && rows <= 1 && !several, count: several ? 2 : count, strShare, secondary });
+                    optAtk -= step;
+                    optDmg += FX.optionDamage(cur, 'power_attack', step, mult);
+                    // Furious Focus: no Power Attack penalty on the first attack with a two-handed weapon
+                    if (cur.furiousFocus && first && mult === 3 && !FX.isNatural(name)) furiousRefund = step;
                 }
+                if (deadlyAim) { optAtk -= step; optDmg += FX.optionDamage(cur, 'deadly_aim', step, 2); }
+                if (expertise) optAtk -= step;
 
-                const newAtkStr = atkStr.split('/').map(v => {
-                    const val = parseInt(v);
+                const atkShift = babDiff + tplAtkDelta + (now.attack - then.attack) + optAtk;
+                const newAtkStr = atkStr.split('/').map((v, i) => {
+                    const val = parseInt(v, 10);
                     if (isNaN(val)) return v;
-                    const tplAtkDelta = (isMelee ? rawStrDelta : rawDexDelta) + rawSizeAtkDelta;
-                    const newVal = val + currentPenalty + wfBonus + babDiff + tplAtkDelta;
-                    return (newVal >= 0 && !v.startsWith('-') && v !== '0' && (v.startsWith('+') || newVal > 0) ? '+' : '') + newVal;
+                    const newVal = val + atkShift + (i === 0 ? furiousRefund : 0);
+                    return (newVal >= 0 ? '+' : '') + newVal;
                 }).join('/');
 
-                let newDmgVal = 0;
-                const tplDmgDelta = isMelee ? rawStrDelta : 0;
-                if (sign && dmgVal) {
-                    newDmgVal = parseInt(sign + dmgVal) + paBonus + wsBonus + tplDmgDelta;
-                } else {
-                    newDmgVal = paBonus + wsBonus + tplDmgDelta;
-                }
+                const newDmgVal = (sign && dmgVal ? parseInt(sign + dmgVal, 10) : 0)
+                    + optDmg + (now.damage - then.damage) + tplDmgDelta;
+                // Improved Natural Attack added / removed since import: dice one step up / down
+                let newDmgStr = (now.dice - then.dice) && FX ? FX.stepDice(diceStr, now.dice - then.dice) : diceStr;
+                if (newDmgVal !== 0) newDmgStr += (newDmgVal > 0 ? '+' : '') + newDmgVal;
 
-                let newDmgStr = diceStr;
-                if (newDmgVal !== 0) {
-                    newDmgStr += (newDmgVal > 0 ? '+' : '') + newDmgVal;
-                }
-
-                // Apply Improved Critical
+                // Improved Critical added (+1) or removed (-1) since import doubles / halves the threat range
                 let finalCrit = critStr || '';
-                if (featList.some(f => f.includes('improved critical'))) {
-                    if (!finalCrit) finalCrit = '/19-20';
-                    else if (finalCrit.includes('19-20') || finalCrit.includes('19–20')) finalCrit = finalCrit.replace(/19[-–]20/, '17-20');
-                    else if (finalCrit.includes('18-20') || finalCrit.includes('18–20')) finalCrit = finalCrit.replace(/18[-–]20/, '15-20');
-                    else if (finalCrit.includes('x') && !finalCrit.includes('20')) finalCrit = '/19-20' + finalCrit;
+                const threatSteps = now.threat - then.threat;
+                if (threatSteps && FX) {
+                    const m = finalCrit.match(/^\/(\d+)[-\u2013]20/);
+                    const lo = FX.shiftThreat(m ? parseInt(m[1], 10) : 20, threatSteps);
+                    finalCrit = FX.threatText(lo) + (m ? finalCrit.slice(m[0].length) : finalCrit);
                 }
+                // mythic Improved Critical: critical multiplier +1
+                if ((now.crit - then.crit) && FX) finalCrit = FX.shiftCritMult(finalCrit, now.crit - then.crit);
 
                 return newAtkStr + ' (' + newDmgStr + finalCrit + ')';
             });
         }
 
-        function processRow(item, isMelee) {
+        function processRow(item, isMelee, opts) {
             const mode = item.querySelector('.atk-mode') ? item.querySelector('.atk-mode').value : 'calc';
             const featList = window.activeFeats ? window.activeFeats.map(f => (typeof f === 'object' && f !== null ? (f.name || '') : String(f || '')).toLowerCase()) : [];
 
@@ -1498,7 +1683,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rawEl = item.querySelector('.atk-raw');
                 if (rawEl && rawEl.value.trim()) {
                     let rawText = sanitizeText(rawEl.value.trim());
-                    rawText = applyPAtoRaw(rawText, rawEl, bab, isMelee);
+                    rawText = applyPAtoRaw(rawText, rawEl, bab, isMelee, opts);
                     return rawText;
                 }
                 return null;
@@ -1526,33 +1711,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 critStr = weaponObj.crit && weaponObj.crit !== 'x2' && weaponObj.crit !== '20/x2' ? `/${weaponObj.crit}` : '';
             }
 
-            // Power Attack / Deadly Aim calculation
+            // Combat options (Power Attack / Deadly Aim / Combat Expertise) only while switched on
+            const FX = window.PMDBFeatEffects;
+            const cur = window.activeFeatFx ? window.activeFeatFx.cur : null;
+            const options = opts || new Set();
+            const step = FX ? FX.optionStep(bab) : 0;
             let paPenalty = 0;
             let paBonus = 0;
+            let furiousRefund = 0;
 
-            if (isMelee && featList.some(f => f.includes('power attack'))) {
-                let basePenalty = -1 - Math.floor(bab / 4);
-                if (strMult >= 1.5) paBonus = (-basePenalty) * 3;
-                else if (strMult <= 0.5 || isSecondary) paBonus = (-basePenalty) * 1;
-                else paBonus = (-basePenalty) * 2;
-                paPenalty = basePenalty;
-                // Furious Focus: Removes Power Attack negative attack penalty completely while keeping damage bonus
-                if (featList.some(f => f.includes('furious focus'))) {
-                    paPenalty = 0;
-                }
-            } else if (!isMelee && featList.some(f => f.includes('deadly aim'))) {
-                paPenalty = -1 - Math.floor(bab / 4);
-                paBonus = (-paPenalty) * 2;
+            if (isMelee && options.has('power_attack')) {
+                const mult = strMult >= 1.5 ? 3 : (strMult <= 0.5 || isSecondary) ? 1 : 2;
+                paBonus = FX.optionDamage(cur, 'power_attack', step, mult);
+                paPenalty = -step;
+                // Furious Focus: no penalty on the first attack with a two-handed weapon
+                if (cur.furiousFocus && strMult >= 1.5) furiousRefund = step;
+            } else if (!isMelee && options.has('deadly_aim')) {
+                paPenalty = -step;
+                paBonus = FX.optionDamage(cur, 'deadly_aim', step, 2);
             }
+            if (isMelee && options.has('combat_expertise')) paPenalty -= step;
 
-            // Weapon Focus / Specialization / Training & Masterwork
+            // Weapon Focus / Specialization (only for the weapon the feat names) / Masterwork
             let featAtkBonus = isMw ? 1 : 0;
             let featDmgBonus = 0;
-
-            if (featList.some(f => f.includes('weapon focus') && (f.includes(type.toLowerCase()) || !f.includes('(')))) featAtkBonus += 1;
-            if (featList.some(f => f.includes('greater weapon focus') && (f.includes(type.toLowerCase()) || !f.includes('(')))) featAtkBonus += 1;
-            if (featList.some(f => f.includes('weapon specialization') && (f.includes(type.toLowerCase()) || !f.includes('(')))) featDmgBonus += 2;
-            if (featList.some(f => f.includes('greater weapon specialization') && (f.includes(type.toLowerCase()) || !f.includes('(')))) featDmgBonus += 2;
+            const weaponFx = FX && cur ? FX.weaponBonus(cur, type) : { attack: 0, damage: 0, threat: 0, dice: 0, crit: 0 };
+            featAtkBonus += weaponFx.attack;
+            featDmgBonus += weaponFx.damage;
+            // Improved Natural Attack: dice one step larger
+            if (weaponFx.dice && dice) dice = FX.stepDice(dice, weaponFx.dice);
 
             // Weapon Training parser: "weapon training (blades) +2" or "weapon training +1"
             featList.forEach(f => {
@@ -1579,7 +1766,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let atkMod = isMelee ? strMod : dexMod;
             let dmgStatMod = strMod;
             if (isMelee) {
-                if (featList.some(f => f.includes('weapon finesse')) || ['Fine', 'Diminutive', 'Tiny'].includes(size)) {
+                if ((cur && cur.finesse) || ['Fine', 'Diminutive', 'Tiny'].includes(size)) {
                     const isFinesseEligible = weaponObj && (
                         (weaponObj.type && weaponObj.type.includes('Light')) ||
                         (weaponObj.category && weaponObj.category.includes('Light')) ||
@@ -1588,7 +1775,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     );
                     if (isFinesseEligible) {
                         atkMod = Math.max(strMod, dexMod);
-                        if (dexMod > strMod) {
+                        // mythic Weapon Finesse: Dex on damage as well
+                        if (dexMod > strMod && cur && cur.finesseDamage) {
                             dmgStatMod = dexMod;
                         }
                     } else if (!weaponObj) {
@@ -1622,10 +1810,10 @@ document.addEventListener('DOMContentLoaded', () => {
             let secPenalty = 0;
             if (isSecondary) {
                 if (isNatural) {
-                    secPenalty = featList.some(f => f.includes('multiattack')) ? -2 : -5;
+                    secPenalty = cur && cur.multiattack ? -2 : -5;
                 } else {
                     let isLight = weaponObj && (weaponObj.category.includes('Light') || weaponObj.special.toLowerCase().includes('finesse'));
-                    if (featList.some(f => f.includes('two-weapon fighting'))) {
+                    if (cur && cur.twoWeapon) {
                         secPenalty = isLight ? -2 : -4;
                     } else {
                         secPenalty = isLight ? -4 : -8;
@@ -1633,7 +1821,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            const total = bab + atkMod + sizeData.ac_atk + secPenalty + paPenalty + featAtkBonus;
+            const total = bab + atkMod + sizeData.ac_atk + secPenalty + paPenalty + featAtkBonus + furiousRefund;
 
             // Generate iterative attacks
             let iteratives = [total];
@@ -1650,12 +1838,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (dice) {
                 const bonus = Math.floor(dmgStatMod * strMult) + paBonus + featDmgBonus;
 
-                if (featList.some(f => f.includes('improved critical'))) {
-                    if (!critStr) critStr = '/19-20';
-                    else if (critStr.includes('19-20')) critStr = critStr.replace('19-20', '17-20');
-                    else if (critStr.includes('18-20')) critStr = critStr.replace('18-20', '15-20');
-                    else if (critStr.includes('x') && !critStr.includes('-20')) critStr = '/19-20' + critStr;
+                // Improved Critical for this weapon doubles its threat range
+                if (weaponFx.threat && FX) {
+                    const m = critStr.match(/^\/(\d+)-20/);
+                    critStr = FX.threatText(FX.shiftThreat(m ? parseInt(m[1], 10) : 20, 1)) + (m ? critStr.slice(m[0].length) : critStr);
                 }
+                if (weaponFx.crit && FX) critStr = FX.shiftCritMult(critStr, weaponFx.crit);
 
                 dmgStr = dice + (bonus !== 0 ? (bonus > 0 ? '+' : '') + bonus : '') + critStr;
                 if (extra) dmgStr += ' ' + extra;
@@ -1669,31 +1857,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+        // Stat block lines never fold in Power Attack / Deadly Aim / Combat Expertise; while one is
+        // switched on, its own line follows ("Power Attack: greatclub +12/+7 (2d8+16)"), and
+        // Combat Expertise adds the AC and CMD it gives. server/monster_formatter.py writes the
+        // same lines into the record's CombatOptions field.
+        const FXo = window.PMDBFeatEffects;
+        const curFx = window.activeFeatFx ? window.activeFeatFx.cur : null;
+        const activeOpts = FXo && curFx ? FXo.activeOptions(curFx) : new Set();
+        const meleeOpts = new Set([...activeOpts].filter(o => o !== 'deadly_aim'));
+        const rangedOpts = new Set([...activeOpts].filter(o => o === 'deadly_aim'));
+
+        // rows imported after " or " are alternative full attacks (row.dataset.join, js/state.js)
+        const joinRows = arr => arr.map((r, i) => (i ? (r.join === 'or' ? ' or ' : ', ') : '') + r.text).join('');
+        const collect = (sel, isMelee, opts) => {
+            const arr = [];
+            document.querySelectorAll(sel + ' .dynamic-item-row').forEach(item => {
+                const r = processRow(item, isMelee, opts);
+                if (r) arr.push({ text: r, join: item.dataset.join || '' });
+            });
+            return arr;
+        };
+        const showOptionLine = (kind, opts, arr) => {
+            const wrap = document.getElementById(`wrap-${kind}-options`);
+            const out = document.getElementById(`out-${kind}-options`);
+            const label = document.getElementById(`out-${kind}-options-label`);
+            if (!wrap || !out || !label) return;
+            if (!opts.size || !arr.length) { wrap.hidden = true; out.textContent = ''; label.textContent = ''; return; }
+            let text = joinRows(arr);
+            const ce = window.activeCeDefense;
+            if (opts.has('combat_expertise') && ce) {
+                text += `; AC ${ce.ac}, touch ${ce.touch}, flat-footed ${ce.flat}` + (Number.isFinite(ce.cmd) ? `; CMD ${ce.cmd}` : '');
+            }
+            const ORDER = ['power_attack', 'combat_expertise', 'deadly_aim'];   // same order as the server
+            label.textContent = [...opts].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(FXo.optionLabel).join(', ');
+            out.innerHTML = text;
+            wrap.hidden = false;
+        };
+
         // Melee
-        const meleeArr = [];
-        document.querySelectorAll('#melee-container .dynamic-item-row').forEach(item => {
-            const r = processRow(item, true);
-            if (r) meleeArr.push(r);
-        });
+        const meleeArr = collect('#melee-container', true, new Set());
         const outMelee = document.getElementById('out-melee');
         const wrapMelee = document.getElementById('wrap-melee');
         if (outMelee && wrapMelee) {
-            outMelee.innerHTML = meleeArr.join(', ');
+            outMelee.innerHTML = joinRows(meleeArr);
             wrapMelee.style.display = meleeArr.length > 0 ? 'block' : 'none';
         }
+        showOptionLine('melee', meleeOpts, meleeOpts.size ? collect('#melee-container', true, meleeOpts) : []);
 
         // Ranged
-        const rangedArr = [];
-        document.querySelectorAll('#ranged-container .dynamic-item-row').forEach(item => {
-            const r = processRow(item, false);
-            if (r) rangedArr.push(r);
-        });
+        const rangedArr = collect('#ranged-container', false, new Set());
         const outRanged = document.getElementById('out-ranged');
         const wrapRanged = document.getElementById('wrap-ranged');
         if (outRanged && wrapRanged) {
-            outRanged.innerHTML = rangedArr.join(', ');
+            outRanged.innerHTML = joinRows(rangedArr);
             wrapRanged.style.display = rangedArr.length > 0 ? 'block' : 'none';
         }
+        showOptionLine('ranged', rangedOpts, rangedOpts.size ? collect('#ranged-container', false, rangedOpts) : []);
     }
 
     document.getElementById('btn-add-melee')?.addEventListener('click', () => {
@@ -1720,7 +1939,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (name || desc) {
                 const div = document.createElement('div');
                 div.className = 'special-ability pf-property-line';
-                div.innerHTML = `<span class="pf-label">${name}</span> ${desc}`;
+                const shownDesc = window.activeStatShift ? window.activeStatShift.dcsHtml(desc, card.querySelector('.sa-name').value, false) : desc;
+                div.innerHTML = `<span class="pf-label">${name}</span> ${shownDesc}`;
                 outAbilitiesList.appendChild(div);
                 hasAbilities = true;
             }
@@ -1837,7 +2057,9 @@ document.addEventListener('DOMContentLoaded', () => {
         state.dynamic.melee = Array.from(document.querySelectorAll('#melee-container .dynamic-item-row')).map(el => {
             const mode = el.querySelector('.atk-mode') ? el.querySelector('.atk-mode').value : 'calc';
             if (mode === 'raw') {
-                return { mode: 'raw', rawText: el.querySelector('.atk-raw') ? el.querySelector('.atk-raw').value : '' };
+                const item = { mode: 'raw', rawText: el.querySelector('.atk-raw') ? el.querySelector('.atk-raw').value : '' };
+                if (el.dataset.join === 'or') item.join = 'or';
+                return item;
             }
             return {
                 mode: 'calc',
@@ -1852,7 +2074,9 @@ document.addEventListener('DOMContentLoaded', () => {
         state.dynamic.ranged = Array.from(document.querySelectorAll('#ranged-container .dynamic-item-row')).map(el => {
             const mode = el.querySelector('.atk-mode') ? el.querySelector('.atk-mode').value : 'calc';
             if (mode === 'raw') {
-                return { mode: 'raw', rawText: el.querySelector('.atk-raw') ? el.querySelector('.atk-raw').value : '' };
+                const item = { mode: 'raw', rawText: el.querySelector('.atk-raw') ? el.querySelector('.atk-raw').value : '' };
+                if (el.dataset.join === 'or') item.join = 'or';
+                return item;
             }
             return {
                 mode: 'calc',
@@ -2096,8 +2320,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     }).join(', ');
                 }
 
+                // The BAB the printed attack lines were written for: the stat baseline's (BAB changes
+                // made before saving stay applied after a reload), else the loaded BAB.
+                var printedBab = (state.basic['in-bab'] || 0);
+                try {
+                    const sb = state.basic['in-stats-baseline'] ? JSON.parse(state.basic['in-stats-baseline']) : null;
+                    if (sb && sb.bab !== undefined && sb.bab !== null && !isNaN(parseInt(sb.bab, 10))) printedBab = parseInt(sb.bab, 10);
+                } catch (e) { /* malformed baseline: keep the loaded BAB */ }
+                // Older saves have no feat baseline / combat options: never keep the previous monster's values
+                ['in-feats-baseline', 'in-stats-baseline', 'in-combat-options', 'in-special-attacks-live', 'in-mr'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && !(id in state.basic)) el.value = '';
+                });
                 for (let id in state.basic) {
                     const el = document.getElementById(id) || document.querySelector(`input[name="${id}"][value="${state.basic[id]}"]`);
+                    if (el && el.type === 'number') {
+                        // Number inputs reject signed text such as "+7" (it would be read as 0):
+                        // keep the leading integer of older saves / imports ("+7", "+6/+1").
+                        const num = String(state.basic[id] == null ? '' : state.basic[id]).trim().match(/^([+-]?\d+)/);
+                        if (num) state.basic[id] = String(parseInt(num[1], 10));
+                    }
                     if (el) {
                         if (el.type === 'radio') {
                             el.checked = true;
@@ -2268,11 +2510,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const row = addAttackRow('melee-container', mode, buildMeleeRowHtml);
                     if (!row) return;
+                    if (val && val.join === 'or') row.dataset.join = 'or';
                     if (mode === 'raw') {
                         const ta = row.querySelector('.atk-raw');
                         if (ta) {
                             ta.value = rawText.trim();
-                            ta.setAttribute('data-base-bab', (state.basic && state.basic['in-bab']) || 0);
+                            ta.setAttribute('data-base-bab', printedBab);
                             setTimeout(() => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }, 0);
                         }
                     } else {
@@ -2309,11 +2552,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const row = addAttackRow('ranged-container', mode, buildRangedRowHtml);
                     if (!row) return;
+                    if (val && val.join === 'or') row.dataset.join = 'or';
                     if (mode === 'raw') {
                         const ta = row.querySelector('.atk-raw');
                         if (ta) {
                             ta.value = rawText.trim();
-                            ta.setAttribute('data-base-bab', (state.basic && state.basic['in-bab']) || 0);
+                            ta.setAttribute('data-base-bab', printedBab);
                             setTimeout(() => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }, 0);
                         }
                     } else {
@@ -2554,6 +2798,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const defaultValues = {
             'in-name': '',
             'in-cr': '1',
+            'in-mr': '',
             'in-xp': '400',
             'in-template-select': '',
             'in-template-applied': '',
@@ -2601,6 +2846,10 @@ document.addEventListener('DOMContentLoaded', () => {
             'in-cmd': '10',
             'in-cmd-extra': '0',
             'in-feats': '',
+            'in-feats-baseline': '',
+            'in-combat-options': '',
+            'in-special-attacks-live': '',
+            'in-stats-baseline': '',
             'in-skills': '',
             'in-languages': '',
             'in-sq': '',
@@ -2806,6 +3055,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     'in-reach': reach,
                     'in-bab': String(baseAttack),
                     'in-feats': '',
+                    'in-feats-baseline': '',
+                    'in-combat-options': '',
+                    'in-special-attacks-live': '',
+                    'in-stats-baseline': '',
                     'in-languages': '',
                     'in-environment': '',
                     'in-organization': ''
@@ -3939,6 +4192,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 window.allSpellsDB = Array.isArray(data) ? data : [];
                 if (typeof renderSpellsPreview === 'function') renderSpellsPreview();
+                if (typeof renderSlas === 'function') renderSlas();   // spell-like abilities link once spells are known
             })
             .catch(err => console.warn('Could not load spells.json:', err));
     };
@@ -4044,16 +4298,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     sExtra = ' ' + match[2].trim();
                 }
 
-                const dbSpell = (window.allSpellsDB || []).find(x => x && x.name && x.name.toLowerCase() === sName.toLowerCase());
-                const isSave = dbSpell && ((dbSpell.saving_throw && !dbSpell.saving_throw.toLowerCase().includes('none')) || (dbSpell.short_description && dbSpell.short_description.toLowerCase().includes('save')));
-                let dcText = (isSave || sExtra.includes('DC')) ? '' : ` (DC ${dc})`;
-                if (sExtra.includes('DC')) dcText = '';
-
-                const desc = dbSpell ? (dbSpell.description || dbSpell.short_description || '') : '';
-                const safeName = sName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                const safeDesc = desc.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-
-                return `<i><a href="#" onclick="if(window.showInfoModal) window.showInfoModal('${safeName}', '${safeDesc}', 'Spell'); return false;" class="pf-spell" style="color: inherit; text-decoration: underline dotted;" title="${desc ? desc.substring(0, 150).replace(/"/g, '&quot;') : sName}">${sName}</a></i>${dcText}${sExtra}`;
+                const lib = window.PMDBLib;
+                const dbSpell = lib ? lib.findSpell(sName)
+                    : (window.allSpellsDB || []).find(x => x && x.name && x.name.toLowerCase() === sName.toLowerCase());
+                // DC only for spells that allow a save (spell_saves.json, read from the official stat
+                // blocks); a DC written in the note is kept as written.
+                const hasSave = lib && dbSpell ? lib.spellSave(dbSpell) === true : false;
+                const dcText = (hasSave && !/\bDC\b/i.test(sExtra)) ? ` <span class="pf-auto-dc" title="Calculated: 10 + spell level ${lvl} + ability modifier ${statMod}">(DC ${dc})</span>` : '';
+                const esc = lib ? lib.escapeHtml : (t => String(t));
+                if (!dbSpell || !lib) return `<i>${esc(sName)}</i>${esc(sExtra)}`;
+                return `<i><a href="#" class="pf-spell" data-pm-spell="${esc(dbSpell.name)}" data-pm-dc="${hasSave ? dc : ''}">${esc(sName)}</a></i>${dcText}${esc(sExtra)}`;
             });
 
             div.innerHTML = `<span class="pf-label">${lvlText}${slotsText}</span>—${spellLinks.join(', ')}`;

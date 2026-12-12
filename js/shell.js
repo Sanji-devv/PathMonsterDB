@@ -108,7 +108,7 @@
        --------------------------------------------------------------------- */
     const templates = [];
 
-    // Engine templates come from data/template.json (js/templates.js). They are
+    // Engine templates come from data/template.json (js/mechanics.js). They are
     // stored as a comma-separated list in #in-template-applied, which script.js
     // reads in updatePreview() and which is saved with the creature.
     const TE = () => window.PMDBTemplates;

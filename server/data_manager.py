@@ -213,12 +213,12 @@ def is_monster_favorited(m, user_fav_set):
     return False
 
 def _official_fav_names(user_fav_set):
-    """Names an official monster may have to match one of these favourite keys.
-
-    is_monster_favorited() accepts an official monster when a key equals
-    'official:<name>' or starts with 'official:<name>:'; that is the key's rest
-    or any prefix of it ending just before a ':'. Precomputing them turns the
-    per-monster loop over all keys into one set lookup."""
+    # Names an official monster may have to match one of these favourite keys.
+    #
+    # is_monster_favorited() accepts an official monster when a key equals
+    # 'official:<name>' or starts with 'official:<name>:'; that is the key's rest
+    # or any prefix of it ending just before a ':'. Precomputing them turns the
+    # per-monster loop over all keys into one set lookup.
     names = set()
     for fk in user_fav_set:
         if isinstance(fk, str) and fk.startswith('official:'):
@@ -232,7 +232,7 @@ def _official_fav_names(user_fav_set):
 
 
 def _is_favorited_fast(m, user_fav_set, official_names, key):
-    """Same result as is_monster_favorited(m, user_fav_set) (key = get_monster_key(m))."""
+    # Same result as is_monster_favorited(m, user_fav_set) (key = get_monster_key(m)).
     if m.get('IsUserCustom', False):
         return is_monster_favorited(m, user_fav_set)
     if key in user_fav_set:
@@ -726,10 +726,10 @@ _3PP_SOURCE_MARKERS = ('3pp', 'tome of horrors', 'tohc', 'frog god', 'necromance
 
 
 def _derive(m):
-    """Lower-cased / parsed fields the filters use, memoised per monster.
-
-    Invalidated by clear_cache(), which every write path already calls to keep
-    SEARCH_CACHE correct. The stored object reference guards against id() reuse."""
+    # Lower-cased / parsed fields the filters use, memoised per monster.
+    #
+    # Invalidated by clear_cache(), which every write path already calls to keep
+    # SEARCH_CACHE correct. The stored object reference guards against id() reuse.
     hit = _DERIVED.get(id(m))
     if hit is not None and hit[0] is m:
         return hit[1]
@@ -776,13 +776,13 @@ def _public_copy(m, i, is_fav, key, strip_internal=False):
 
 
 def get_filtered_monsters(query_string, user=None):
-    """Full filtered + sorted list as independent copies (used by exports)."""
+    # Full filtered + sorted list as independent copies (used by exports).
     rows, user_favs = _filter_monsters(query_string, user)
     return [_public_copy(m, i, _resolve_fav(m, fav, user_favs), d['key']) for i, m, fav, d in rows]
 
 
 def _filter_monsters(query_string, user=None):
-    """Filter + sort without copying: returns (index, monster, is_fav, derived) tuples."""
+    # Filter + sort without copying: returns (index, monster, is_fav, derived) tuples.
     check_and_reload_if_modified()
     params = parse_qs(query_string)
     user_id = str(user.get('id', '')) if user else ''

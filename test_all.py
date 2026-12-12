@@ -49,13 +49,12 @@ def run_tests():
     # 1. Static Assets Verification
     print("1. Testing Static Assets...")
     files_to_check = [
-        "/html/index.html", "/html/database.html", "/css/style.css", "/css/themes.css",
+        "/html/index.html", "/html/database.html", "/css/style.css",
         "/js/script.js", "/js/database.js", "/js/state.js", "/js/ui.js",
-        "/js/mechanics.js", "/js/spells.js", "/js/inventory.js", "/js/auth.js",
+        "/js/mechanics.js", "/js/charbuilder.js", "/js/auth.js", "/js/shell.js",
         "/data/armor.json", "/data/weapons.json", "/data/spells.json",
         "/data/feats.json", "/data/monsters.json", "/data/custom_monsters.json",
-        "/data/auras.json", "/data/magic_items.json", "/data/immunities.json",
-        "/data/resistances.json", "/data/weaknesses.json", "/data/special_abilities.json",
+        "/data/defenses.json", "/data/magic_items.json", "/data/special_abilities.json",
         "/data/class_features.json", "/data/rules.json"
     ]
     
@@ -70,9 +69,8 @@ def run_tests():
     # 2. JSON Validation
     print("\n2. Testing JSON Database Integrity...")
     json_files = [
-        "armor.json", "weapons.json", "feats.json", "auras.json",
-        "magic_items.json", "custom_monsters.json", "immunities.json",
-        "resistances.json", "weaknesses.json", "special_abilities.json",
+        "armor.json", "weapons.json", "feats.json", "defenses.json",
+        "magic_items.json", "custom_monsters.json", "special_abilities.json",
         "class_features.json", "rules.json"
     ]
     for json_file in json_files:
@@ -163,12 +161,12 @@ def run_tests():
     assert spawn["AC"] == "14", spawn["AC"]  # natural armor raised to +4
     grave = format_template("Graveknight", 8, "6", "LE")
     assert grave["CR"] == "8" and grave["SR"] == "19" and grave["DR"] == "10/magic"
-    import server.templates as tpl_engine
+    import server.mechanics as tpl_engine
     names = {t['name'] for t in tpl_engine.load_templates()}
     for n in ("Aerial", "Aqueous", "Chthonic", "Fiery", "Dark", "Counterpoised", "Primordial",
               "Shadow Creature", "Fey Creature", "Mummified Creature", "Vampire Spawn", "Graveknight"):
         assert n in names, n
-    js_engine = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'js', 'templates.js'), encoding='utf-8').read()
+    js_engine = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'js', 'mechanics.js'), encoding='utf-8').read()
     assert 'naturalArmorAtLeast' in js_engine and 'sp.plus' in js_engine and "typeof t === 'object'" in js_engine
     print("  [OK] Elemental, planar and new undead templates verified (29 templates, both engines).")
     
@@ -382,10 +380,10 @@ def run_tests():
             assert response.status == 200
             me_body = json.loads(response.read().decode('utf-8'))
             assert me_body["user"]["username"] == test_username
-            assert me_body["user"].get("email", "") == ""
+            assert set(me_body["user"].keys()) == {"id", "username"}, me_body["user"]
             print("  [OK] /api/auth/me validated session bearer token.")
 
-        # --- Optional e-mail (never verified) ---
+        # --- Username + password only ---
         def _post_json(path, payload, token=None):
             headers = {'Content-Type': 'application/json'}
             if token:
@@ -397,49 +395,52 @@ def run_tests():
             except urllib.error.HTTPError as err:
                 return err.code, json.loads(err.read().decode('utf-8') or '{}')
 
-        print("  [AUTH] Testing Optional E-mail Registration & E-mail Login...")
+        print("  [AUTH] Testing Username + Password Only Accounts...")
         stamp = int(time.time())
-        mail_user = f"Mail_GM_{stamp}"
-        mail_addr = f"Mail.GM.{stamp}@Example.test"
-        st, body = _post_json('/api/auth/register', {"username": mail_user, "email": mail_addr,
-                                                     "password": "MailPass123", "password_confirm": "MailPass123"})
-        assert st == 201 and body["user"]["email"] == mail_addr.lower(), body
-        mail_token = body["token"]
-        st, body = _post_json('/api/auth/login', {"username": mail_addr.upper(), "password": "MailPass123"})
-        assert st == 200 and body["user"]["username"] == mail_user, body
-        st, _ = _post_json('/api/auth/register', {"username": f"Mail_GM2_{stamp}", "email": mail_addr,
-                                                  "password": "MailPass123", "password_confirm": "MailPass123"})
-        assert st == 409, "Duplicate e-mail must be rejected"
-        st, _ = _post_json('/api/auth/register', {"username": f"Mail_GM3_{stamp}", "email": "not-an-email",
-                                                  "password": "MailPass123", "password_confirm": "MailPass123"})
-        assert st == 400, "Malformed e-mail must be rejected"
-        st, _ = _post_json('/api/auth/register', {"username": "bad@name", "password": "MailPass123", "password_confirm": "MailPass123"})
+        acc_user = f"Acc_GM_{stamp}"
+        st, body = _post_json('/api/auth/register', {"username": acc_user, "email": f"acc.{stamp}@example.test",
+                                                     "password": "AccPass123", "password_confirm": "AccPass123"})
+        assert st == 201 and "email" not in body["user"], body
+        acc_token = body["token"]
+        st, body = _post_json('/api/auth/login', {"username": acc_user.upper(), "password": "AccPass123"})
+        assert st == 200 and body["user"]["username"] == acc_user, body
+        st, _ = _post_json('/api/auth/login', {"email": f"acc.{stamp}@example.test", "password": "AccPass123"})
+        assert st == 400, "Login needs a username"
+        st, _ = _post_json('/api/auth/login', {"username": f"acc.{stamp}@example.test", "password": "AccPass123"})
+        assert st == 401, "An e-mail is not a login name"
+        st, _ = _post_json('/api/auth/login', {"username": acc_user, "password": ""})
+        assert st == 400, "Password is required"
+        st, _ = _post_json('/api/auth/register', {"username": acc_user.lower(), "password": "AccPass123", "password_confirm": "AccPass123"})
+        assert st == 409, "Usernames are unique (case-insensitive)"
+        st, _ = _post_json('/api/auth/register', {"username": "bad@name", "password": "AccPass123", "password_confirm": "AccPass123"})
         assert st == 400, "Usernames may not contain '@'"
-        print("  [OK] E-mail is optional, unique, case-insensitive and usable as login name.")
+        st, _ = _post_json('/api/auth/register', {"username": f"Acc_GM2_{stamp}", "password": "AccPass123", "password_confirm": "Other123"})
+        assert st == 400, "Password confirmation must match"
+        with open(users_file, 'r', encoding='utf-8') as f:
+            stored = [u for u in json.load(f) if u["username"] == acc_user][0]
+        assert set(stored.keys()) == {"username", "password"}, stored
+        print("  [OK] Accounts are username + password only; sign-in by username (case-insensitive).")
 
-        print("  [AUTH] Testing Account Update (e-mail & password)...")
-        st, _ = _post_json('/api/auth/account', {"email": "x@y.test"})
+        print("  [AUTH] Testing Password Change...")
+        st, _ = _post_json('/api/auth/account', {"current_password": "AccPass123", "new_password": "NewPass456"})
         assert st == 401, "Account update needs a session"
-        st, body = _post_json('/api/auth/account', {"email": ""}, mail_token)
-        assert st == 200 and body["user"]["email"] == "", body
-        st, _ = _post_json('/api/auth/login', {"username": mail_addr, "password": "MailPass123"})
-        assert st == 401, "Removed e-mail must no longer sign in"
-        st, body = _post_json('/api/auth/account', {"email": f"new.{stamp}@example.test"}, mail_token)
-        assert st == 200 and body["user"]["email"] == f"new.{stamp}@example.test"
         st, _ = _post_json('/api/auth/account', {"current_password": "wrong", "new_password": "NewPass456",
-                                                 "new_password_confirm": "NewPass456"}, mail_token)
+                                                 "new_password_confirm": "NewPass456"}, acc_token)
         assert st == 403, "Wrong current password must be rejected"
-        st, _ = _post_json('/api/auth/account', {"current_password": "MailPass123", "new_password": "NewPass456",
-                                                 "new_password_confirm": "NewPass456"}, mail_token)
+        st, _ = _post_json('/api/auth/account', {"current_password": "AccPass123", "new_password": "NewPass456",
+                                                 "new_password_confirm": "NewPass456"}, acc_token)
         assert st == 200
-        st, _ = _post_json('/api/auth/login', {"username": mail_user, "password": "MailPass123"})
+        st, _ = _post_json('/api/auth/login', {"username": acc_user, "password": "AccPass123"})
         assert st == 401, "Old password must stop working"
-        st, _ = _post_json('/api/auth/login', {"username": f"new.{stamp}@example.test", "password": "NewPass456"})
+        st, _ = _post_json('/api/auth/login', {"username": acc_user, "password": "NewPass456"})
         assert st == 200
         with open(users_file, 'r', encoding='utf-8') as f:
-            stored = [u for u in json.load(f) if u["username"] == mail_user][0]
+            stored = [u for u in json.load(f) if u["username"] == acc_user][0]
         assert stored["password"] != "NewPass456" and "$" in stored["password"], "Passwords must be stored hashed"
-        print("  [OK] Account e-mail add/remove and password change verified (stored as PBKDF2 hash).")
+        auth_js = open('js/auth.js', encoding='utf-8').read()
+        assert 'auth-reg-email' not in auth_js and 'auth-form-acc-email' not in auth_js, "No e-mail fields in the auth modal"
+        assert '<label for="auth-login-username">Username</label>' in auth_js
+        print("  [OK] Password change verified (stored as PBKDF2 hash); auth modal asks only username and password.")
 
         # Test Save Monster with Auth Token & Public/Private Visibility Suite
         print("\n  [PRIVACY] Testing Public & Private Custom Monsters & Author Access Control...")
@@ -1145,7 +1146,7 @@ def run_tests():
     assert 'function resetToBlankSheet()' in script_js, "resetToBlankSheet function must exist"
     assert "'in-name': ''" in script_js, "resetToBlankSheet must set empty name"
     assert "theme-parchment" in script_js, "script.js must default to theme-parchment"
-    # 9. Testing users.json Schema (username + password, optional e-mail only)
+    # 9. Testing users.json Schema (username + password only)
     print("\n9. Testing users.json Schema...")
     with open('data/users.json', 'r', encoding='utf-8') as f:
         users_data = json.load(f)
@@ -1153,9 +1154,9 @@ def run_tests():
     assert isinstance(users_data, list), "users.json must be a list of user objects"
     for user_entry in users_data:
         keys = set(user_entry.keys())
-        assert {"username", "password"} <= keys <= {"username", "password", "email"}, \
-            f"User entry has invalid keys: {keys}. Allowed: 'username', 'password' and optional 'email'."
-    print(f"  [OK] data/users.json verified ({len(users_data)} users). Records hold only username, password and optional email.")
+        assert keys == {"username", "password"}, \
+            f"User entry has invalid keys: {keys}. Allowed: 'username' and 'password'."
+    print(f"  [OK] data/users.json verified ({len(users_data)} users). Records hold only username and password.")
 
     # 10. Testing Last Visited Page & Selected Theme Persistence
     print("\n10. Testing Last Visited Page & Selected Theme Persistence...")
@@ -1180,7 +1181,7 @@ def run_tests():
     assert "pf_creator_theme" in db_j
 
     # Verify All 11 New Curated Themes are present in all systems
-    with open('css/themes.css', 'r', encoding='utf-8') as f:
+    with open('css/style.css', 'r', encoding='utf-8') as f:
         th_css = f.read()
 
     new_themes = [
@@ -1269,10 +1270,11 @@ def run_tests():
         sc_content = f.read()
 
     assert "furious focus" in sc_content.lower(), "script.js must handle furious focus"
-    assert "currentPenalty = 0" in sc_content, "applyPAtoRaw must set currentPenalty = 0 for Furious Focus"
-    assert "paPenalty = 0;" in sc_content, "processRow must set paPenalty = 0 for Furious Focus"
+    # Furious Focus: no Power Attack penalty on the first attack with a two-handed weapon only
+    assert "(i === 0 ? furiousRefund : 0)" in sc_content, "RAW rows refund the penalty on the first attack only"
+    assert "if (cur.furiousFocus && strMult >= 1.5) furiousRefund = step;" in sc_content, "CALC rows: two-handed only"
     assert "paPenalty === 0) ?" not in sc_content, "Iterative attacks must not re-apply Power Attack penalty when Furious Focus is active"
-    print("  [OK] Furious Focus verified: Power Attack negative attack penalties successfully removed across all melee and iterative attacks.")
+    print("  [OK] Furious Focus verified: the Power Attack penalty is removed from the first two-handed attack only.")
 
     # 14. Performance, HTTP caching & static file security
     print("\n14. Testing Performance, Caching & Static File Security...")
@@ -1374,13 +1376,17 @@ def run_tests():
         assert "pf_ui=" in page_html and 'Storage.prototype' in page_html, f"{page_file}: settings cookie mirror missing"
         assert "media=\"print\" onload=\"this.media='all'\"" in page_html, f"{page_file}: web fonts must not block rendering"
         assert '../assets/logo-192.png' in page_html and '../assets/logo.png' not in page_html
-    with open('css/shell.css', 'r', encoding='utf-8') as f:
+    with open('css/style.css', 'r', encoding='utf-8') as f:
         shell_css = f.read()
     assert '14. TOUCH & SMALL SCREENS' in shell_css and 'max(16px, calc(16px / var(--ui-zoom, 1)))' in shell_css
     print("  [OK] Shared data loader, on-demand PDF/PNG libraries, settings cookie, non-blocking fonts and mobile rules present.")
 
     print("\n15. Testing d20pfsrd Bestiary Parser (offline fixtures)...")
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scrape'))
+    # The scraper lives in the git-ignored .scrape folder (user rule 2026-12-12); its tests need it on disk.
+    scrape_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.scrape')
+    assert os.path.isdir(scrape_dir), ('.scrape/ (the d20pfsrd scraper, not in git) is missing: copy it into the '
+                                       'project folder to run suite 15')
+    sys.path.insert(0, scrape_dir)
     import d20pfsrd_scraper as scraper
 
     def page(inner, h1='Test'):
@@ -1578,23 +1584,449 @@ def run_tests():
     print("  [OK] Instant Character controls present (quick line, rolled scores, one-click create).")
 
     # Instant Creature (Quick Build > Creature): special kinds (swarm, troop, ...) from name + kind + CR.
-    with open('js/quickmonster.js', 'r', encoding='utf-8') as f:
+    with open('js/charbuilder.js', 'r', encoding='utf-8') as f:
         quick_js = f.read()
-    assert 'js/quickmonster.js' in index_html, "index.html does not load js/quickmonster.js"
+    assert 'js/charbuilder.js' in index_html, "index.html does not load js/charbuilder.js (Quick Build)"
     for el_id in ('qc-instant-line', 'qc-instant-name', 'qc-instant-kind',
                   'qc-instant-cr', 'qc-instant-create', 'qc-instant-status'):
         assert f'id="{el_id}"' in index_html, f"index.html is missing #{el_id}"
         assert f"'{el_id}'" in quick_js, f"quickmonster.js does not use #{el_id}"
-    for kind in ('swarm:', 'troop:', 'incorporeal:', 'ooze:', 'elemental:', 'golem:', 'plant:'):
+    for kind in ('swarm:', 'troop:', 'incorporeal:', 'ooze:', 'elemental:', 'golem:', 'plant:',
+                 'fey:', 'demon:', 'devil:', 'angel:'):
         assert f"\n        {kind}" in quick_js, kind
     import re as _re
-    cr_rows = _re.findall(r"(?:'1/2'|\b\d{1,2}): \[(\d+), (\d+), (\d+), (\d+), (\d+), (\d+), (\d+)\]", quick_js)
-    assert len(cr_rows) == 21, len(cr_rows)
-    hps = [int(r[0]) for r in cr_rows]
-    assert hps == sorted(hps) and hps[0] == 10 and hps[-1] == 370, "CR target table out of order"
+    # CR targets come from the shared data/cr_table.json (CR 1/2-20 used), not an inline copy
+    assert "PMDBData.json('/data/cr_table.json')" in quick_js and 'if (n <= 20) CR_TABLE[cr]' in quick_js
     for fn in ('function parseLine', 'function build', 'function create', 'window.PMDBQuickMonster'):
         assert fn in quick_js, fn
-    print("  [OK] Instant Creature controls present (7 special kinds, CR 1/2-20 target table).")
+    print("  [OK] Instant Creature controls present (11 special kinds, CR 1/2-20 target table).")
+
+    # Library links: .scrape/library_links.py (clean stage) and its browser mirror PMDBLib (js/state.js)
+    sys.path.insert(0, os.path.join(BASE_DIR, '.scrape'))
+    import library_links as LL
+    lib = LL.FeatLibrary(json.load(open(os.path.join(BASE_DIR, 'data', 'feats.json'), encoding='utf-8')))
+    rep_list, notes = LL.repair_ability_list([
+        {'name': 'Poison (Ex)', 'desc': ''},
+        {'name': 'Sting', 'desc': '—injury; save Fort DC 17; frequency 1/round for 6 rounds; effect 1d2 Str; cure 1 save.'},
+        {'name': 'Grab (Ex)', 'desc': 'If it hits with a claw, it can grapple.'},
+        {'name': 'Description', 'desc': ''},
+        {'name': 'Construction Requirements', 'desc': ''},
+        {'name': 'Feats', 'desc': 'Craft Construct'},
+        {'name': 'Cost', 'desc': '12,000 gp'},
+    ])
+    assert [a['name'] for a in rep_list] == ['Poison (Ex)', 'Grab (Ex)', 'Construction Requirements'], rep_list
+    assert rep_list[0]['desc'].startswith('Sting—injury; save Fort DC 17'), rep_list[0]
+    assert rep_list[2]['desc'] == 'Feats Craft Construct; Cost 12,000 gp', rep_list[2]
+    filled, _ = LL.repair_ability_list([{'name': 'Evasion (Ex)', 'desc': ''}], {'evasion': 'Takes no damage on a successful Reflex save.'})
+    assert filled[0]['desc'] and filled[0]['desc_source'] == 'library', filled
+    cases = {
+        'Hover B, Weapon FocusM (pincer), Toughnessb': 'Hover B, Weapon Focus (pincer) M, Toughness B',
+        'Rapid Shot Toughness, Lighting Reflexes': 'Rapid Shot, Toughness, Lightning Reflexes',
+        'Power Attack, Powerful Throw B, AM': 'Power Attack, Powerful Throw B',
+        'Skill Focus: Perception, Improved Critical B (bite)': 'Skill Focus (Perception), Improved Critical (bite) B',
+        'Dodge, Extend Spell M *': 'Dodge, Extend Spell M*',
+    }
+    for raw, want in cases.items():
+        got = LL.normalize_feats(raw, lib)[0]
+        assert got == want, (raw, got)
+        assert LL.normalize_feats(got, lib)[0] == got, ('not idempotent', got)
+    text, toks, dropped, fixes, tail = LL.normalize_feats('Dodge, Weapon Focus (rapier) Skills Bluff +22, Stealth +10', lib)
+    assert text == 'Dodge, Weapon Focus (rapier)' and tail == 'Bluff +22, Stealth +10', (text, tail)
+    unbalanced = 'Profession [miner])'
+    assert LL.normalize_feats(unbalanced, lib)[0] == unbalanced
+    spells_by_lower = {s['name'].lower(): s for s in spells}
+    assert LL.find_spell('greater teleport', spells_by_lower)['name'] == 'Teleport, Greater'
+    assert LL.find_spell('quickened fireball', spells_by_lower)['name'] == 'Fireball'
+    assert LL.find_spell('wishM', spells_by_lower)['name'] == 'Wish'
+    assert LL.find_spell('storm', spells_by_lower) is None, 'a trailing m must not be cut from a spell name'
+    assert LL.sla_level(LL.find_spell('charm monster', spells_by_lower)) == 4
+    assert LL.ability_candidates('vulnerable to fire')[1] == 'vulnerability to fire'
+    assert 'hatred' in LL.ability_candidates('+1 on attack rolls against goblinoid and orc humanoids')
+    assert LL.ability_key('Rend (2 claws, 1d8+6)') == 'rend'
+    print("  [OK] Library links: ability repair, feat markers/typos/splits, SLA spell lookup and levels.")
+
+    saves_path = os.path.join(BASE_DIR, 'data', 'spell_saves.json')
+    spell_saves = json.load(open(saves_path, encoding='utf-8'))
+    assert len(spell_saves) > 500 and all(isinstance(v, bool) for v in spell_saves.values())
+    assert spell_saves.get('charm person') is True and spell_saves.get('darkness') is False
+    abil_names = {LL.ability_key(a['name']) for a in json.load(open(os.path.join(BASE_DIR, 'data', 'special_abilities.json'), encoding='utf-8'))}
+    additions = json.load(open(os.path.join(BASE_DIR, '.scrape', 'library_additions.json'), encoding='utf-8'))['entries']
+    missing = [e['name'] for e in additions if LL.ability_key(e['name']) not in abil_names]
+    assert not missing, f"library_additions.json entries not merged: {missing} (run d20pfsrd_scraper.py clean)"
+    for e in additions:
+        assert e['source'] in ('d20pfsrd', 'summary') and len(e['description']) > 40, e['name']
+    print(f"  [OK] data/spell_saves.json ({len(spell_saves)} spells) and {len(additions)} library additions in special_abilities.json.")
+
+    # Every spell in the quick builders' spell-like ability sets exists in data/spells.json
+    with open('js/charbuilder.js', 'r', encoding='utf-8') as f:
+        builder_data = f.read()
+    sla_texts = _re.findall(r"\['(?:At will|Constant|\d/day)', [`']([^`']+)[`']\]", quick_js)
+    sla_texts += _re.findall(r"\['(?:At will|Constant|\d/day)', '([^']+)'\]", builder_data)
+    sla_texts += _re.findall(r"\[\d+, '(?:At will|Constant|\d/day)', '([^']+)'\]", builder_js)
+    sla_texts = [t.replace('${TELEPORT}', 'greater teleport') for t in sla_texts]
+    assert len(sla_texts) > 40, len(sla_texts)
+    for text in sla_texts:
+        for name in LL.split_top(text, ','):
+            name = _re.sub(r'\s*\(.*\)$', '', name).strip()
+            assert LL.find_spell(name, spells_by_lower), f"spell-like ability '{name}' is not in spells.json"
+    print(f"  [OK] {len(sla_texts)} spell-like ability lines of the quick builders link to spells.json.")
+
+    with open('js/state.js', 'r', encoding='utf-8') as f:
+        pflib_js = f.read()
+    with open('js/ui.js', 'r', encoding='utf-8') as f:
+        ui_js = f.read()
+    with open('js/script.js', 'r', encoding='utf-8') as f:
+        script_js = f.read()
+    with open('html/database.html', 'r', encoding='utf-8') as f:
+        database_html = f.read()
+    for page, html_text in (('index.html', index_html), ('database.html', database_html)):
+        assert 'js/state.js' in html_text and 'js/pflib.js' not in html_text, f"{page}: PMDBLib comes with js/state.js"
+        assert html_text.index('js/state.js') < html_text.index('js/ui.js'), f"{page}: state.js (PMDBLib) must load before ui.js"
+    for fn in ('function abilityKey', 'function featKey', 'function parseFeatToken', 'function spellCandidates',
+               'function slaLevel', 'function spellSave', 'function findAbility', 'function slaDcOffset',
+               "'/data/spell_saves.json'", "'/data/class_features.json'", 'window.PMDBLib'):
+        assert fn in pflib_js, fn
+    assert 'cleanTitle.includes(cleanItem)' not in ui_js, 'info modal must not guess by substring'
+    assert 'PMDBLib.findAbility(title)' in ui_js
+    assert "(isSave || sExtra.includes('DC')) ? ''" not in script_js, 'prepared spell DC logic is inverted'
+    assert 'pf-auto-dc' in script_js and 'data-pm-spell' in script_js and 'PMDBLib.markHtml' in script_js
+    print("  [OK] PMDBLib (js/state.js) loaded on both pages; strict info modal; SLA links, auto DCs and feat markers in the preview.")
+
+    # Mechanics plan item 1: BAB survives the import (#in-bab is a number input and rejects "+7")
+    from server.monster_formatter import build_editor_state_from_monster, plain_int, signed_int
+    assert plain_int('+7') == '7' and plain_int('+6/+1') == '6' and plain_int('-1') == '-1' and plain_int('', '1') == '1'
+    assert signed_int('7') == '+7' and signed_int('0') == '+0' and signed_int('-2') == '-2'
+    srv_state = build_editor_state_from_monster({'Name': 'Probe', 'BaseAtk': '+7', 'HD': '10d8'})
+    assert srv_state['basic']['in-bab'] == '7', srv_state['basic']['in-bab']
+    with open('js/state.js', 'r', encoding='utf-8') as f:
+        state_js = f.read()
+    with open('js/database.js', 'r', encoding='utf-8') as f:
+        database_js = f.read()
+    for name, src in (('state.js', state_js), ('database.js', database_js)):
+        assert "state.basic['in-bab'] = Number.isFinite(writtenBab)" in src, f"{name} must store BAB as a plain integer"
+    assert "el.type === 'number'" in script_js and 'match(/^([+-]?\\d+)/)' in script_js, \
+        "deserializeState must normalise signed text for number inputs"
+    print("  [OK] BAB kept on import: plain integer for #in-bab (client converters, loader and server).")
+
+    # Mechanics plan item 2: official monster round-trip check (tools/browser_check.py roundtrip)
+    sys.path.insert(0, os.path.join(BASE_DIR, 'tools'))
+    import browser_check as RT
+    giant = {'Name': 'Hill Giant', 'AC': '21', 'AC_Touch': '8', 'AC_Flat-footed': '21', 'HP': '85',
+             'Fort': '+11', 'Ref': '+2', 'Will': '+3', 'Init': '-1', 'CMB': '+15', 'CMD': '24',
+             'Melee': 'greatclub +14/+9 (2d8+10) or 2 slams +13 (1d8+7)', 'Ranged': 'rock +6 (1d8+10)'}
+    good = {'ac': '21, touch 8, flat-footed 21 (+4 armor, -1 Dex, -1 size, +9 natural)', 'hp': '85 (10d8+40)',
+            'fort': '+11', 'ref': '+2', 'will': '+3', 'init': '-1', 'cmb': '+15', 'cmd': '24',
+            'melee': 'greatclub +14/+9 (2d8+10), 2 slams +13 (1d8+7)', 'ranged': 'rock +6 (1d8+10)'}
+    assert RT.compare(giant, good) == {}, RT.compare(giant, good)
+    bad = dict(good, melee='greatclub +7/+2 (2d8+13), 2 slams +6 (1d8+9)', cmb='+8', will='+5')
+    diffs = RT.compare(giant, bad)
+    assert set(diffs) == {'melee', 'cmb', 'will'}, diffs
+    assert RT.compare(giant, bad, {'melee': 'known', 'cmb': 'known', 'will': 'known'}) == {}
+    assert RT.attack_signature('bite +13 (2d8+9/19-20) and 2 claws +12 (2d6+6)') == [('+13', '2d8+9'), ('+12', '2d6+6')]
+    assert RT.compare({'Name': 'Imp', 'AC': '17'}, dict(good, ac='17, touch 16, flat-footed 13')) == {}
+    print("  [OK] Round-trip check compares AC/hp/saves/Init/CMB/CMD/attacks of official records with the preview.")
+
+    # Mechanics plan items 3-6: feat effects spec (data/feat_effects.json) shared by JS and server
+    from server import mechanics as FE
+    with open('data/feat_effects.json', 'r', encoding='utf-8') as f:
+        fx_spec = json.load(f)
+    for feat in ('Great Fortitude', 'Lightning Reflexes', 'Iron Will', 'Dodge', 'Improved Natural Armor',
+                 'Improved Initiative', 'Toughness', 'Weapon Focus', 'Weapon Specialization', 'Improved Critical',
+                 'Power Attack', 'Deadly Aim', 'Combat Expertise', 'Furious Focus', 'Multiattack', 'Agile Maneuvers'):
+        assert feat in fx_spec['feats'], f'feat_effects.json misses {feat}'
+    assert set(fx_spec['options']) == {'power_attack', 'deadly_aim', 'combat_expertise'}
+    t = FE.totals('Dodge B, Great Fortitude, Improved Natural Armor (x4), Power Attack, Weapon Focus (bite), Iron WillB')
+    assert (t['fort'], t['ref'], t['will'], t['ac_dodge'], t['ac_natural']) == (2, 0, 2, 1, 4), t
+    assert t['options'] == {'power_attack'}
+    assert FE.totals('Dodge, Dodge')['ac_dodge'] == 1, 'a feat listed twice counts once'
+    assert FE.split_top('Weapon Focus (bite, claw), Dodge') == ['Weapon Focus (bite, claw)', 'Dodge']
+    # printed values change only by feats added or removed since import
+    assert FE.printed_delta('Dodge, Iron Will', 'Dodge, Iron Will') == {'fort': 0, 'ref': 0, 'will': 0, 'ac_dodge': 0, 'ac_natural': 0}
+    assert FE.printed_delta('Dodge, Iron Will, Lightning Reflexes', 'Dodge, Iron Will')['ref'] == 2
+    assert FE.printed_delta('Iron Will', 'Dodge, Iron Will')['ac_dodge'] == -1
+    imp_state = build_editor_state_from_monster({'Name': 'Imp', 'Size': 'Tiny', 'Dex': '17', 'HD': '3d10',
+                                                'AC': '17', 'AC_Mods': '(+3 Dex, +1 dodge, +1 natural, +2 size)',
+                                                'Fort': '+3', 'Ref': '+6', 'Will': '+4',
+                                                'Feats': 'Dodge, Improved Initiative, Weapon Finesse'})
+    assert imp_state['basic']['in-feats-baseline'] == 'Dodge, Improved Initiative, Weapon Finesse'
+    assert imp_state['basic']['in-combat-options'] == ''
+    rec = format_monster_from_state(imp_state)
+    assert (rec['Fort'], rec['Ref'], rec['Will'], rec['AC']) == ('+3', '+6', '+4', '17'), (rec['Fort'], rec['Ref'], rec['Will'], rec['AC'])
+    imp_state['basic']['in-feats'] += ', Lightning Reflexes'
+    imp_state['basic']['in-combat-options'] = 'power_attack'
+    rec = format_monster_from_state(imp_state)
+    assert rec['Ref'] == '+8' and rec['AC'] == '17', (rec['Ref'], rec['AC'])
+    with open('js/mechanics.js', 'r', encoding='utf-8') as f:
+        fx_js = f.read()
+    with open('html/index.html', 'r', encoding='utf-8') as f:
+        index_html_fx = f.read()
+    assert '/data/feat_effects.json' in fx_js and 'matchesWeapon' in fx_js and 'shiftThreat' in fx_js
+    for el_id in ('in-feats-baseline', 'in-combat-options', 'combat-options', 'opt-power-attack', 'opt-deadly-aim',
+                  'opt-combat-expertise'):
+        assert f'id="{el_id}"' in index_html_fx, f'#{el_id} missing from index.html'
+    assert '../js/mechanics.js' in index_html_fx
+    assert "featNames.some(f => f.includes('great fortitude'))" not in script_js, 'saves must use the feat spec'
+    assert "featList.some(f => f.includes('power attack'))" not in script_js, 'Power Attack must be a switch, not automatic'
+    assert 'featDelta.fort' in script_js and 'FX.activeOptions' in script_js and 'FX.weaponBonus(cur, name)' in script_js
+    for name, src in (('state.js', state_js), ('database.js', database_js)):
+        assert "'in-feats-baseline'" in src, f'{name} must store the feat baseline'
+    print("  [OK] Feat effects: shared spec, printed values by baseline delta, per-weapon feats, Power Attack/Deadly Aim/Combat Expertise switches.")
+
+    # Stat block field order of monster records (server/monster_formatter.py)
+    from server.monster_formatter import order_monster, MONSTER_FIELD_ORDER
+    assert len(set(MONSTER_FIELD_ORDER)) == len(MONSTER_FIELD_ORDER), 'duplicate key in MONSTER_FIELD_ORDER'
+    shuffled = {'URL': 'u', 'Melee': 'm', 'zz_extra': 1, 'Name': 'n', 'AC_Mods': 'a', 'AC': '10', 'Str': '10'}
+    ordered = order_monster(shuffled)
+    assert list(ordered) == ['Name', 'AC', 'AC_Mods', 'Melee', 'Str', 'URL', 'zz_extra'], list(ordered)
+    assert ordered == shuffled, 'reordering must not change any value'
+    with open('data/monsters.json', 'r', encoding='utf-8') as f:
+        official = json.load(f)
+    out_of_order = [m.get('Name') for m in official if list(m) != list(order_monster(m))]
+    assert not out_of_order, f'{len(out_of_order)} records not in stat block order, e.g. {out_of_order[:3]}'
+    assert list(rec) == list(order_monster(rec)), 'server output must be in stat block order'
+    assert list(rec).index('Fort') < list(rec).index('Melee') < list(rec).index('Str') < list(rec).index('OriginalState')
+    print("  [OK] Monster records keep stat block field order (data file, scraper and server output).")
+
+    # Mechanics plan items 7 and 8: Universal Monster Rules (data/umr.json) and the special attack picker
+    sys.path.insert(0, os.path.join(BASE_DIR, '.scrape'))
+    import library_links as UR
+    sample_page = (
+        '<h3 id="umr-reference"><span>Complete Universal Monster Rules (A-W)</span></h3>'
+        '<div id="umr-T" style="x"><strong>T</strong><a href="#top">Back to Top</a></div>'
+        '<h3><span id="trample_ex"><a id="TOC-Trample-Ex-" name="TOC-Trample-Ex-"></a>Trample (Ex)*</span></h3>'
+        '<div class="ed-note-outer"><p class="ed-note-header">FAQ</p><div class="ed-note-txt"><p>Question?</p></div>\n</div>'
+        '<p>*Targets take slam damage. The save DC against a creature&#8217;s trample attack is 10 + 1/2 the '
+        'creature&#8217;s HD + the creature&#8217;s Str modifier.</p>'
+        '<p style="margin-left: 40px;"><i>Format</i>: trample (2d6+9, DC 20); <i>Location</i>: Special Attacks.</p>'
+        '<h3><span id="all_knowing_3pp"><a id="TOC-All-Knowing" name="TOC-All-Knowing"></a>All-Knowing [3PP]</span></h3>'
+        '<p>Knows things.</p>')
+    parsed = UR.parse_page(sample_page, 'https://example.test')
+    assert [r['name'] for r in parsed] == ['Trample', 'All-Knowing'], parsed
+    tr = parsed[0]
+    assert tr['kind'] == 'Ex' and tr['dc_stat'] == 'str' and tr['format'] == 'trample (2d6+9, DC 20)', tr
+    assert tr['location'] == 'Special Attacks' and 'FAQ' not in tr['description'] and not tr['description'].startswith('*')
+    assert tr['url'].endswith('#TOC-Trample-Ex-') and parsed[1]['tags'] == ['3PP']
+    lib = [{'name': 'Trample (Ex)', 'description': 'x'}]
+    from library_links import ability_key as _ak
+    assert UR.merge_library(lib, parsed, _ak) == [], 'existing entries and 3PP rules are not added'
+    with open('data/umr.json', 'r', encoding='utf-8') as f:
+        umr_data = json.load(f)
+    rules = umr_data['rules']
+    assert len(rules) >= 120, len(rules)
+    assert rules['trample']['dc_stat'] == 'str' and rules['breath_weapon']['dc_stat'] == 'con'
+    assert rules['frightful_presence']['dc_stat'] == 'cha' and rules['rend']['format'].startswith('rend (')
+    attacks = {k: v for k, v in umr_data['attacks'].items() if not k.startswith('_')}
+    assert len(attacks) >= 20, len(attacks)
+    for key, a in attacks.items():
+        assert a.get('name') and a.get('format'), key
+        assert not a.get('rule') or a['rule'] in rules, f'{key}: unknown rule {a.get("rule")}'
+        for prm in a.get('params', []):
+            assert '{p:' + prm['key'] + '}' in a['format'] or '{dmg:' + prm['key'] in a['format'] \
+                or ':' + prm['key'] + '}' in a['format'], f'{key}: parameter {prm["key"]} unused'
+    with open('data/special_abilities.json', 'r', encoding='utf-8') as f:
+        lib_names = {_ak(a['name']) for a in json.load(f)}
+    official_rules = [r for r in rules.values() if '3PP' not in r['tags']]
+    assert all(_ak(r['name']) in lib_names for r in official_rules), 'every official UMR has a library entry'
+
+    from server import mechanics as UMR
+    giant_ctx = {'hd': 10, 'abilities': {'str': 26, 'dex': 10, 'con': 21, 'int': 6, 'wis': 10, 'cha': 7},
+                 'size': 'Huge', 'bab': 7, 'nat_ac': 12, 'hp': 100, 'feats': 'Ability Focus (trample), Iron Will'}
+    assert UMR.render({'rule': 'trample', 'params': {'dice': '2d6'}}, giant_ctx) == 'trample (2d6+12, DC 25)'
+    assert UMR.render({'rule': 'rake', 'params': {}}, giant_ctx) == 'rake (2 claws +13, 1d6+8)'
+    assert UMR.render({'rule': 'swallow_whole', 'params': {'extra': ''}}, giant_ctx) == \
+        'swallow whole (2d6+8 bludgeoning damage, AC 16, 10 hp)', 'empty optional part is dropped'
+    assert UMR.render({'rule': 'energy_drain', 'params': {'dc_bonus': '2'}}, giant_ctx) == 'energy drain (1 level, DC 15)'
+    undead = dict(giant_ctx, abilities=dict(giant_ctx['abilities'], con=None))
+    assert UMR.render({'rule': 'paralysis', 'params': {}}, undead) == 'paralysis (1d4 rounds, DC 13)', 'no Con: Cha'
+    weak = dict(giant_ctx, abilities=dict(giant_ctx['abilities'], str=7))
+    assert UMR.render({'rule': 'trample', 'params': {'dice': '1d6'}}, weak) == 'trample (1d6-2, DC 15)', 'Str penalty in full'
+    assert UMR.render({'rule': 'nope', 'params': {}}, giant_ctx) == ''
+    assert UMR.merge_into('trample (2d6+9, DC 20); rock throwing (120 ft.)', ['trample (2d6+12, DC 22)']) == \
+        'rock throwing (120 ft.), trample (2d6+12, DC 22)', 'a live line replaces the typed one'
+    assert UMR.merge_into('grab', ['pounce']) == 'grab, pounce'
+    live_state = {'basic': {'in-name': 'T', 'in-hd-amount': '10', 'in-str': '26', 'in-con': '21', 'in-size': 'Huge',
+                            'in-bab': '7', 'in-special-attacks': 'rock throwing (120 ft.)',
+                            'in-special-attacks-live': json.dumps([{'rule': 'trample', 'params': {'dice': '2d6'}}])},
+                  'dynamic': {}}
+    assert format_monster_from_state(live_state)['SpecialAttacks'] == 'rock throwing (120 ft.), trample (2d6+12, DC 23)'
+    live_state['basic']['in-template-applied'] = 'Advanced'
+    assert format_monster_from_state(live_state)['SpecialAttacks'] == 'rock throwing (120 ft.), trample (2d6+15, DC 25)', \
+        'live attacks follow templates on the server'
+    umr_js = open('js/mechanics.js', encoding='utf-8').read()
+    for el_id in ('live-sa-select', 'live-sa-list', 'in-special-attacks-live'):
+        assert f'id="{el_id}"' in index_html, el_id
+        assert el_id in umr_js, el_id
+    assert 'js/mechanics.js' in index_html and "PMDBData.json('/data/umr.json')" in umr_js
+    assert 'window.PMDBUmr.renderAll(umrCtx)' in script_js and 'window.PMDBUmr.mergeInto' in script_js
+    print("  [OK] Universal Monster Rules imported (umr stage) and special attack picker with live formulas (JS + server).")
+
+    # Mechanics plan item 9: numbers written in text follow stat changes (js/mechanics.js, server/mechanics.py)
+    from server.mechanics import Shift, baseline_from
+    from server.monster_formatter import build_editor_state_from_monster
+    official_by_name = {m.get('Name'): m for m in official}
+    dragon = official_by_name['Young Red Dragon']
+    dstate = build_editor_state_from_monster(dragon)
+    base = json.loads(dstate['basic']['in-stats-baseline'])
+    assert base['hd'] == 11 and base['size'] == 'Large' and base['con'] == 19 and base['bab'] == 11, base
+    same = format_monster_from_state(json.loads(json.dumps(dstate)))
+    assert same['SpecialAttacks'] == dragon['SpecialAttacks'] and same['Skills'] == dragon['Skills'], \
+        'an unchanged import keeps its text'
+    dstate['basic']['in-template-applied'] = 'Advanced'
+    adv = format_monster_from_state(dstate)
+    assert adv['SpecialAttacks'] == 'breath weapon (40-ft. cone, DC 21, 6d10 fire)', adv['SpecialAttacks']
+    assert 'Perception +17' in adv['Skills'] and 'Stealth +13' in adv['Skills'], adv['Skills']
+    ghoul_state = build_editor_state_from_monster(official_by_name['Ghoul'])
+    ghoul_state['basic']['in-template-applied'] = 'Advanced'
+    assert 'DC 15' in format_monster_from_state(ghoul_state)['SpecialAttacks'], 'undead DCs follow Cha'
+    sh = Shift(baseline_from({'in-hd-amount': '4', 'in-size': 'Medium', 'in-str': '14', 'in-dex': '12', 'in-con': '12',
+                              'in-int': '10', 'in-wis': '10', 'in-cha': '10'}),
+               {'hd': 6, 'size': 'Small', 'abilities': {'str': 14, 'dex': 16, 'con': 16, 'int': 10, 'wis': 10, 'cha': 10}},
+               'Stealthy, Ability Focus (poison)', '')
+    assert sh.shift_special_attacks('poison (DC 13), rend (2 claws, 1d6+3)') == 'poison (DC 18), rend (2 claws, 1d6+3)'
+    assert sh.shift_skills('Stealth +5 (+9 in forests), Climb +6') == 'Stealth +13 (+17 in forests), Climb +6', \
+        'Dex +2, size +4, Stealthy +2'
+    assert sh.shift_sla('3/day-hold person (DC 13)') == '3/day-hold person (DC 13)'
+    assert not Shift('', {'hd': 6, 'size': 'Small', 'abilities': {}}).active, 'no baseline: nothing moves'
+    statshift_js = open('js/mechanics.js', encoding='utf-8').read()
+    assert 'js/mechanics.js' in index_html and 'id="in-stats-baseline"' in index_html
+    assert "b['in-stats-baseline'] = JSON.stringify(baseStats)" in state_js
+    assert 'window.activeStatShift.skillHtml' in script_js and 'activeStatShift.dcsHtml' in script_js
+    assert 'slaCtx.chaShift' in script_js and 'pf-auto-dc' in statshift_js
+    with open('data/feat_effects.json', 'r', encoding='utf-8') as f:
+        fe_spec = json.load(f)['feats']
+    assert fe_spec['Skill Focus']['skill_param'] == 3 and fe_spec['Alertness']['skills']['Perception'] == 2
+    print("  [OK] DCs, skills and SLA DCs written in text follow stat, size, template and feat changes since import.")
+
+    # Mechanics plan item 10: CR check (data/cr_table.json) and server parity
+    with open('data/cr_table.json', 'r', encoding='utf-8') as f:
+        crt = json.load(f)['by_cr']
+    assert len(crt) == 31 and crt['1/2']['hp'] == 10 and crt['20']['hp'] == 370 and crt['30']['dc_primary'] == 35
+    assert crt['22']['hp'] == 440, 'CR 22 hp correction'
+    hp_seq = [crt[k]['hp'] for k in ['1/2'] + [str(i) for i in range(1, 31)]]
+    assert hp_seq == sorted(hp_seq), 'CR table hp must grow with CR'
+    quick_js_now = open('js/charbuilder.js', encoding='utf-8').read()
+    assert "PMDBData.json('/data/cr_table.json')" in quick_js_now and "'1/2': [10, 11" not in quick_js_now, \
+        'Instant Creature reads the shared CR table'
+    crcheck_js = open('js/mechanics.js', encoding='utf-8').read()
+    assert 'id="cr-check"' in index_html and 'js/mechanics.js' in index_html and 'window.PMDBCrCheck.refresh()' in script_js
+    assert "PMDBData.json('/data/cr_table.json')" in crcheck_js
+    # imported "a or b" attack lines keep "or" (alternative full attacks) in the preview and the saved record
+    assert "join: 'or'" in state_js and "join: 'or'" in database_js and 'r.join === \'or\'' in script_js
+    or_state = {'basic': {'in-name': 'Or', 'in-bab': '7'}, 'dynamic': {'melee': [
+        {'mode': 'raw', 'rawText': 'greatclub +14/+9 (2d8+10)'}, {'mode': 'raw', 'rawText': '2 slams +13 (1d8+7)', 'join': 'or'},
+        {'mode': 'raw', 'rawText': 'bite +8 (1d6)'}]}}
+    assert format_monster_from_state(or_state)['Melee'] == 'greatclub +14/+9 (2d8+10) or 2 slams +13 (1d8+7), bite +8 (1d6)'
+    if RT.find_browser():
+        parity = RT.run_parity()
+        bad = [r for r in parity if r.get('error') or r['diffs']]
+        assert not bad, f'server and preview differ: {bad}'
+        print(f"  [OK] CR check table shared; server record equals the editor preview for {len(parity)} changed official monsters.")
+    else:
+        print("  [OK] CR check table shared; server parity needs Edge/Chrome (none found, browser part not run).")
+
+    # Mechanics plan items 5, 6, 9, 10 completion: mythic feats, maneuver feats, Improved Natural
+    # Attack, Combat Reflexes, option lines, MR, armor check penalty, CALC rows of API states
+    for feat in ('Improved Natural Attack', 'Combat Reflexes', 'Improved Grapple', 'Greater Grapple', 'Improved Trip',
+                 'Greater Trip', 'Improved Bull Rush', 'Improved Disarm', 'Improved Sunder', 'Improved Overrun',
+                 'Improved Drag', 'Improved Reposition', 'Improved Steal', 'Improved Dirty Trick'):
+        assert feat in fx_spec['feats'], f'feat_effects.json misses {feat}'
+    for feat in ('Dodge', 'Improved Initiative', 'Toughness', 'Weapon Focus', 'Power Attack', 'Improved Grapple'):
+        assert fx_spec['feats'][feat].get('mythic'), f'{feat} needs its mythic effect'
+    t4 = FE.totals('Improved Grapple M, Greater Grapple, Combat Reflexes M, Toughness M, '
+                   'Weapon Focus (bite) M, Greater Weapon Focus (bite), Improved Initiative M, Dodge M', None, 4)
+    assert t4['maneuver'] == {'grapple': {'cmb': 6, 'cmd': 4}}, 'Improved +2/+2, Greater +2, mythic +half tier'
+    assert t4['aoo'] == 'unlimited' and t4['toughness_mult'] == 2 and t4['init'] == 8 and t4['ac_dodge'] == 2
+    assert FE.weapon_bonus(t4, 'bite')['attack'] == 4, 'mythic Weapon Focus doubles Greater Weapon Focus too'
+    assert FE.totals('Improved Initiative M', None, 0)['init'] == 4, 'no MR: the mythic part adds nothing'
+    assert (FE.step_dice('1d8', 1), FE.step_dice('2d6', 1), FE.step_dice('1d6', -1)) == ('2d6', '3d6', '1d4')
+    assert FE.shift_crit_mult('/19-20', 1) == '/19-20/x3' and FE.shift_crit_mult('/x3', 1) == '/x4'
+    assert FE.maneuver_items(t4, 'cmb', 10) == ['+16 grapple'] and FE.maneuver_items(t4, 'cmd', 20) == ['24 vs. grapple']
+    assert FE.shift_maneuver_text('+15 (+17 grapple)', 'cmb', FE.totals('Improved Grapple'), FE.totals('')) == '+15 (+19 grapple)'
+    assert FE.shift_maneuver_text('+15', 'cmb', FE.totals('Improved Trip'), FE.totals('')) == '+15 (+17 trip)'
+    assert FE.option_damage(FE.totals('Power Attack'), 'power_attack', 2, 3) == 6
+    assert FE.option_damage(FE.totals('Power Attack M', None, 1), 'power_attack', 2, 3) == 9, 'mythic: 3 per step'
+    # CALC rows (API states; the editor writes RAW rows): Power Attack and die steps
+    from server.monster_formatter import calc_attack
+    cctx = {'bab': 7, 'size': 'Large', 'str_mod': 7, 'dex_mod': -1, 'fx': FE.totals('Power Attack'), 'feat_names': ['power attack']}
+    club = {'type': 'Greatclub', 'mult': 1.5}
+    assert calc_attack(club, True, cctx) == 'Greatclub +13/+8 (1d10+10)', calc_attack(club, True, cctx)
+    assert calc_attack(club, True, cctx, frozenset({'power_attack'})) == 'Greatclub +11/+6 (1d10+16)'
+    ina = dict(cctx, fx=FE.totals('Improved Natural Attack (bite)'))
+    assert calc_attack({'type': 'Bite', 'dice': '1d8', 'mult': 1}, True, ina).endswith('(2d6+7)'), 'INA: one die step'
+    # MR field: '0' in records means not mythic; MR > 0 is written back with Mythic = 1
+    hg = next(m for m in official if m['Name'] == 'Hill Giant')
+    hg_state = build_editor_state_from_monster(hg)
+    assert hg_state['basic']['in-mr'] == '' and hg_state['basic']['in-cmb'] == '+15' and hg_state['basic']['in-cmd'] == '24', \
+        'CMB/CMD survive the server state builder'
+    hg_state['basic']['in-combat-options'] = 'power_attack'
+    hg_rec = format_monster_from_state(hg_state)
+    assert hg_rec['CombatOptions'] == 'Power Attack: greatclub +12/+7 (2d8+16) or 2 slams +11 (1d8+11)', hg_rec.get('CombatOptions')
+    assert hg_rec['Melee'] == hg['Melee'], 'the option goes on its own line; the main line stays as printed'
+    assert 'MR' not in hg_rec and (hg_rec['CMB'], hg_rec['CMD']) == ('+15', '24')
+    assert list(hg_rec).index('Ranged') < list(hg_rec).index('CombatOptions'), 'CombatOptions follows Ranged'
+    hg_state['basic']['in-mr'] = '3'
+    hg_rec = format_monster_from_state(hg_state)
+    assert (hg_rec['MR'], hg_rec['Mythic']) == ('3', '1')
+    hg_state['basic']['in-combat-options'] = ''
+    assert 'CombatOptions' not in format_monster_from_state(hg_state)
+    # armor check penalty follows armor changes (data/armor.json, umr.json text_shift.acp_skills)
+    from server.mechanics import acp_of
+    assert (acp_of('full plate'), acp_of('mwk full plate'), acp_of('+1 mithral breastplate'), acp_of('heavy steel shield', True)) == \
+        (-6, -5, -1, -2)
+    with open('data/umr.json', 'r', encoding='utf-8') as f:
+        assert 'Stealth' in json.load(f)['text_shift']['acp_skills']
+    # editor and Bestiary wiring
+    for el_id in ('in-mr', 'wrap-mr', 'out-mr', 'wrap-melee-options', 'wrap-ranged-options', 'feat-effects'):
+        assert f'id="{el_id}"' in index_html_fx, f'#{el_id} missing from index.html'
+    assert 'renderFeatEffects(FX, featFx, baseFx)' in script_js and 'describe,' in fx_js and 'combat-option-detail' in fx_js
+    assert 'optionNote' not in script_js, 'options are separate lines, not notes on the main line'
+    assert 'pf-mr-value' in database_js and 'pf-option-line' in database_js and 'm.CombatOptions' in database_js
+    for name, src in (('state.js', state_js), ('database.js', database_js)):
+        assert "'in-mr': parseInt(m.MR, 10) > 0" in src, f'{name} must treat MR 0 as not mythic'
+    assert 'acpOf' in statshift_js and "'in-armor-name'" in state_js
+    print("  [OK] Mythic, maneuver, Improved Natural Attack and Combat Reflexes feats; option lines; MR; armor check penalty; CALC rows.")
+
+    # Mechanics plan item 8: library completion (.scrape/library_links.py run_library, data/powers.json)
+    import library_links as LP
+    with open('data/powers.json', 'r', encoding='utf-8') as f:
+        powers = json.load(f)['powers']
+    assert len(powers) >= 400, 'domain, school and bloodline powers'
+    for k in ('touch of evil', 'acid dart', 'grave touch', 'force missile', 'bleeding touch'):
+        assert k in powers and powers[k]['description'] and powers[k]['kind'] == 'Sp', f'powers.json misses {k}'
+    with open('data/special_abilities.json', 'r', encoding='utf-8') as f:
+        lib_names = {_ak(a['name']) for a in json.load(f)}
+    for k in ('troop traits', 'massive', 'merge with ward', 'summon'):
+        assert k in lib_names, f'special_abilities.json misses {k}'
+    p_title, p_found = LP.parse_power_page(
+        '<h1>Test Domain</h1><div class="article-content"><p><i>Touch of Test (Sp)</i>: You touch a foe.</p>'
+        '<h4><span>Bolt of Test (<a href="#">Sp</a>)</span></h4><p>You fire a bolt.</p><p>It hurts.</p>Section 15', 'u')
+    assert p_title == 'Test Domain' and [(p['name'], p['kind']) for p in p_found] == [('Touch of Test', 'Sp'), ('Bolt of Test', 'Sp')]
+    assert p_found[1]['description'] == 'You fire a bolt.\n\nIt hurts.'
+    t_traits, t_secs = LP.parse_types_page(
+        '<h3 id="troop">Troop Subtype</h3><p>A troop is a unit.</p><ul><li><i>Troop Rush (Ex)</i> It rushes.</li></ul>'
+        '<h3>Table</h3>', 'https://x')
+    assert [t['name'] for t in t_traits] == ['Troop Rush'] and t_secs[0]['name'] == 'Troop Subtype'
+    assert [e['name'] for e in LP.library_entries(t_traits, t_secs)] == ['Troop Rush (Ex)', 'Troop Traits']
+    pflib_js = open('js/state.js', encoding='utf-8').read()
+    assert "PMDBData.json('/data/powers.json')" in pflib_js and "'Class power'" in pflib_js and 'data-pm-ability' in pflib_js
+    assert 'data-pm-ability' in script_js, 'spell-like abilities that are not spells link to powers / library rules'
+    assert "elif args.cmd == 'library':" in open('.scrape/d20pfsrd_scraper.py', encoding='utf-8').read()
+    print(f"  [OK] Library: {len(powers)} class powers, creature type traits; spell-like abilities link to them.")
+
+    # Comments are "#" lines: no docstrings in the project's Python files
+    import ast
+    for folder in ('.', 'server', '.scrape', 'tools'):
+        for fname in sorted(os.listdir(os.path.join(BASE_DIR, folder))):
+            if not fname.endswith('.py'):
+                continue
+            path = os.path.join(BASE_DIR, folder, fname)
+            with open(path, 'r', encoding='utf-8') as f:
+                tree = ast.parse(f.read())
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                    assert ast.get_docstring(node, clean=False) is None, \
+                        f'{folder}/{fname}:{getattr(node, "lineno", 1)} uses a docstring; write # comments'
+    print("  [OK] Python comments are # lines (no docstrings).")
 
     print("\n========================================================")
     print("  ALL VERIFICATION TESTS PASSED SUCCESSFULLY! (100%) ")

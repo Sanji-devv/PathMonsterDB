@@ -1,0 +1,727 @@
+{
+  "_about": "Defensive and aura rule texts used by the info modal and library links (js/state.js PMDBLib): auras, immunities, resistances, weaknesses. Replaces the four separate files (one request instead of four).",
+  "auras": [
+    {
+      "name": "Acid Aura (Su)",
+      "description": "Creatures within 10 feet take 2d6 points of acid damage at the start of their turn. Weapons that strike the creature take acid damage unless protected."
+    },
+    {
+      "name": "Alien Presence (Su)",
+      "description": "Creatures within 30 ft. who look upon or approach the creature must succeed on a Will save (DC 10 + 1/2 HD + Cha mod) or suffer 1d4 Wisdom damage and become confused for 1d4 rounds."
+    },
+    {
+      "name": "Antimagic Aura (Su)",
+      "description": "Generates a 10-foot radius sphere of antimagic centered on the creature, suppressing all magical effects, spells, and magic items within the radius (as antimagic field)."
+    },
+    {
+      "name": "Archon's Aura (Su)",
+      "description": "Any hostile creature within a 20-foot radius must make a Will save (DC 10 + 1/2 HD + Cha mod). Those who fail take a -2 penalty on attack rolls, AC, and saving throws for 24 hours or until they hit the archon with an attack."
+    },
+    {
+      "name": "Aura of Cannibalism (Sp)",
+      "description": "Emits a 20-foot aura that causes living creatures to suffer 1d4 damage each round on a failed Fortitude save; if a creature dies within the aura, the user gains temporary HP and a profane bonus on attacks."
+    },
+    {
+      "name": "Aura of Courage (Su)",
+      "description": "Grants immunity to fear to the user. Allies within 10 feet gain a +4 morale bonus on saving throws against fear effects."
+    },
+    {
+      "name": "Aura of Cowardice (Su)",
+      "description": "Enemies within 10 feet take a -4 penalty on saving throws against fear effects. Creatures that are normally immune to fear lose that immunity while within 10 feet of the antipaladin."
+    },
+    {
+      "name": "Aura of Despair (Su)",
+      "description": "Enemies within 10 feet take a -2 penalty on all saving throws. This penalty does not stack with the penalty from aura of cowardice."
+    },
+    {
+      "name": "Aura of Doom (Su)",
+      "description": "Creatures within 30 feet that fail a Will save become shaken for as long as they remain in the aura and for 1d4 rounds thereafter."
+    },
+    {
+      "name": "Aura of Faith (Su)",
+      "description": "At 14th level, a paladin's weapons are treated as good-aligned for the purposes of overcoming damage reduction. Any ally within 10 feet of her gains this benefit as well while within the aura."
+    },
+    {
+      "name": "Aura of Justice (Su)",
+      "description": "At 11th level, a paladin can expend two uses of her smite evil ability to grant the ability to smite evil to all allies within 10 feet, using her bonuses."
+    },
+    {
+      "name": "Aura of Madness (Su)",
+      "description": "Creatures within 30 feet must succeed on a Will save (DC 10 + 1/2 HD + Cha mod) or suffer the effects of confusion for 1d6 rounds. A successful save grants immunity for 24 hours."
+    },
+    {
+      "name": "Aura of Menace (Su)",
+      "description": "A righteous aura surrounds archons, angels, and certain celestials. Any hostile creature within a 20-foot radius of an angel must succeed on a Will save (DC 10 + 1/2 HD + Cha mod) or take a -2 penalty on attack rolls, AC, and saving throws for 24 hours."
+    },
+    {
+      "name": "Aura of Misfortune (Su)",
+      "description": "Creatures within a 20-foot radius must roll twice and take the worse result on all attack rolls and saving throws on a failed Will save (DC 10 + 1/2 HD + Cha mod)."
+    },
+    {
+      "name": "Aura of Resolve (Su)",
+      "description": "At 8th level, a paladin is immune to charm spells and spell-like abilities. Each ally within 10 feet of her gains a +4 morale bonus on saving throws against charm effects."
+    },
+    {
+      "name": "Aura of Righteousness (Su)",
+      "description": "At 17th level, a paladin gains DR 5/evil and immunity to compulsion spells and spell-like abilities. Each ally within 10 feet gains a +4 morale bonus on saving throws against compulsion effects."
+    },
+    {
+      "name": "Aura of Sin (Su)",
+      "description": "At 14th level, an antipaladin's weapons are treated as evil-aligned for the purpose of overcoming damage reduction. Any ally within 10 feet also gains this benefit."
+    },
+    {
+      "name": "Bleed Aura (Su)",
+      "description": "Any creature within 20 feet that takes slashing or piercing damage begins bleeding for an additional 1d6 bleed damage each round."
+    },
+    {
+      "name": "Blinding Aura (Su)",
+      "description": "Creatures within 30 feet who look upon the user must make a Fortitude save (DC 10 + 1/2 HD + Cha mod) or be permanently blinded (or dazzled for 1d4 rounds on a successful save)."
+    },
+    {
+      "name": "Celestial Aura (Su)",
+      "description": "Allies within 30 feet gain a +2 sacred bonus to AC and saving throws, while evil creatures take 2d6 points of holy damage at the start of their turns."
+    },
+    {
+      "name": "Chaos Aura (Su)",
+      "description": "A chaotic aura surrounds the creature. Lawful opponents within 20 ft. take a -2 penalty on attack rolls and saves, and take 2d6 chaotic damage when entering or ending their turn in the area."
+    },
+    {
+      "name": "Cloak of Chaos (Sp)",
+      "description": "A 30-foot aura that grants allies a +4 deflection bonus to AC and +4 resistance bonus on saves, SR 25 against lawful spells, and causes lawful attackers to become confused on a failed Will save."
+    },
+    {
+      "name": "Cold Aura (Su)",
+      "description": "Creatures within 10 feet take 1d6 (or up to 3d6) cold damage at the start of their turn. Water within the aura freezes rapidly."
+    },
+    {
+      "name": "Confusion Aura (Su)",
+      "description": "Creatures within 30 feet must succeed on a Will save (DC 10 + 1/2 HD + Cha mod) or become confused for as long as they remain in the aura + 1d4 rounds."
+    },
+    {
+      "name": "Consecration Aura (Su)",
+      "description": "A constant 20-foot aura functioning as the consecrate spell, providing +2 sacred bonus on checks to turn undead, -1 penalty on undead attack/damage/saves, and blocking undead creation."
+    },
+    {
+      "name": "Darkness Aura (Su)",
+      "description": "Generates a constant 30-foot radius sphere of darkness or deeper darkness, lowering light levels by two steps and granting concealment."
+    },
+    {
+      "name": "Dazing Aura (Su)",
+      "description": "Any creature ending its turn within 20 feet must make a Will save (DC 10 + 1/2 HD + Cha mod) or be dazed for 1 round."
+    },
+    {
+      "name": "Death Aura (Su)",
+      "description": "Living creatures within 30 feet take 2d6 points of negative energy damage at the start of their turns (Fortitude save for half). Any living creature dying in the aura rises as an undead spawn under the creature's control."
+    },
+    {
+      "name": "Desecrating Aura (Su)",
+      "description": "A constant 20-foot aura functioning as a permanent desecrate spell. Undead within the aura gain a +1 profane bonus on attack rolls, damage rolls, and saving throws, and +1 hit point per HD."
+    },
+    {
+      "name": "Destructive Aura (Su)",
+      "description": "Creatures within 30 feet take a -2 penalty to AC and all weapon attacks made within the aura deal +2 additional damage."
+    },
+    {
+      "name": "Dread Aura (Su)",
+      "description": "Opponents within 30 feet take a -2 penalty on attack rolls, saving throws, skill checks, and ability checks while within the aura."
+    },
+    {
+      "name": "Electricity Aura (Su)",
+      "description": "Creatures within 10 feet take 1d6 to 2d6 points of electricity damage at the start of their turn. Metal weapons striking the creature conduct 1d6 electricity damage back to the attacker."
+    },
+    {
+      "name": "Elemental Aura (Su)",
+      "description": "The creature radiates elemental power (fire, cold, electricity, or acid) in a 10-foot radius, dealing 2d6 elemental damage to adjacent creatures at the start of its turn."
+    },
+    {
+      "name": "Entangling Aura (Su)",
+      "description": "Vines, spectral hands, or dense gravity within a 20-foot radius grasp at foes, causing all opponents to become entangled (Reflex DC 10 + 1/2 HD + Con/Cha mod to resist)."
+    },
+    {
+      "name": "Exhausting Aura (Su)",
+      "description": "Creatures within 20 feet must succeed on a Fortitude save (DC 10 + 1/2 HD + Con mod) each round or become fatigued; fatigued creatures become exhausted."
+    },
+    {
+      "name": "Fear Aura (Su)",
+      "description": "Creatures within 30 ft. must succeed on a Will save (DC 10 + 1/2 HD + Cha mod) or become panicked or shaken for the listed duration (typically 5d6 rounds or 1d4 rounds). A creature that saves is immune for 24 hours."
+    },
+    {
+      "name": "Fire Aura (Su)",
+      "description": "Creatures within 10 feet take 2d6 (or listed) fire damage at the start of their turn. Anyone attacking the creature with non-reach melee weapons takes 1d6 fire damage."
+    },
+    {
+      "name": "Frightful Presence (Ex)",
+      "description": "Opponents within 30 ft. (or size-based range) who witness the creature attack, charge, or fly overhead become shaken or panicked on a failed Will save (DC 10 + 1/2 HD + Cha mod). Immune for 24 hours on success."
+    },
+    {
+      "name": "Fungal Aura (Ex)",
+      "description": "Puffs of virulent spores fill a 20-foot radius around the creature. Living creatures within the aura must succeed on a Fortitude save or take 1d2 Con damage and grow choking fungal blossoms."
+    },
+    {
+      "name": "Glacial Aura (Su)",
+      "description": "A 20-foot aura of extreme cold that freezes the ground into slippery ice (Acrobatics DC 10 to walk) and deals 2d6 cold damage per round to warm-blooded creatures."
+    },
+    {
+      "name": "Gravitational Aura (Su)",
+      "description": "Gravity is doubled within a 30-foot radius around the creature. Movement speeds are halved, jump distances are halved, and ranged projectile attacks suffer a -4 penalty."
+    },
+    {
+      "name": "Holy Aura (Sp)",
+      "description": "Grants +4 deflection bonus to AC and +4 resistance bonus on saves to good creatures within 20 ft., SR 25 against evil spells, and blinds evil creatures who strike them on a failed Fortitude save."
+    },
+    {
+      "name": "Hypnotic Aura (Su)",
+      "description": "Swirling, shifting colors radiate in a 30-foot aura. Opponents within range must make a Will save (DC 10 + 1/2 HD + Cha mod) or become fascinated for 1d4 rounds."
+    },
+    {
+      "name": "Infernal Aura (Su)",
+      "description": "Hellfire swirls in a 20-foot radius. Good creatures take 2d6 fire and unholy damage at the start of their turns; non-evil creatures take a -2 penalty on attack rolls."
+    },
+    {
+      "name": "Law Aura (Su)",
+      "description": "A lawful aura surrounds the creature. Chaotic opponents within 20 ft. take a -2 penalty on attack rolls and saves, and take 2d6 lawful damage when entering the area."
+    },
+    {
+      "name": "Madness Aura (Su)",
+      "description": "Creatures within 30 ft. must succeed on a Will save (DC 10 + 1/2 HD + Cha mod) or take 1d4 Wisdom drain and be confused for 1 round. A creature that succeeds is immune for 24 hours."
+    },
+    {
+      "name": "Magic Circle against Chaos (Su)",
+      "description": "Generates a 10-foot radius magic circle against chaos, granting +2 deflection to AC, +2 resistance on saves against chaotic creatures, and preventing bodily contact by summoned chaotic creatures."
+    },
+    {
+      "name": "Magic Circle against Evil (Su)",
+      "description": "Generates a 10-foot radius magic circle against evil, granting +2 deflection to AC, +2 resistance on saves against evil creatures, and preventing bodily contact by summoned evil creatures."
+    },
+    {
+      "name": "Magic Circle against Good (Su)",
+      "description": "Generates a 10-foot radius magic circle against good, granting +2 deflection to AC, +2 resistance on saves against good creatures, and preventing bodily contact by summoned good creatures."
+    },
+    {
+      "name": "Magic Circle against Law (Su)",
+      "description": "Generates a 10-foot radius magic circle against law, granting +2 deflection to AC, +2 resistance on saves against lawful creatures, and preventing bodily contact by summoned lawful creatures."
+    },
+    {
+      "name": "Magnetic Aura (Su)",
+      "description": "Creates a 30-foot magnetic pull. Creatures wearing metal armor or wielding metal weapons are pulled 10 feet toward the creature each round and suffer a -2 penalty on attack rolls with metal weapons."
+    },
+    {
+      "name": "Menacing Aura (Su)",
+      "description": "Hostile creatures within a 20-foot radius take a -2 penalty on attack rolls, AC, and saving throws for 24 hours or until they strike the creature on a failed Will save (DC 10 + 1/2 HD + Cha mod)."
+    },
+    {
+      "name": "Miasma Aura (Ex)",
+      "description": "Toxic, choking swamp gas surrounds the creature in a 15-foot radius. Living breathing creatures within the aura take 1d4 acid damage per round and must make a Fortitude save or be sickened."
+    },
+    {
+      "name": "Nauseating Aura (Su)",
+      "description": "Foul stench or psychic corruption fills a 20-foot radius. Creatures failing a Fortitude save (DC 10 + 1/2 HD + Con mod) are nauseated for 1 round, and sickened for 1 minute thereafter."
+    },
+    {
+      "name": "Negative Energy Aura (Su)",
+      "description": "An aura of dark energy pulses in a 30-foot radius. Living creatures take 1d8 negative energy damage each round, and undead heal 1d8 damage each round."
+    },
+    {
+      "name": "Positive Energy Aura (Su)",
+      "description": "An aura of divine light in a 30-foot radius. Living creatures heal 1d6 hit points per round (up to their maximum HP), while undead take 1d6 positive energy damage per round."
+    },
+    {
+      "name": "Prismatic Aura (Su)",
+      "description": "A dazzling, multi-colored corona surrounds the creature in a 20-foot aura. Attackers within 20 feet are exposed to a random beam of the prismatic spray spell upon striking the creature."
+    },
+    {
+      "name": "Protective Aura (Su)",
+      "description": "Against attacks made or effects produced by evil creatures, this ability provides a +4 deflection bonus to AC and a +4 resistance bonus on saving throws to anyone within 20 feet of the angel. Functions as magic circle against evil and lesser globe of invulnerability."
+    },
+    {
+      "name": "Psychic Aura (Su)",
+      "description": "A telepathic distortion within 30 feet forces creatures attempting to cast spells or concentrate to make a concentration check (DC 15 + spell level) or lose the spell."
+    },
+    {
+      "name": "Reinvigorating Aura (Su)",
+      "description": "Allies within 30 feet gain fast healing 2 and a +2 morale bonus on saving throws against exhaustion and fatigue."
+    },
+    {
+      "name": "Rusting Aura (Su)",
+      "description": "Metal objects within 20 feet rapidly corrode. Any nonmagical metal weapon striking the creature is destroyed, and metal armor in the aura loses 1 point of AC bonus per round."
+    },
+    {
+      "name": "Shield of Law (Sp)",
+      "description": "A 30-foot aura granting allies +4 deflection bonus to AC, +4 resistance bonus on saves, SR 25 against chaotic spells, and slowing chaotic attackers on a failed Will save."
+    },
+    {
+      "name": "Sickness Aura (Su)",
+      "description": "Living creatures within 20 feet must make a Fortitude save (DC 10 + 1/2 HD + Con mod) or become sickened for as long as they remain in the aura and for 1d4 rounds thereafter."
+    },
+    {
+      "name": "Silence Aura (Su)",
+      "description": "Creates a constant 20-foot sphere of silence centered on the creature, preventing all sound, vocal communication, and verbal spellcasting (as silence)."
+    },
+    {
+      "name": "Slime Aura (Ex)",
+      "description": "Gooey slime coats the ground within a 10-foot radius. The area is difficult terrain, and creatures moving into the area must succeed on a DC 15 Reflex save or fall prone."
+    },
+    {
+      "name": "Spores Aura (Ex)",
+      "description": "Living creatures ending their turn within 10 feet of the creature take 1d4 points of piercing damage as spores burrow into their flesh, dealing 1d4 damage per round for 3 rounds unless treated."
+    },
+    {
+      "name": "Static Aura (Su)",
+      "description": "Crackling lightning discharges in a 10-foot radius. Any creature entering or ending its turn in the area takes 1d8 electricity damage (Reflex save for half)."
+    },
+    {
+      "name": "Stench (Ex)",
+      "description": "Creatures within 30 ft. must succeed on a Fortitude save (DC 10 + 1/2 HD + Con mod) or become sickened for 1d6+4 minutes. A creature that saves is immune for 24 hours."
+    },
+    {
+      "name": "Stench of Decay (Ex)",
+      "description": "The smell of rotting flesh fills a 30-foot radius. Creatures must make a Fortitude save or be sickened and suffer a -2 penalty on Perception checks for 1 hour."
+    },
+    {
+      "name": "Stupefying Aura (Su)",
+      "description": "Creatures within 30 feet must make a Will save (DC 10 + 1/2 HD + Cha mod) or take 1d4 Intelligence and Wisdom damage from mind-numbing psychic reverberations."
+    },
+    {
+      "name": "Sunlight Aura (Su)",
+      "description": "Radiates natural bright light in a 60-foot radius and dim light for an additional 60 feet. Undead and creatures vulnerable to sunlight take 1d6 damage per round in the bright light."
+    },
+    {
+      "name": "Toxic Aura (Ex)",
+      "description": "A cloud of poison gas surrounds the creature in a 10-foot radius. Any breathing creature entering the area is exposed to the creature's inhaled poison (Fort DC 10 + 1/2 HD + Con mod)."
+    },
+    {
+      "name": "Unholy Aura (Sp)",
+      "description": "A 30-foot aura granting evil allies +4 deflection to AC, +4 resistance on saves, SR 25 against good spells, and dealing 1d6 Str damage to good creatures striking them on a failed Fortitude save."
+    },
+    {
+      "name": "Unnatural Aura (Su)",
+      "description": "Animals within 30 feet can sense the unnatural presence of the creature and become frightened unless they succeed on a Will save (DC 10 + 1/2 HD + Cha mod). Animals will not willingly approach."
+    },
+    {
+      "name": "Wind Aura (Su)",
+      "description": "Surrounds the creature with severe or windstorm-force winds in a 20-foot radius, blowing away Tiny flying creatures and imposing a -4 penalty on ranged weapon attacks."
+    }
+  ],
+  "immunities": [
+    {
+      "name": "Ability Damage",
+      "description": "Immune to temporary ability score damage."
+    },
+    {
+      "name": "Ability Drain",
+      "description": "Immune to permanent ability score drain."
+    },
+    {
+      "name": "Acid",
+      "description": "Immune to acid damage and caustic effects."
+    },
+    {
+      "name": "Bleed",
+      "description": "Immune to continuous bleed damage."
+    },
+    {
+      "name": "Blindness",
+      "description": "Immune to being blinded."
+    },
+    {
+      "name": "Charm",
+      "description": "Immune to charm spells (charm person, charm monster)."
+    },
+    {
+      "name": "Cold",
+      "description": "Immune to cold damage and freezing effects."
+    },
+    {
+      "name": "Compulsion",
+      "description": "Immune to compulsion spells (dominate person, command, suggestion)."
+    },
+    {
+      "name": "Confusion",
+      "description": "Immune to confusion spells, madness, and insanity effects."
+    },
+    {
+      "name": "Construct Traits",
+      "description": "Immune to mind-affecting, bleed, disease, death, paralysis, poison, sleep, stun, nonlethal, ability damage, ability drain, Fortitude saves not affecting objects."
+    },
+    {
+      "name": "Critical Hits",
+      "description": "Immune to extra damage and special effects from critical hits."
+    },
+    {
+      "name": "Daze",
+      "description": "Immune to daze effects and spells that cause dazed condition."
+    },
+    {
+      "name": "Deafness",
+      "description": "Immune to being deafened."
+    },
+    {
+      "name": "Death Effects",
+      "description": "Immune to spells and effects that cause instantaneous death (finger of death, slay living)."
+    },
+    {
+      "name": "Disease",
+      "description": "Immune to all natural and supernatural diseases."
+    },
+    {
+      "name": "Electricity",
+      "description": "Immune to electricity damage and lightning effects."
+    },
+    {
+      "name": "Energy Drain",
+      "description": "Immune to negative levels and energy drain."
+    },
+    {
+      "name": "Exhaustion",
+      "description": "Immune to the exhausted condition."
+    },
+    {
+      "name": "Fatigue",
+      "description": "Immune to the fatigued condition."
+    },
+    {
+      "name": "Fear",
+      "description": "Immune to all fear effects, shaken, frightened, and panicked conditions."
+    },
+    {
+      "name": "Fire",
+      "description": "Immune to fire damage and fire effects."
+    },
+    {
+      "name": "Flanking",
+      "description": "Cannot be flanked; attackers gain no flank bonus or sneak attack."
+    },
+    {
+      "name": "Force",
+      "description": "Immune to force damage and effects created by force spells (such as Magic Missile)."
+    },
+    {
+      "name": "Gaze Attacks",
+      "description": "Immune to all supernatural and extraordinary gaze attacks."
+    },
+    {
+      "name": "Magic (Golem Immunity)",
+      "description": "Immune to any spell or spell-like ability that allows spell resistance."
+    },
+    {
+      "name": "Mind-Affecting Effects",
+      "description": "Immune to all charms, compulsions, morale effects, patterns, and phantasms."
+    },
+    {
+      "name": "Negative Energy",
+      "description": "Immune to damage and penalties caused by negative energy effects."
+    },
+    {
+      "name": "Nonlethal Damage",
+      "description": "Immune to all nonlethal damage."
+    },
+    {
+      "name": "Ooze Traits",
+      "description": "Immune to mind-affecting, poison, sleep, paralysis, polymorph, stunning, critical hits, and flanking."
+    },
+    {
+      "name": "Paralysis",
+      "description": "Immune to paralysis effects and hold spells."
+    },
+    {
+      "name": "Petrification",
+      "description": "Immune to flesh to stone and other petrification effects."
+    },
+    {
+      "name": "Plant Traits",
+      "description": "Immune to mind-affecting, paralysis, poison, polymorph, sleep, and stunning."
+    },
+    {
+      "name": "Poison",
+      "description": "Immune to all forms of poison (contact, ingested, inhaled, and injury)."
+    },
+    {
+      "name": "Polymorph",
+      "description": "Immune to polymorph and shape-changing effects unless willing."
+    },
+    {
+      "name": "Positive Energy",
+      "description": "Immune to damage and effects caused by positive energy effects."
+    },
+    {
+      "name": "Precision Damage",
+      "description": "Immune to sneak attack damage and precision-based damage."
+    },
+    {
+      "name": "Sleep",
+      "description": "Immune to magical and nonmagical sleep effects."
+    },
+    {
+      "name": "Sonic",
+      "description": "Immune to sonic damage and deafening effects."
+    },
+    {
+      "name": "Stun",
+      "description": "Immune to stunning effects, spells, and abilities (such as Stunning Fist)."
+    },
+    {
+      "name": "Stunning",
+      "description": "Immune to the stunned condition."
+    },
+    {
+      "name": "Swarm Traits",
+      "description": "Immune to critical hits, flanking, tripping, grappling, bull rush, and weapon damage (if Fine/Diminutive)."
+    },
+    {
+      "name": "Undead Traits",
+      "description": "Immune to mind-affecting, bleed, death, disease, paralysis, poison, sleep, stun, nonlethal, ability drain, energy drain."
+    },
+    {
+      "name": "Visual Effects",
+      "description": "Immune to patterns, blinding effects, and visual illusions."
+    }
+  ],
+  "resistances": [
+    {
+      "name": "Acid 5",
+      "description": "Ignores the first 5 points of acid damage from each attack."
+    },
+    {
+      "name": "Acid 10",
+      "description": "Ignores the first 10 points of acid damage from each attack."
+    },
+    {
+      "name": "Acid 15",
+      "description": "Ignores the first 15 points of acid damage from each attack."
+    },
+    {
+      "name": "Acid 20",
+      "description": "Ignores the first 20 points of acid damage from each attack."
+    },
+    {
+      "name": "Acid 30",
+      "description": "Ignores the first 30 points of acid damage from each attack."
+    },
+    {
+      "name": "Cold 5",
+      "description": "Ignores the first 5 points of cold damage from each attack."
+    },
+    {
+      "name": "Cold 10",
+      "description": "Ignores the first 10 points of cold damage from each attack."
+    },
+    {
+      "name": "Cold 15",
+      "description": "Ignores the first 15 points of cold damage from each attack."
+    },
+    {
+      "name": "Cold 20",
+      "description": "Ignores the first 20 points of cold damage from each attack."
+    },
+    {
+      "name": "Cold 30",
+      "description": "Ignores the first 30 points of cold damage from each attack."
+    },
+    {
+      "name": "Electricity 5",
+      "description": "Ignores the first 5 points of electricity damage from each attack."
+    },
+    {
+      "name": "Electricity 10",
+      "description": "Ignores the first 10 points of electricity damage from each attack."
+    },
+    {
+      "name": "Electricity 15",
+      "description": "Ignores the first 15 points of electricity damage from each attack."
+    },
+    {
+      "name": "Electricity 20",
+      "description": "Ignores the first 20 points of electricity damage from each attack."
+    },
+    {
+      "name": "Electricity 30",
+      "description": "Ignores the first 30 points of electricity damage from each attack."
+    },
+    {
+      "name": "Fire 5",
+      "description": "Ignores the first 5 points of fire damage from each attack."
+    },
+    {
+      "name": "Fire 10",
+      "description": "Ignores the first 10 points of fire damage from each attack."
+    },
+    {
+      "name": "Fire 15",
+      "description": "Ignores the first 15 points of fire damage from each attack."
+    },
+    {
+      "name": "Fire 20",
+      "description": "Ignores the first 20 points of fire damage from each attack."
+    },
+    {
+      "name": "Fire 30",
+      "description": "Ignores the first 30 points of fire damage from each attack."
+    },
+    {
+      "name": "Sonic 5",
+      "description": "Ignores the first 5 points of sonic damage from each attack."
+    },
+    {
+      "name": "Sonic 10",
+      "description": "Ignores the first 10 points of sonic damage from each attack."
+    },
+    {
+      "name": "Sonic 15",
+      "description": "Ignores the first 15 points of sonic damage from each attack."
+    },
+    {
+      "name": "Sonic 20",
+      "description": "Ignores the first 20 points of sonic damage from each attack."
+    },
+    {
+      "name": "Sonic 30",
+      "description": "Ignores the first 30 points of sonic damage from each attack."
+    },
+    {
+      "name": "Channel Resistance +1",
+      "description": "Gains a +1 bonus on saving throws made to resist channeled positive energy."
+    },
+    {
+      "name": "Channel Resistance +2",
+      "description": "Gains a +2 bonus on saving throws made to resist channeled positive energy."
+    },
+    {
+      "name": "Channel Resistance +4",
+      "description": "Gains a +4 bonus on saving throws made to resist channeled positive energy."
+    },
+    {
+      "name": "Channel Resistance +6",
+      "description": "Gains a +6 bonus on saving throws made to resist channeled positive energy."
+    },
+    {
+      "name": "Negative Energy 5",
+      "description": "Ignores the first 5 points of negative energy damage from each attack."
+    },
+    {
+      "name": "Negative Energy 10",
+      "description": "Ignores the first 10 points of negative energy damage from each attack."
+    },
+    {
+      "name": "Negative Energy 20",
+      "description": "Ignores the first 20 points of negative energy damage from each attack."
+    },
+    {
+      "name": "Positive Energy 5",
+      "description": "Ignores the first 5 points of positive energy damage from each attack."
+    },
+    {
+      "name": "Positive Energy 10",
+      "description": "Ignores the first 10 points of positive energy damage from each attack."
+    },
+    {
+      "name": "Channel Resistance +3",
+      "description": "Adds +3 bonus on saving throws made to resist channeled energy."
+    },
+    {
+      "name": "Channel Resistance +5",
+      "description": "Adds +5 bonus on saving throws made to resist channeled energy."
+    },
+    {
+      "name": "Channel Resistance +8",
+      "description": "Adds +8 bonus on saving throws made to resist channeled energy."
+    }
+  ],
+  "weaknesses": [
+    {
+      "name": "Aversion to Fire",
+      "description": "Fears open fire and must make a Will save to approach or attack a fire source."
+    },
+    {
+      "name": "Aversion to Mirrors",
+      "description": "Cannot approach within 30 ft. of a presented mirror without failing a Will save."
+    },
+    {
+      "name": "Fragile",
+      "description": "Brittle anatomy; takes +50% damage from bludgeoning and sonic attacks, -4 on saves vs shatter."
+    },
+    {
+      "name": "Light Blindness",
+      "description": "Blinded for 1 round upon exposure to bright light, and dazzled on subsequent rounds."
+    },
+    {
+      "name": "Light Sensitivity",
+      "description": "Dazzled in areas of bright sunlight or daylight spell (-1 on attacks and sight Perception)."
+    },
+    {
+      "name": "Resurrection Vulnerability",
+      "description": "Raise dead, resurrection, or heal spells deal massive damage or destroy the creature (Will save)."
+    },
+    {
+      "name": "Salt Vulnerability",
+      "description": "Contact with salt or immersion in salt water deals 1d6 lethal damage per round."
+    },
+    {
+      "name": "Sunlight Helplessness",
+      "description": "Completely helpless and paralyzed when exposed to direct natural sunlight."
+    },
+    {
+      "name": "Sunlight Powerlessness",
+      "description": "Utterly powerless in natural sunlight; cannot attack and is considered staggered or helpless."
+    },
+    {
+      "name": "Sunlight Vulnerability",
+      "description": "Direct sunlight deals 1d6 damage or 1 Con drain per round until destroyed."
+    },
+    {
+      "name": "Susceptible to Wood",
+      "description": "Vulnerable to wooden weapons or stakes driven through the heart (as vampires)."
+    },
+    {
+      "name": "Vulnerability to Acid",
+      "description": "Takes +50% damage from acid attacks, regardless of saving throws."
+    },
+    {
+      "name": "Vulnerability to Adamantine",
+      "description": "Adamantine weapons bypass hardness and damage reduction."
+    },
+    {
+      "name": "Vulnerability to Cold",
+      "description": "Takes +50% damage from cold attacks, regardless of saving throws."
+    },
+    {
+      "name": "Vulnerability to Cold Iron",
+      "description": "Cold iron weapons bypass damage reduction and suppress regeneration."
+    },
+    {
+      "name": "Vulnerability to Electricity",
+      "description": "Takes +50% damage from electricity attacks, regardless of saving throws."
+    },
+    {
+      "name": "Vulnerability to Fire",
+      "description": "Takes +50% damage from fire attacks, regardless of saving throws."
+    },
+    {
+      "name": "Vulnerability to Force",
+      "description": "Takes +50% damage from force damage spells and effects."
+    },
+    {
+      "name": "Vulnerability to Holy Water",
+      "description": "Holy water deals damage as if the creature were undead or an evil outsider (2d4 damage per flask)."
+    },
+    {
+      "name": "Vulnerability to Negative Energy",
+      "description": "Takes +50% damage from negative energy attacks, regardless of saving throws."
+    },
+    {
+      "name": "Vulnerability to Positive Energy",
+      "description": "Takes +50% damage from positive energy attacks, regardless of saving throws."
+    },
+    {
+      "name": "Vulnerability to Silver",
+      "description": "Silver weapons bypass damage reduction and deal extra damage against this creature."
+    },
+    {
+      "name": "Vulnerability to Sonic",
+      "description": "Takes +50% damage from sonic attacks, regardless of saving throws."
+    },
+    {
+      "name": "Water Dependency",
+      "description": "Can survive out of water for only 1 hour per 2 points of Con before suffocating."
+    }
+  ]
+}

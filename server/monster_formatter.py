@@ -1,8 +1,71 @@
+import os
 import re
 import json
 from html import escape as html_escape
 
-from server.templates import resolve as resolve_templates, merge_tokens, merge_resist
+from server.mechanics import resolve as resolve_templates, merge_tokens, merge_resist
+from server.mechanics import (printed_delta, totals as feat_totals, weapon_bonus, shift_threat, threat_text,
+                              step_dice, shift_crit_mult, shift_maneuver_text, option_step, option_damage,
+                              power_attack_multiplier, is_natural, split_top as split_feat_names,
+                              load_spec as feat_spec, Shift, baseline_from)
+from server import mechanics
+
+# ---- Record field order ----
+# Field order of a monster record in data/monsters.json (and of saved custom records).
+#
+# The order follows a Pathfinder 1e stat block, so a record reads top to bottom like
+# the printed creature: identity, defense, offense, tactics, statistics, ecology,
+# special abilities, lore, then where the record came from. Fields added by later
+# imports (AC_Mods, HP_Mods, SaveMods, Spells, Tactics, Description, ...) sit next to
+# the stat block line they belong to instead of at the end.
+#
+# Used by .scrape/d20pfsrd_scraper.py (parse, merge, clean) and
+# this module. Keys not listed here keep their own order after the
+# listed ones, so no data is ever dropped by reordering.
+MONSTER_FIELD_ORDER = (
+    # identity
+    'id', 'Name', 'AlternateNameForm', 'CR', 'XP', 'MR', 'MT', 'Mythic', 'UniqueMonster',
+    'Race', 'Class1', 'Class1_Lvl', 'Class2', 'Class2_Lvl', 'ClassArchetypes',
+    'Alignment', 'Size', 'Type', 'subtype1', 'subtype2', 'subtype3', 'subtype4', 'subtype5', 'subtype6',
+    'Init', 'Senses', 'Aura',
+    # defense
+    'AC', 'AC_Touch', 'AC_Flat-footed', 'AC_Mods',
+    'HP', 'HD', 'HP_Mods',
+    'Fort', 'Ref', 'Will', 'SaveMods',
+    'DefensiveAbilities', 'DR', 'Immune', 'Resist', 'SR', 'Weaknesses',
+    # offense
+    'Speed', 'Speed_Land', 'Base_Speed', 'Fly_Speed', 'Maneuverability', 'Climb_Speed', 'Swim_Speed',
+    'Burrow_Speed', 'Speed_Special', 'Fly', 'Climb', 'Burrow', 'Swim',
+    'Melee', 'Ranged', 'CombatOptions', 'Space', 'Reach', 'SpecialAttacks', 'Special Attacks',
+    'SpellLikeAbilities', 'Spells', 'SpellsPrepared', 'SpellsNotes',
+    # tactics
+    'Tactics',
+    # statistics
+    'Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha',
+    'BaseAtk', 'CMB', 'CMD', 'Feats', 'Skills', 'RacialMods', 'Languages', 'SQ', 'Gear', 'OtherGear',
+    # ecology
+    'Environment', 'Organization', 'Treasure',
+    # special abilities
+    'Special Abilities', 'SpecialAbilitiesList', 'SpecialAbilities',
+    # lore
+    'Description', 'Ecology', 'Advancement', 'Footnotes',
+    # source and flags
+    'Source', 'URL', 'Group', 'Is3pp', 'CharacterFlag', 'CompanionFlag', 'CompanionFamiliarLink',
+    'VariantParent',
+    # custom records (server/monster_formatter.py, data_manager)
+    'Visibility', 'AuthorId', 'AuthorName', 'IsUserCustom', 'IsFavorite', 'OriginalState',
+)
+_RANK = {k: n for n, k in enumerate(MONSTER_FIELD_ORDER)}
+
+
+def order_monster(record):
+    # Same record with its keys in MONSTER_FIELD_ORDER; unknown keys follow in their own order.
+    if not isinstance(record, dict):
+        return record
+    known = sorted((k for k in record if k in _RANK), key=_RANK.__getitem__)
+    rest = [k for k in record if k not in _RANK]
+    return {k: record[k] for k in known + rest}
+
 
 CR_STEPS = ['1/8', '1/6', '1/4', '1/3', '1/2'] + [str(value) for value in range(1, 31)]
 CR_STEP_VALUES = {'1/8': 0.125, '1/6': 1 / 6, '1/4': 0.25, '1/3': 1 / 3, '1/2': 0.5}
@@ -89,6 +152,21 @@ def parse_cr(cr_str):
             pass
     return -1.0
 
+def plain_int(value, default='0'):
+    # '+7' / '+6/+1' -> '7' / '6' for number inputs of the editor (#in-bab rejects a plus sign).
+    match = re.match(r'\s*([+-]?\d+)', str(value if value is not None else ''))
+    return str(int(match.group(1))) if match else default
+
+
+def signed_int(value):
+    # '7' -> '+7', '-1' -> '-1' (stat block style); text that is not a number is kept.
+    match = re.match(r'\s*([+-]?\d+)\s*$', str(value if value is not None else ''))
+    if not match:
+        return str(value)
+    n = int(match.group(1))
+    return f'+{n}' if n >= 0 else str(n)
+
+
 def build_editor_state_from_monster(m):
     if not m or not isinstance(m, dict):
         return {'basic': {}, 'dynamic': {}, 'html': {}}
@@ -103,6 +181,7 @@ def build_editor_state_from_monster(m):
     basic = {
         'in-name': str(m.get('Name') or m.get('name') or 'Unnamed Monster'),
         'in-cr': str(m.get('CR') or m.get('cr') or '1'),
+        'in-mr': plain_int(m.get('MR'), '') if int(plain_int(m.get('MR'), '0')) > 0 else '',
         'in-xp': str(m.get('XP') or m.get('xp') or ''),
         'in-alignment': str(m.get('Alignment') or m.get('alignment') or 'N'),
         'in-size': str(m.get('Size') or m.get('size') or 'Medium'),
@@ -117,9 +196,12 @@ def build_editor_state_from_monster(m):
         'in-int': str(m.get('Int') or m.get('int') or '10'),
         'in-wis': str(m.get('Wis') or m.get('wis') or '10'),
         'in-cha': str(m.get('Cha') or m.get('cha') or '10'),
-        'in-bab': str(m.get('BaseAtk') or m.get('base_atk') or '1'),
+        'in-bab': plain_int(m.get('BaseAtk') or m.get('base_atk'), '1'),
         'in-cmb-extra': '0',
         'in-cmd-extra': '0',
+        # printed CMB / CMD (they were lost here: a record saved without an editor state got +0 / 10)
+        'in-cmb': str(m.get('CMB') or '+0'),
+        'in-cmd': str(m.get('CMD') or '10'),
         'in-init-extra': '0',
         'in-fort': str(m.get('Fort') or m.get('fort') or '+0'),
         'in-ref': str(m.get('Ref') or m.get('ref') or '+0'),
@@ -139,6 +221,10 @@ def build_editor_state_from_monster(m):
         'in-sr': str(m.get('SR') or m.get('sr') or ''),
         'in-special-attacks': str(m.get('SpecialAttacks') or m.get('special_attacks') or ''),
         'in-feats': clean_tag_val(m.get('Feats') or m.get('feats') or ''),
+        # printed numbers of this stat block already count these feats (server/mechanics.py)
+        'in-feats-baseline': clean_tag_val(m.get('Feats') or m.get('feats') or ''),
+        'in-combat-options': '',
+        'in-special-attacks-live': '',
         'in-skills': str(m.get('Skills') or m.get('skills') or ''),
         'in-languages': clean_tag_val(m.get('Languages') or m.get('languages') or ''),
         'in-sq': str(m.get('SQ') or m.get('sq') or ''),
@@ -244,7 +330,234 @@ def build_editor_state_from_monster(m):
         ]
     if m.get('Spells'):
         basic['in-spells-notes'] = str(m.get('Spells'))
+    # numbers typed in this stat block's text were written for these stats (server/mechanics.py)
+    basic['in-stats-baseline'] = baseline_from(basic)
     return {'basic': basic, 'dynamic': dynamic, 'html': {}}
+
+BASE_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
+RAW_ATTACK_RE = re.compile(r'([+-]\d+(?:/[+-]?\d+)*)\s*\(\s*(\d+d\d+)(?:\s*([+-])\s*(\d+))?([^)]*)\)', re.I)
+
+
+def adjust_raw_attacks(text, atk_shift, dmg_shift, fx_now, fx_base, opts=frozenset(), info=None):
+    # One printed attack line ("bite +6 (1d8+4), 2 claws +5 (1d6+2/19-20)") moved by the
+    # attack / damage change; each attack also by its own weapon feats (now minus import).
+    # opts: combat options folded in (only for the CombatOptions line); info: what the Power
+    # Attack rules need (js/script.js applyPAtoRaw): bab, is_melee, base_str_mod, rows, top_bonus.
+    info = info or {}
+    out, prev_end = [], 0
+    pos = 0
+    matches = list(RAW_ATTACK_RE.finditer(text))
+    count = len(matches)
+    step = option_step(info.get('bab', 0))
+    is_melee = info.get('is_melee', True)
+    for index, m in enumerate(matches):
+        name = re.sub(r'^[\s,;]*(?:(?:or|and)\b)?\s*', '', text[prev_end:m.start()], flags=re.I).strip()
+        prev_end = m.end()
+        now, then = weapon_bonus(fx_now, name), weapon_bonus(fx_base, name)
+        opt_atk = opt_dmg = furious = 0
+        printed = int(m.group(3) + m.group(4)) if m.group(3) and m.group(4) else 0
+        if is_melee and 'power_attack' in opts:
+            several = bool(re.match(r'^\s*(\d+)\s', name)) and int(re.match(r'^\s*(\d+)', name).group(1)) > 1
+            s_mod = info.get('base_str_mod', 0)
+            share = ''
+            if s_mod >= 2 and is_natural(name):
+                hi = (s_mod * 3) // 2
+                if printed >= hi and hi > s_mod:
+                    share = 'high'
+                elif printed <= s_mod // 2:
+                    share = 'low'
+                else:
+                    share = 'normal'
+            try:
+                secondary = is_natural(name) and info.get('top_bonus', -99) - int(m.group(1).split('/')[0]) >= 2
+            except ValueError:
+                secondary = False
+            mult = power_attack_multiplier(name, {'lone': count == 1 and info.get('rows', 1) <= 1 and not several,
+                                                  'count': 2 if several else count, 'str_share': share,
+                                                  'secondary': secondary})
+            opt_atk -= step
+            opt_dmg += option_damage(fx_now, 'power_attack', step, mult)
+            if fx_now.get('furious_focus') and index == 0 and mult == 3 and not is_natural(name):
+                furious = step
+        if not is_melee and 'deadly_aim' in opts:
+            opt_atk -= step
+            opt_dmg += option_damage(fx_now, 'deadly_aim', step, 2)
+        if is_melee and 'combat_expertise' in opts:
+            opt_atk -= step
+        shift = atk_shift + now['attack'] - then['attack'] + opt_atk
+        bonuses = []
+        for i, v in enumerate(m.group(1).split('/')):
+            try:
+                n = int(v) + shift + (furious if i == 0 else 0)
+                bonuses.append(f'{n:+d}')
+            except ValueError:
+                bonuses.append(v)
+        dmg = printed + dmg_shift + now['damage'] - then['damage'] + opt_dmg
+        dice = m.group(2)
+        if now['dice'] - then['dice']:
+            dice = step_dice(dice, now['dice'] - then['dice'])
+        dmg_str = dice + (f'{dmg:+d}' if dmg else '')
+        crit = m.group(5) or ''
+        steps = now['threat'] - then['threat']
+        if steps:
+            cm = re.match(r'^/(\d+)[-\u2013]20', crit)
+            lo = shift_threat(int(cm.group(1)) if cm else 20, steps)
+            crit = threat_text(lo) + (crit[cm.end():] if cm else crit)
+        if now['crit'] - then['crit']:
+            crit = shift_crit_mult(crit, now['crit'] - then['crit'])
+        out.append(text[pos:m.start()] + '/'.join(bonuses) + ' (' + dmg_str + crit + ')')
+        pos = m.end()
+    out.append(text[pos:])
+    return ''.join(out)
+
+
+SIZE_ATK = {'Fine': 8, 'Diminutive': 4, 'Tiny': 2, 'Small': 1, 'Medium': 0,
+            'Large': -1, 'Huge': -2, 'Gargantuan': -4, 'Colossal': -8}
+_WEAPONS = {'mtime': None, 'list': []}
+
+
+def weapons_db():
+    # data/weapons.json (window.allWeaponsDB in the editor), read again when it changes
+    path = os.path.join(BASE_DATA_DIR, 'weapons.json')
+    try:
+        mtime = os.path.getmtime(path)
+    except OSError:
+        return []
+    if _WEAPONS['mtime'] != mtime:
+        with open(path, encoding='utf-8') as fh:
+            data = json.load(fh)
+        _WEAPONS.update(mtime=mtime, list=data if isinstance(data, list) else [])
+    return _WEAPONS['list']
+
+
+def calc_attack(atk, is_melee, ctx, opts=frozenset()):
+    # A CALC attack row as the editor builds it (js/script.js processRow, CALC mode).
+    # ctx: bab, size, str_mod, dex_mod, fx (feat totals), feat_names (lower case)
+    count = str(atk.get('count', '') or '')
+    wtype = str(atk.get('type', '') or '').strip()
+    if not wtype or wtype == '-':
+        return None
+    is_mw = bool(atk.get('mw'))
+    is_secondary = bool(atk.get('sec'))
+    dice = str(atk.get('dice', '') or '').strip() if atk.get('dice') is not None else '1d4'
+    try:
+        str_mult = float(atk.get('mult', 1 if is_melee else 0))
+    except (TypeError, ValueError):
+        str_mult = float('nan')
+    extra = str(atk.get('extra', '') or '').strip()
+    is_natural_w = False
+    crit_str = ''
+    weapon = next((w for w in weapons_db() if str(w.get('name', '')).lower() == wtype.lower()), None)
+    if weapon:
+        is_natural_w = 'natural' in str(weapon.get('category') or '').lower()
+        dice = weapon.get('damage') or weapon.get('dmg') or dice
+        if weapon.get('str_mult') is not None:
+            str_mult = weapon['str_mult']
+        wc = weapon.get('crit')
+        crit_str = f'/{wc}' if wc and wc not in ('x2', '20/x2') else ''
+    fx = ctx['fx']
+    bab, size = ctx['bab'], ctx['size']
+    step = option_step(bab)
+    pa_penalty = pa_bonus = furious = 0
+    if is_melee and 'power_attack' in opts:
+        mult = 3 if str_mult >= 1.5 else 1 if (str_mult <= 0.5 or is_secondary) else 2
+        pa_bonus = option_damage(fx, 'power_attack', step, mult)
+        pa_penalty = -step
+        if fx.get('furious_focus') and str_mult >= 1.5:
+            furious = step
+    elif not is_melee and 'deadly_aim' in opts:
+        pa_penalty = -step
+        pa_bonus = option_damage(fx, 'deadly_aim', step, 2)
+    if is_melee and 'combat_expertise' in opts:
+        pa_penalty -= step
+    feat_atk = 1 if is_mw else 0
+    feat_dmg = 0
+    wfx = weapon_bonus(fx, wtype)
+    feat_atk += wfx['attack']
+    feat_dmg += wfx['damage']
+    if wfx['dice'] and dice:
+        dice = step_dice(dice, wfx['dice'])
+    for f in ctx['feat_names']:
+        if 'weapon training' in f:
+            mt = re.search(r'\+(\d+)', f)
+            if mt:
+                feat_atk += int(mt.group(1))
+                feat_dmg += int(mt.group(1))
+    enh = re.search(r'\+(\d+)', wtype)
+    if enh:
+        val = int(enh.group(1))
+        if not is_mw or val > 1:
+            feat_atk = feat_atk - (1 if is_mw else 0) + val
+        feat_dmg += val
+    str_mod, dex_mod = ctx['str_mod'], ctx['dex_mod']
+    atk_mod = str_mod if is_melee else dex_mod
+    dmg_stat = str_mod
+    if is_melee:
+        if fx.get('finesse') or size in ('Fine', 'Diminutive', 'Tiny'):
+            wt, wcat = str((weapon or {}).get('type') or ''), str((weapon or {}).get('category') or '')
+            special = (weapon or {}).get('special')
+            eligible = bool(weapon) and ('Light' in wt or 'Light' in wcat or 'Natural' in wcat or
+                                         (isinstance(special, str) and 'finesse' in special.lower()))
+            if eligible:
+                atk_mod = max(str_mod, dex_mod)
+                if dex_mod > str_mod and fx.get('finesse_damage'):
+                    dmg_stat = dex_mod
+            elif not weapon:
+                atk_mod = max(str_mod, dex_mod)
+                if dex_mod > str_mod:
+                    dmg_stat = dex_mod
+    else:
+        if weapon:
+            wn = str(weapon.get('name', '')).lower()
+            if 'crossbow' in wn or 'firearm' in wn:
+                dmg_stat = 0
+            elif 'bow' in wn:
+                if 'composite' not in wn:
+                    dmg_stat = min(0, str_mod)
+                else:
+                    cm = re.search(r'\+\s*(\d+)', wn)
+                    dmg_stat = min(int(cm.group(1)) if cm else 0, str_mod)
+        else:
+            dmg_stat = min(0, str_mod)
+    sec_pen = 0
+    if is_secondary:
+        if is_natural_w:
+            sec_pen = -2 if fx.get('multiattack') else -5
+        else:
+            cat = str((weapon or {}).get('category') or '')
+            special = (weapon or {}).get('special')
+            light = bool(weapon) and ('Light' in cat or (isinstance(special, str) and 'finesse' in special.lower()))
+            if fx.get('two_weapon'):
+                sec_pen = -2 if light else -4
+            else:
+                sec_pen = -4 if light else -8
+    size_atk = SIZE_ATK.get(size, 0)
+    total = bab + atk_mod + size_atk + sec_pen + pa_penalty + feat_atk + furious
+    iters = [total]
+    if not is_secondary and not is_natural_w and bab > 5:
+        for i in range(1, (bab - 1) // 5 + 1):
+            iters.append(bab - i * 5 + atk_mod + size_atk + sec_pen + pa_penalty + feat_atk)
+    atk_txt = '/'.join(f'{v:+d}' for v in iters)
+    dmg_txt = ''
+    if dice:
+        mult_val = 0 if str_mult != str_mult else str_mult
+        bonus = int((dmg_stat * mult_val) // 1) + pa_bonus + feat_dmg
+        if wfx['threat']:
+            cm = re.match(r'^/(\d+)-20', crit_str)
+            crit_str = threat_text(shift_threat(int(cm.group(1)) if cm else 20, 1)) + (crit_str[cm.end():] if cm else crit_str)
+        if wfx['crit']:
+            crit_str = shift_crit_mult(crit_str, wfx['crit'])
+        dmg_txt = dice + (f'{bonus:+d}' if bonus else '') + crit_str
+        if extra:
+            dmg_txt += ' ' + extra
+    name = wtype
+    try:
+        if count and int(count) > 1:
+            name = f'{count} {wtype}' if wtype.endswith('s') else f'{count} {wtype}s'
+    except ValueError:
+        pass
+    return f"{name} {atk_txt}" + (f" ({dmg_txt})" if dmg_txt else '')
+
 
 def format_monster_from_state(state):
     if not isinstance(state, dict) or 'basic' not in state or not isinstance(state['basic'], dict) or ('in-name' not in state['basic'] and 'in-cr' not in state['basic']):
@@ -267,6 +580,10 @@ def format_monster_from_state(state):
 
     name = get_val('in-name', 'Name', 'Unnamed Monster') or 'Unnamed Monster'
     cr = get_val('in-cr', 'CR', '1') or '1'
+    # mythic rank ("CR 10/MR 4"); mythic feats use it as their tier
+    mr_val = plain_int(get_val('in-mr', 'MR', ''), '')
+    mr_val = mr_val if mr_val and int(mr_val) > 0 else ''
+    mr_tier = int(mr_val) if mr_val else 0
     xp = get_val('in-xp', 'XP', '')
     alignment = get_val('in-alignment', 'Alignment', 'N') or 'N'
     size = get_val('in-size', 'Size', 'Medium') or 'Medium'
@@ -288,12 +605,20 @@ def format_monster_from_state(state):
     ref = get_val('in-ref', 'Ref', '+0') or '+0'
     will = get_val('in-will', 'Will', '+0') or '+0'
     
-    str_val = get_val('in-str', 'Str', '10') or '10'
-    dex_val = get_val('in-dex', 'Dex', '10') or '10'
-    con_val = get_val('in-con', 'Con', '10') or '10'
-    int_val = get_val('in-int', 'Int', '10') or '10'
-    wis_val = get_val('in-wis', 'Wis', '10') or '10'
-    cha_val = get_val('in-cha', 'Cha', '10') or '10'
+    def ability_val(basic_key, state_key):
+        # an editor field that is empty or "-" means no score (undead Con, mindless Int), like the preview
+        if basic_key in basic:
+            v = str(basic.get(basic_key) if basic.get(basic_key) is not None else '').strip()
+            return v if re.fullmatch(r'[+-]?\d+', v) else '-'
+        return get_val(basic_key, state_key, '10') or '10'
+
+    str_val = ability_val('in-str', 'Str')
+    dex_val = ability_val('in-dex', 'Dex')
+    con_val = ability_val('in-con', 'Con')
+    int_val = ability_val('in-int', 'Int')
+    wis_val = ability_val('in-wis', 'Wis')
+    cha_val = ability_val('in-cha', 'Cha')
+    base_size, base_str, base_dex = size, str_val, dex_val
     
     senses_list = dynamic.get('senses', [])
     senses_parts = []
@@ -331,46 +656,16 @@ def format_monster_from_state(state):
     else:
         skills_str = get_val('in-skills', 'Skills', '')
     
-    melee_list = dynamic.get('melee', [])
-    melee_parts = []
-    for atk in melee_list:
-        if isinstance(atk, dict):
-            if atk.get('mode') == 'raw' or 'rawText' in atk:
-                txt = str(atk.get('rawText', '') or '').strip()
-                if txt:
-                    melee_parts.append(txt)
-            else:
-                cnt = str(atk.get('count', '1') or '1')
-                t = str(atk.get('type', 'bite') or 'bite')
-                dice = str(atk.get('dice', '1d6') or '1d6')
-                ext = str(atk.get('extra', '') or '').strip()
-                part = f"{cnt} {t} ({dice}" + (f" plus {ext}" if ext else "") + ")"
-                melee_parts.append(part)
-    if melee_parts:
-        melee_str = ", ".join(melee_parts)
-    else:
-        melee_str = get_val('in-melee', 'Melee', '')
-    
-    ranged_list = dynamic.get('ranged', [])
-    ranged_parts = []
-    for atk in ranged_list:
-        if isinstance(atk, dict):
-            if atk.get('mode') == 'raw' or 'rawText' in atk:
-                txt = str(atk.get('rawText', '') or '').strip()
-                if txt:
-                    ranged_parts.append(txt)
-            else:
-                cnt = str(atk.get('count', '1') or '1')
-                t = str(atk.get('type', 'bow') or 'bow')
-                dice = str(atk.get('dice', '1d8') or '1d8')
-                rng = str(atk.get('range', '') or '').strip()
-                ext = str(atk.get('extra', '') or '').strip()
-                part = f"{cnt} {t} ({dice}" + (f", range {rng}" if rng else "") + (f" plus {ext}" if ext else "") + ")"
-                ranged_parts.append(part)
-    if ranged_parts:
-        ranged_str = ", ".join(ranged_parts)
-    else:
-        ranged_str = get_val('in-ranged', 'Ranged', '')
+    def join_attacks(parts, joins):
+        # rows imported after " or " are alternative full attacks (join "or"), the rest are ", "
+        return ''.join((('' if i == 0 else (' or ' if joins[i] == 'or' else ', ')) + p) for i, p in enumerate(parts))
+
+    # Attack rows (raw printed lines and CALC rows) become text after the templates below
+    # (js/script.js renderAttacks): stat block lines and the CombatOptions line.
+    melee_rows = [a for a in (dynamic.get('melee') or []) if isinstance(a, dict)]
+    ranged_rows = [a for a in (dynamic.get('ranged') or []) if isinstance(a, dict)]
+    melee_str = get_val('in-melee', 'Melee', '')
+    ranged_str = get_val('in-ranged', 'Ranged', '')
     
     abilities_list = dynamic.get('abilities', [])
     sa_parts = []
@@ -380,9 +675,9 @@ def format_monster_from_state(state):
             adesc = str(ab.get('desc', '') or '').strip()
             clean_desc = re.sub('<[^<]+?>', '', adesc).strip()
             if aname:
-                sa_parts.append(f"{aname} {clean_desc}".strip())
+                sa_parts.append((aname, clean_desc))
     if sa_parts:
-        sa_str = "\n".join(sa_parts)
+        sa_str = "\n".join(f"{n} {d}".strip() for n, d in sa_parts)
     elif 'abilities' in dynamic:
         sa_str = ''
     else:
@@ -446,7 +741,7 @@ def format_monster_from_state(state):
         except Exception:
             return default
 
-    # ---- Templates (data/template.json, same rules as js/templates.js) ----
+    # ---- Templates (data/template.json, same rules as js/mechanics.js) ----
     special_attacks = str(get_val('in-special-attacks', 'SpecialAttacks', '') or '').strip()
     dr_value = str(get_val('in-dr', 'DR', '') or '').strip()
     resist_value = str(get_val('in-resist', 'Resist', '') or '').strip()
@@ -459,6 +754,16 @@ def format_monster_from_state(state):
     weaknesses_value = clean_tag_val(get_val('in-weaknesses', 'Weaknesses', ''))
     feats_value = clean_tag_val(get_val('in-feats', 'Feats', ''))
     template_subtypes = []
+    template_attacks = []
+    # Feats added / removed since import (data/feat_effects.json): the typed saves and AC
+    # components already count the feats of the baseline line.
+    feat_delta = printed_delta(feats_value, basic.get('in-feats-baseline', ''), None, mr_tier)
+    if feat_delta['fort']:
+        fort = f"{safe_int(fort) + feat_delta['fort']:+d}"
+    if feat_delta['ref']:
+        ref = f"{safe_int(ref) + feat_delta['ref']:+d}"
+    if feat_delta['will']:
+        will = f"{safe_int(will) + feat_delta['will']:+d}"
 
     tpl = resolve_templates(basic.get('in-template-applied', ''), {
         'hd': hd_amount, 'size': size, 'cr': cr, 'alignment': alignment, 'type': mtype,
@@ -496,10 +801,11 @@ def format_monster_from_state(state):
                 sense_parts.append(sense)
         senses_str = ', '.join(sense_parts)
 
+        # added after the picked attacks, as the preview does
         for attack in tpl['specialAttacks']:
             key = re.sub(r'\d+/day', '', attack.split('(')[0], flags=re.I).strip().lower()
             if key not in special_attacks.lower():
-                special_attacks = '; '.join(filter(None, [special_attacks, attack]))
+                template_attacks.append(attack)
 
         if tpl['resist']:
             resist_value = merge_resist(resist_value, tpl['resist'])
@@ -530,7 +836,7 @@ def format_monster_from_state(state):
         hd_str = f"{hd_n}d{die}" + (f"{bonus:+d}" if bonus else '')
 
     base_natural = 0 if ac_natural_replaced else safe_int(basic.get('in-ac-natural'))
-    ac_natural = base_natural + template_nat_ac
+    ac_natural = base_natural + template_nat_ac + feat_delta['ac_natural']
     nat_min = tpl['nat_ac_min'] if tpl['active'] else None
     if nat_min is not None and base_natural >= nat_min:
         ac_natural = max(nat_min, ac_natural)
@@ -540,7 +846,7 @@ def format_monster_from_state(state):
     ac_armor = safe_int(basic.get('in-ac-armor'))
     ac_shield = safe_int(basic.get('in-ac-shield'))
     ac_deflection = safe_int(basic.get('in-ac-deflection'))
-    ac_dodge = safe_int(basic.get('in-ac-dodge'))
+    ac_dodge = safe_int(basic.get('in-ac-dodge')) + feat_delta['ac_dodge']
     dex_mod = (safe_int(dex_val, 10) - 10) // 2
     
     size_ac_map = {
@@ -573,7 +879,93 @@ def format_monster_from_state(state):
             hp_val = str(int(hd_amount) * (int(hd_size) // 2 + 1))
         except Exception:
             pass
-    
+
+    # Numbers typed in text follow the stat changes since import (server/mechanics.py)
+    final_abilities = {k: (None if str(v).strip() in ('', '-') else safe_int(v, 10)) for k, v in
+                       zip(mechanics.STATS, (str_val, dex_val, con_val, int_val, wis_val, cha_val))}
+    shift = Shift(basic.get('in-stats-baseline', ''),
+                  {'hd': safe_int(hd_amount, 1), 'size': size, 'abilities': final_abilities,
+                   'armor': get_val('in-armor-name', '', ''), 'shield': get_val('in-shield-name', '', '')},
+                  feats_value, basic.get('in-feats-baseline', ''))
+    if shift.active:
+        special_attacks = shift.shift_special_attacks(special_attacks)
+        skills_str = shift.shift_skills(skills_str)
+        sla_str = shift.shift_sla(sla_str)
+        if sa_parts:
+            sa_str = "\n".join(f"{n} {shift.shift_dcs(d, n)}".strip() for n, d in sa_parts)
+
+    # Special attacks added through the picker (data/umr.json, server/mechanics.py): rebuilt from
+    # the final numbers (templates included), same as the editor preview.
+    live_lines = mechanics.render_all(basic.get('in-special-attacks-live', ''), {
+        'hd': safe_int(hd_amount, 1),
+        'abilities': final_abilities,
+        'size': size,
+        'bab': safe_int(get_val('in-bab', 'BaseAtk', '0'), 0),
+        'nat_ac': ac_natural,
+        'hp': safe_int(re.match(r'\s*(\d*)', str(hp_val)).group(1), 0),
+        'feats': feats_value,
+    })
+    special_attacks = mechanics.merge_into(special_attacks, live_lines)
+    if template_attacks:
+        special_attacks = '; '.join(filter(None, [special_attacks] + template_attacks))
+
+    # Printed attack lines change only by what differs now (js/script.js applyPAtoRaw): BAB
+    # since import, template Str/Dex/size, weapon feats added or removed. CALC rows are built
+    # from the final numbers. Power Attack & co. never touch these lines: switched on, they
+    # get the CombatOptions line ("Power Attack: greatclub +12/+7 (2d8+16)").
+    def _m(v):
+        return 0 if str(v).strip() in ('', '-') else (safe_int(v, 10) - 10) // 2
+    base_bab = shift.base.get('bab') if shift.active and shift.base.get('bab') is not None else None
+    cur_bab = safe_int(get_val('in-bab', 'BaseAtk', '0'), 0)
+    bab_diff = 0 if base_bab is None else cur_bab - base_bab
+    size_delta = size_ac_map.get(size, 0) - size_ac_map.get(base_size, 0)
+    str_delta = _m(str_val) - _m(base_str)
+    dex_delta = _m(dex_val) - _m(base_dex)
+    fx_now = feat_totals(feats_value, None, mr_tier)
+    fx_base = feat_totals(basic.get('in-feats-baseline', ''), None, mr_tier)
+    calc_ctx = {'bab': cur_bab, 'size': size, 'str_mod': _m(str_val), 'dex_mod': _m(dex_val), 'fx': fx_now,
+                'feat_names': [f.lower() for f in split_feat_names(feats_value)]}
+
+    def attack_line(rows, is_melee, opts):
+        raws = [str(a.get('rawText', '') or '').strip() for a in rows if a.get('mode') == 'raw' or 'rawText' in a]
+        bonuses = [int(x.group(1).split('/')[0]) for t in raws for x in RAW_ATTACK_RE.finditer(t)
+                   if re.match(r'^[+-]?\d+$', x.group(1).split('/')[0])]
+        info = {'bab': cur_bab, 'is_melee': is_melee, 'base_str_mod': _m(base_str), 'rows': len(rows),
+                'top_bonus': max(bonuses) if bonuses else -99}
+        parts, joins = [], []
+        for atk in rows:
+            if atk.get('mode') == 'raw' or 'rawText' in atk:
+                txt = str(atk.get('rawText', '') or '').strip()
+                if not txt:
+                    continue
+                txt = adjust_raw_attacks(txt, bab_diff + (str_delta if is_melee else dex_delta) + size_delta,
+                                         str_delta if is_melee else 0, fx_now, fx_base, opts, info)
+            else:
+                txt = calc_attack(atk, is_melee, calc_ctx, opts)
+                if not txt:
+                    continue
+            parts.append(txt)
+            joins.append(atk.get('join', ''))
+        return join_attacks(parts, joins) if parts else ''
+
+    if melee_rows:
+        melee_str = attack_line(melee_rows, True, frozenset())
+    if ranged_rows:
+        ranged_str = attack_line(ranged_rows, False, frozenset())
+    chosen = {o.strip() for o in str(basic.get('in-combat-options', '') or '').split(',') if o.strip()}
+    active_opts = chosen & fx_now['options']
+    melee_opts = frozenset(o for o in active_opts if o != 'deadly_aim')
+    ranged_opts = frozenset(o for o in active_opts if o == 'deadly_aim')
+    option_lines = []
+    if melee_opts and melee_rows:
+        line = attack_line(melee_rows, True, melee_opts)
+        if line:
+            option_lines.append((melee_opts, line))
+    if ranged_opts and ranged_rows:
+        line = attack_line(ranged_rows, False, ranged_opts)
+        if line:
+            option_lines.append((ranged_opts, line))
+
     subtypes_raw = dynamic.get('subtypes', [])
     if isinstance(subtypes_raw, list):
         st1 = subtypes_raw[0] if len(subtypes_raw) > 0 else ''
@@ -616,10 +1008,30 @@ def format_monster_from_state(state):
 
     gear_final = ', '.join(all_gear_items)
 
+    # Combat maneuver feats added / removed since import (js feateffects shiftManeuverText); a
+    # new creature has no baseline, so its CMB/CMD get every maneuver item
+    cmb_text = shift_maneuver_text(get_val('in-cmb', 'CMB', '+0') or '+0', 'cmb', fx_now, fx_base)
+    cmd_text = shift_maneuver_text(get_val('in-cmd', 'CMD', '10') or '10', 'cmd', fx_now, fx_base)
+    # Switched-on combat options: "Power Attack: greatclub +12/+7 (2d8+16)"; Combat Expertise
+    # adds the AC and CMD it gives (step + 2 mythic dodge)
+    opt_labels = feat_spec().get('options', {})
+    combat_parts = []
+    for opts, line in option_lines:
+        label = ', '.join((opt_labels.get(o) or {}).get('label', o) for o in sorted(opts, key=['power_attack', 'combat_expertise', 'deadly_aim'].index))
+        if 'combat_expertise' in opts:
+            dodge = option_step(cur_bab) + (fx_now.get('option_dodge') or 0)
+            cmd_lead = re.match(r'\s*(\d+)', cmd_text)
+            line += f'; AC {total_ac + dodge}, touch {touch_ac + dodge}, flat-footed {ff_ac}'
+            if cmd_lead:
+                line += f'; CMD {int(cmd_lead.group(1)) + dodge}'
+        combat_parts.append(f'{label}: {line}')
+    combat_options_text = '; '.join(combat_parts)
+
     rec = {
         "Name": name,
         "CR": str(cr),
         "XP": str(xp),
+        "MR": mr_val,
         "Alignment": alignment,
         "Size": size,
         "Type": mtype,
@@ -639,6 +1051,7 @@ def format_monster_from_state(state):
         "Speed": speed_value,
         "Melee": melee_str,
         "Ranged": ranged_str,
+        "CombatOptions": combat_options_text,
         "Space": get_val('in-space', 'Space', '5 ft.') or '5 ft.',
         "Reach": get_val('in-reach', 'Reach', '5 ft.') or '5 ft.',
         "SpecialAttacks": clean_tag_val(special_attacks),
@@ -651,9 +1064,9 @@ def format_monster_from_state(state):
         "Int": str(int_val),
         "Wis": str(wis_val),
         "Cha": str(cha_val),
-        "BaseAtk": get_val('in-bab', 'BaseAtk', '0') or '0',
-        "CMB": get_val('in-cmb', 'CMB', '+0') or '+0',
-        "CMD": get_val('in-cmd', 'CMD', '10') or '10',
+        "BaseAtk": signed_int(get_val('in-bab', 'BaseAtk', '0') or '0'),
+        "CMB": cmb_text,
+        "CMD": cmd_text,
         "Feats": feats_value,
         "Skills": skills_str,
         "Languages": clean_tag_val(get_val('in-languages', 'Languages', '')),
@@ -698,4 +1111,10 @@ def format_monster_from_state(state):
         rec['id'] = str(m_id)
         if isinstance(rec.get('OriginalState'), dict):
             rec['OriginalState']['id'] = str(m_id)
-    return rec
+    if mr_val:
+        rec['Mythic'] = '1'
+    else:
+        rec.pop('MR', None)
+    if not combat_options_text:
+        rec.pop('CombatOptions', None)
+    return order_monster(rec)

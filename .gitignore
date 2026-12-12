@@ -34,6 +34,7 @@ scratch/
 # Agents
 agents/
 .agents/
-# Scraper cache / output
-scrape/.cache/
-scrape/scraped/
+# Scraper (d20pfsrd import code, page cache and outputs): kept out of git (user rule 2026-12-12)
+.scrape/
+# Screenshots of tools/browser_check.py shot
+.shots/

@@ -1,0 +1,397 @@
+{
+ "_about": [
+  "Automatic feat effects, read by js/mechanics.js (editor preview) and server/mechanics.py (saved records).",
+  "Printed numbers (saves, AC dodge/natural, raw attack lines) already include the feats of the stat block they came from: those get only the difference between the current feats and in-feats-baseline (the feat line at import).",
+  "Numbers the editor builds from scratch (Init, hp, CMB/CMD, CALC attack rows) get the full effect of the current feats.",
+  "per_weapon: the effect applies only to attacks whose name matches the feat parameter, e.g. Weapon Focus (bite) -> bite, Weapon Focus (claw) -> 2 claws.",
+  "option: a conditional combat choice; it changes numbers only while it is switched on in the Offense tab (stat blocks never fold it in).",
+  "Add a key here only together with its handling in both interpreters (same rule as data/template.json).",
+  "mythic: extra effect when the feat carries a mythic mark (M, MF, BM, BMF) in the feat line. 'tier' = the creature's MR (#in-mr), 'half_tier' = floor(MR / 2). Rules from Mythic Adventures (d20pfsrd mythic feat pages).",
+  "maneuver: Improved / Greater combat maneuver feats; cmb and cmd are bonuses against that maneuver only, printed as 'CMB +12 (+14 grapple); CMD 25 (27 vs. grapple)'.",
+  "dice_step: damage dice one step larger on the size progression (Improved Natural Attack, per weapon).",
+  "aoo: attacks of opportunity per round (Combat Reflexes: 1 + Dex modifier); not printed in a stat block, shown in the editor's feat effects list.",
+  "note: a rule with no number in a stat block, shown in the editor's feat effects list."
+ ],
+ "feats": {
+  "Great Fortitude": {
+   "fort": 2,
+   "mythic": {
+    "note": "Rolls twice (takes the higher) against spells, spell-like and supernatural abilities from non-mythic sources."
+   }
+  },
+  "Lightning Reflexes": {
+   "ref": 2,
+   "mythic": {
+    "note": "Rolls twice (takes the higher) against spells, spell-like and supernatural abilities from non-mythic sources."
+   }
+  },
+  "Iron Will": {
+   "will": 2,
+   "mythic": {
+    "note": "Rolls twice (takes the higher) against spells, spell-like and supernatural abilities from non-mythic sources."
+   }
+  },
+  "Dodge": {
+   "ac_dodge": 1,
+   "mythic": {
+    "ac_dodge": 1
+   }
+  },
+  "Improved Natural Armor": {
+   "ac_natural": 1,
+   "stacks": true
+  },
+  "Improved Initiative": {
+   "init": 4,
+   "mythic": {
+    "init": "tier"
+   }
+  },
+  "Toughness": {
+   "hp": "toughness",
+   "mythic": {
+    "hp": "double"
+   }
+  },
+  "Weapon Focus": {
+   "attack": 1,
+   "per_weapon": true,
+   "mythic": {
+    "attack": 1,
+    "doubles": "Greater Weapon Focus"
+   }
+  },
+  "Greater Weapon Focus": {
+   "attack": 1,
+   "per_weapon": true
+  },
+  "Weapon Specialization": {
+   "damage": 2,
+   "per_weapon": true,
+   "mythic": {
+    "damage": "half_tier"
+   }
+  },
+  "Greater Weapon Specialization": {
+   "damage": 2,
+   "per_weapon": true
+  },
+  "Improved Critical": {
+   "threat": "double",
+   "per_weapon": true,
+   "mythic": {
+    "crit_mult": 1
+   }
+  },
+  "Weapon Finesse": {
+   "finesse": true,
+   "mythic": {
+    "finesse_damage": true
+   }
+  },
+  "Agile Maneuvers": {
+   "cmb_dex": true
+  },
+  "Multiattack": {
+   "secondary_natural": -2
+  },
+  "Two-Weapon Fighting": {
+   "two_weapon": true
+  },
+  "Furious Focus": {
+   "furious_focus": true
+  },
+  "Power Attack": {
+   "option": "power_attack",
+   "mythic": {
+    "damage_per_step": 3
+   }
+  },
+  "Deadly Aim": {
+   "option": "deadly_aim",
+   "mythic": {
+    "damage_per_step": 3
+   }
+  },
+  "Combat Expertise": {
+   "option": "combat_expertise",
+   "mythic": {
+    "ac_dodge": 2
+   }
+  },
+  "Skill Focus": {
+   "skill_param": 3,
+   "skill_param_ranks10": 6,
+   "mythic": {
+    "note": "Can always take 10 or 20 with the chosen skill."
+   }
+  },
+  "Alertness": {
+   "skills": {
+    "Perception": 2,
+    "Sense Motive": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Acrobatic": {
+   "skills": {
+    "Acrobatics": 2,
+    "Fly": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Athletic": {
+   "skills": {
+    "Climb": 2,
+    "Swim": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Deceitful": {
+   "skills": {
+    "Bluff": 2,
+    "Disguise": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Deft Hands": {
+   "skills": {
+    "Disable Device": 2,
+    "Sleight of Hand": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Magical Aptitude": {
+   "skills": {
+    "Spellcraft": 2,
+    "Use Magic Device": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Persuasive": {
+   "skills": {
+    "Diplomacy": 2,
+    "Intimidate": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Self-Sufficient": {
+   "skills": {
+    "Heal": 2,
+    "Survival": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Stealthy": {
+   "skills": {
+    "Escape Artist": 2,
+    "Stealth": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Animal Affinity": {
+   "skills": {
+    "Handle Animal": 2,
+    "Ride": 2
+   },
+   "skills_ranks10": 4,
+   "mythic": {
+    "skills_extra": 2
+   }
+  },
+  "Ability Focus": {
+   "dc_param": 2
+  },
+  "Improved Natural Attack": {
+   "dice_step": 1,
+   "per_weapon": true
+  },
+  "Combat Reflexes": {
+   "aoo": "dex",
+   "mythic": {
+    "aoo": "unlimited"
+   }
+  },
+  "Improved Grapple": {
+   "maneuver": "grapple",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Grapple": {
+   "maneuver": "grapple",
+   "cmb": 2
+  },
+  "Improved Trip": {
+   "maneuver": "trip",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Trip": {
+   "maneuver": "trip",
+   "cmb": 2
+  },
+  "Improved Bull Rush": {
+   "maneuver": "bull rush",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Bull Rush": {
+   "maneuver": "bull rush",
+   "cmb": 2
+  },
+  "Improved Disarm": {
+   "maneuver": "disarm",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Disarm": {
+   "maneuver": "disarm",
+   "cmb": 2
+  },
+  "Improved Sunder": {
+   "maneuver": "sunder",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Sunder": {
+   "maneuver": "sunder",
+   "cmb": 2
+  },
+  "Improved Overrun": {
+   "maneuver": "overrun",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Overrun": {
+   "maneuver": "overrun",
+   "cmb": 2
+  },
+  "Improved Drag": {
+   "maneuver": "drag",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Drag": {
+   "maneuver": "drag",
+   "cmb": 2
+  },
+  "Improved Reposition": {
+   "maneuver": "reposition",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Reposition": {
+   "maneuver": "reposition",
+   "cmb": 2
+  },
+  "Improved Steal": {
+   "maneuver": "steal",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Steal": {
+   "maneuver": "steal",
+   "cmb": 2
+  },
+  "Improved Dirty Trick": {
+   "maneuver": "dirty trick",
+   "cmb": 2,
+   "cmd": 2,
+   "mythic": {
+    "cmb": "half_tier",
+    "cmd": "half_tier"
+   }
+  },
+  "Greater Dirty Trick": {
+   "maneuver": "dirty trick",
+   "cmb": 2
+  }
+ },
+ "options": {
+  "power_attack": {
+   "label": "Power Attack",
+   "feat": "Power Attack",
+   "applies": "melee",
+   "attack": "-(1 + floor(BAB / 4))",
+   "damage": "2 x step; 3 x step two-handed or a lone natural attack; 1 x step off-hand or secondary natural attack",
+   "note": "Furious Focus: no attack penalty on the first attack with a two-handed weapon."
+  },
+  "deadly_aim": {
+   "label": "Deadly Aim",
+   "feat": "Deadly Aim",
+   "applies": "ranged",
+   "attack": "-(1 + floor(BAB / 4))",
+   "damage": "2 x step"
+  },
+  "combat_expertise": {
+   "label": "Combat Expertise",
+   "feat": "Combat Expertise",
+   "applies": "melee",
+   "attack": "-(1 + floor(BAB / 4))",
+   "ac_dodge": "+(1 + floor(BAB / 4))"
+  }
+ }
+}

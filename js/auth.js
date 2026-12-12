@@ -1,11 +1,9 @@
 /**
  * PathMonsterDB Authentication & Account Module
  *
- * - Create an account with just a username and a password.
- * - An e-mail address is optional: it is never verified and no mail is sent;
- *   it only lets the user sign in with their e-mail instead of the username.
- * - Sign in with username OR e-mail.
- * - Account view: add / change / remove the e-mail, change the password.
+ * - Create an account with a username and a password (nothing else).
+ * - Sign in with username and password.
+ * - Account view: change the password.
  */
 
 (function () {
@@ -18,12 +16,10 @@
     const USERNAME_MAX = 30;
     const PASSWORD_MIN = 6;
     const USERNAME_RE = /^[A-Za-z0-9_\- .]+$/;
-    const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
     const SVG = {
         user: '<svg class="auth-field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
         lock: '<svg class="auth-field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
-        mail: '<svg class="auth-field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"></path></svg>',
         id: '<svg class="auth-field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"></path></svg>',
         gear: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
         logout: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>'
@@ -144,9 +140,8 @@
             }
         }
 
-        async register(username, password, passwordConfirm, email = '') {
+        async register(username, password, passwordConfirm) {
             const payload = { username, password, password_confirm: passwordConfirm };
-            if (email) payload.email = email;
             const r = await this._post('/api/auth/register', payload);
             if (r.ok) {
                 this.setSession(r.data.token, r.data.user);
@@ -155,17 +150,16 @@
             return { success: false, message: r.data.message || 'Registration failed.' };
         }
 
-        /** identifier = username or e-mail address */
-        async login(identifier, password) {
-            const r = await this._post('/api/auth/login', { username: identifier, password });
+        async login(username, password) {
+            const r = await this._post('/api/auth/login', { username, password });
             if (r.ok) {
                 this.setSession(r.data.token, r.data.user);
                 return { success: true, message: r.data.message, user: r.data.user };
             }
-            return { success: false, message: r.data.message || 'Invalid username/e-mail or password.' };
+            return { success: false, message: r.data.message || 'Invalid username or password.' };
         }
 
-        /** changes = { email?, current_password?, new_password?, new_password_confirm? } */
+        /** changes = { current_password, new_password, new_password_confirm } */
         async updateAccount(changes) {
             if (!this.token) return { success: false, message: 'Please sign in first.' };
             const r = await this._post('/api/auth/account', changes, true);
@@ -216,7 +210,7 @@
             modal.setAttribute('aria-hidden', 'false');
 
             setTimeout(() => {
-                const sel = { login: '#auth-login-username', register: '#auth-reg-username', account: '#auth-acc-email' }[initialTab];
+                const sel = { login: '#auth-login-username', register: '#auth-reg-username', account: '#auth-acc-pwd-current' }[initialTab];
                 const firstInput = modal.querySelector(sel);
                 if (firstInput) firstInput.focus();
             }, 100);
@@ -255,11 +249,11 @@
             const subtitle = modal.querySelector('.auth-modal-subtitle');
             if (isAccount) {
                 title.textContent = 'Account Settings';
-                subtitle.textContent = 'Manage your sign-in e-mail and password.';
+                subtitle.textContent = 'Change your password or sign out.';
                 this.fillAccountView();
             } else if (tab === 'register') {
                 title.textContent = 'Create Account';
-                subtitle.textContent = 'Only a username and a password are needed. No e-mail verification.';
+                subtitle.textContent = 'Pick a username and a password. That is all you need.';
             } else {
                 title.textContent = 'PathMonsterDB Account';
                 subtitle.textContent = 'Sign in to save and manage your custom monsters and spells.';
@@ -270,15 +264,9 @@
             const modal = document.getElementById('pathgm-auth-modal');
             if (!modal || !this.user) return;
             const name = this.user.username || 'GM';
-            const email = this.user.email || '';
             modal.querySelector('#auth-acc-avatar').textContent = this.initials(name);
             modal.querySelector('#auth-acc-name').textContent = name;
-            const emailLabel = modal.querySelector('#auth-acc-email-label');
-            emailLabel.textContent = email || 'No e-mail linked';
-            emailLabel.classList.toggle('is-empty', !email);
-            modal.querySelector('#auth-acc-email').value = email;
             modal.querySelector('.auth-hidden-username').value = name;
-            modal.querySelector('#auth-btn-acc-email-remove').style.display = email ? '' : 'none';
             ['#auth-acc-pwd-current', '#auth-acc-pwd-new', '#auth-acc-pwd-confirm'].forEach(s => {
                 modal.querySelector(s).value = '';
             });
@@ -354,10 +342,10 @@
                     <!-- LOGIN FORM -->
                     <form id="auth-form-login" class="auth-form" novalidate>
                         <div class="auth-field">
-                            <label for="auth-login-username">Username or E-mail</label>
+                            <label for="auth-login-username">Username</label>
                             <div class="auth-input-wrapper">
                                 ${SVG.user}
-                                <input type="text" id="auth-login-username" placeholder="Your username or e-mail" autocomplete="username" autocapitalize="off" spellcheck="false">
+                                <input type="text" id="auth-login-username" placeholder="Your username" maxlength="${USERNAME_MAX}" autocomplete="username" autocapitalize="off" spellcheck="false">
                             </div>
                         </div>
 
@@ -387,15 +375,6 @@
                                 <input type="text" id="auth-reg-username" placeholder="e.g. DungeonMaster99" maxlength="${USERNAME_MAX}" autocomplete="username" autocapitalize="off" spellcheck="false">
                             </div>
                             <p class="auth-field-hint">${USERNAME_MIN}-${USERNAME_MAX} characters: letters, numbers, spaces, . _ -</p>
-                        </div>
-
-                        <div class="auth-field">
-                            <label for="auth-reg-email">E-mail <span class="auth-optional-tag">Optional</span></label>
-                            <div class="auth-input-wrapper">
-                                ${SVG.mail}
-                                <input type="email" id="auth-reg-email" placeholder="Leave empty if you prefer" maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false">
-                            </div>
-                            <p class="auth-field-hint">Not verified and no mail is sent. If added, you can also sign in with it.</p>
                         </div>
 
                         <div class="auth-field">
@@ -431,27 +410,9 @@
                             <span class="auth-account-avatar" id="auth-acc-avatar">GM</span>
                             <div class="auth-account-meta">
                                 <div class="auth-account-name" id="auth-acc-name"></div>
-                                <div class="auth-account-email" id="auth-acc-email-label"></div>
+                                <div class="auth-account-email is-empty">Signs in with username and password</div>
                             </div>
                         </div>
-
-                        <form id="auth-form-acc-email" class="auth-form auth-section" novalidate>
-                            <h3 class="auth-section-title">Sign-in E-mail <span class="auth-optional-tag">Optional</span></h3>
-                            <p class="auth-field-hint">Not verified. Lets you sign in with your e-mail as well as your username.</p>
-                            <div class="auth-field">
-                                <div class="auth-input-wrapper">
-                                    ${SVG.mail}
-                                    <input type="email" id="auth-acc-email" placeholder="name@example.com" maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="E-mail">
-                                </div>
-                            </div>
-                            <div class="auth-btn-row">
-                                <button type="submit" id="auth-btn-acc-email-save" class="auth-btn-secondary">
-                                    <span class="auth-btn-text">Save E-mail</span>
-                                    <span class="auth-btn-spinner" style="display: none;"></span>
-                                </button>
-                                <button type="button" id="auth-btn-acc-email-remove" class="auth-btn-ghost">Remove</button>
-                            </div>
-                        </form>
 
                         <form id="auth-form-acc-password" class="auth-form auth-section" novalidate>
                             <h3 class="auth-section-title">Change Password</h3>
@@ -563,23 +524,23 @@
             // Login submit
             $('auth-form-login').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const identifier = $('auth-login-username').value.trim();
+                const username = $('auth-login-username').value.trim();
                 const password = $('auth-login-password').value;
                 const submitBtn = $('auth-btn-login-submit');
 
-                if (!identifier || !password) {
-                    this.showAlert('Please enter your username (or e-mail) and password.');
+                if (!username || !password) {
+                    this.showAlert('Please enter your username and password.');
                     return;
                 }
 
                 this.setButtonLoading(submitBtn, true);
                 this.clearAlert();
-                const res = await this.login(identifier, password);
+                const res = await this.login(username, password);
                 this.setButtonLoading(submitBtn, false);
 
                 if (res.success) {
                     $('auth-login-password').value = '';
-                    const name = (res.user && res.user.username) || identifier;
+                    const name = (res.user && res.user.username) || username;
                     finishAuth(res, `Welcome back, ${name}!`);
                 } else {
                     this.showAlert(res.message, 'error');
@@ -590,16 +551,12 @@
             $('auth-form-register').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const username = $('auth-reg-username').value.trim();
-                const email = $('auth-reg-email').value.trim();
                 const password = regPwd.value;
                 const passwordConfirm = regConfirm.value;
                 const submitBtn = $('auth-btn-reg-submit');
 
                 const userErr = this.validateUsername(username);
                 if (userErr) return this.showAlert(userErr);
-                if (email && !EMAIL_RE.test(email)) {
-                    return this.showAlert('Please enter a valid e-mail address or leave the field empty.');
-                }
                 if (password.length < PASSWORD_MIN) {
                     return this.showAlert(`Password must be at least ${PASSWORD_MIN} characters.`);
                 }
@@ -607,7 +564,7 @@
 
                 this.setButtonLoading(submitBtn, true);
                 this.clearAlert();
-                const res = await this.register(username, password, passwordConfirm, email);
+                const res = await this.register(username, password, passwordConfirm);
                 this.setButtonLoading(submitBtn, false);
 
                 if (res.success) {
@@ -618,36 +575,6 @@
                     finishAuth(res, `Account created. Welcome, ${name}!`);
                 } else {
                     this.showAlert(res.message, 'error');
-                }
-            });
-
-            // Account: save e-mail
-            $('auth-form-acc-email').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = $('auth-acc-email').value.trim();
-                if (email && !EMAIL_RE.test(email)) {
-                    return this.showAlert('Please enter a valid e-mail address or leave the field empty.');
-                }
-                const btn = $('auth-btn-acc-email-save');
-                this.setButtonLoading(btn, true);
-                const res = await this.updateAccount({ email });
-                this.setButtonLoading(btn, false);
-                if (res.success) {
-                    this.fillAccountView();
-                    this.showAlert(email ? 'E-mail saved. You can now sign in with it.' : 'E-mail removed.', 'success');
-                } else {
-                    this.showAlert(res.message);
-                }
-            });
-
-            // Account: remove e-mail
-            $('auth-btn-acc-email-remove').addEventListener('click', async () => {
-                const res = await this.updateAccount({ email: '' });
-                if (res.success) {
-                    this.fillAccountView();
-                    this.showAlert('E-mail removed. Sign in with your username.', 'success');
-                } else {
-                    this.showAlert(res.message);
                 }
             });
 
@@ -706,7 +633,6 @@
             containers.forEach(container => {
                 if (this.isAuthenticated()) {
                     const displayName = this.user.username || this.user.name || 'GM';
-                    const email = this.user.email || '';
 
                     container.innerHTML = `
                         <div class="user-chip-dropdown">
@@ -718,7 +644,6 @@
                             <div class="user-dropdown-menu" id="user-dropdown-menu">
                                 <div class="user-dropdown-header">
                                     <div class="user-dropdown-name">${this.escapeHtml(displayName)}</div>
-                                    ${email ? `<div class="user-dropdown-email">${this.escapeHtml(email)}</div>` : ''}
                                     <span class="user-role-tag">Game Master</span>
                                 </div>
                                 <div class="user-dropdown-divider"></div>

@@ -19,11 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastTotalCount = 0;
     const itemsPerPage = 50;
 
-    // Load Magic Items DB for gear resolution
-    fetch('/data/magic_items.json')
-        .then(r => r.json())
-        .then(data => { window.allMagicItemsDB = data; })
-        .catch(e => console.warn('Could not load magic items:', e));
+    // Magic items for gear resolution (only needed when a monster is opened in the editor):
+    // shared PMDBData loader (one cached download per page), after first paint
+    if (window.PMDBData) {
+        PMDBData.whenIdle(() => PMDBData.json('/data/magic_items.json')
+            .then(data => { window.allMagicItemsDB = data; })
+            .catch(e => console.warn('Could not load magic items:', e)));
+    }
 
     // Elements
     const mainList = document.getElementById('main-list');
@@ -667,6 +669,7 @@ document.addEventListener('DOMContentLoaded', () => {
             basic: {
                 'in-name': m.Name || 'Unknown Creature',
                 'in-cr': m.CR || '1',
+                'in-mr': parseInt(m.MR, 10) > 0 ? String(parseInt(m.MR, 10)) : '',
                 'in-xp': m.XP || '400',
                 'in-alignment': 'N',
                 'in-size': 'Medium',
@@ -707,6 +710,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 'in-sr': m.SR || '',
                 'in-special-attacks': m.SpecialAttacks || '',
                 'in-feats': m.Feats || '',
+                'in-feats-baseline': m.Feats || '',
+                'in-combat-options': '',
+                'in-special-attacks-live': '',
                 'in-skills': m.Skills || '',
                 'in-languages': m.Languages || '',
                 'in-sq': m.SQ || '',
@@ -983,20 +989,27 @@ document.addEventListener('DOMContentLoaded', () => {
         state.basic['in-will'] = formatS(m.Will);
 
         // 11. Melee & Ranged
+        // One row per attack; a row after " or " is an alternative full attack (join: 'or', js/state.js)
         function splitAttacks(str) {
             if (!str) return [];
-            return String(str).split(/,(?![^\(\)]*\))|\s+or\s+(?![^\(\)]*\))/g).map(s => s.trim()).filter(s => s);
+            const parts = String(str).split(/(,(?![^\(\)]*\))|\s+or\s+(?![^\(\)]*\)))/g);
+            const out = [];
+            let join = '';
+            parts.forEach((p, i) => {
+                if (i % 2 === 1) { if (p && !/^,/.test(p)) join = 'or'; return; }
+                const text = (p || '').trim();
+                if (!text) return;
+                out.push(join === 'or' && out.length ? { mode: 'raw', rawText: text, join: 'or' } : { mode: 'raw', rawText: text });
+                join = '';
+            });
+            return out;
         }
 
         if (m.Melee && String(m.Melee).trim()) {
-            splitAttacks(m.Melee).forEach(atk => {
-                state.dynamic.melee.push({ mode: 'raw', rawText: atk });
-            });
+            splitAttacks(m.Melee).forEach(atk => state.dynamic.melee.push(atk));
         }
         if (m.Ranged && String(m.Ranged).trim()) {
-            splitAttacks(m.Ranged).forEach(atk => {
-                state.dynamic.ranged.push({ mode: 'raw', rawText: atk });
-            });
+            splitAttacks(m.Ranged).forEach(atk => state.dynamic.ranged.push(atk));
         }
 
         // 12. Special Abilities
@@ -1102,7 +1115,9 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         let babMult = typeBabMap[typeValStr] || 0.75;
         let calculatedBab = Math.max(1, Math.floor(hdAmount * babMult));
-        state.basic['in-bab'] = m.BaseAtk || m.BaseAttack || calculatedBab.toString();
+        // #in-bab is a number input: "+7" would be rejected there and read as 0, so store a plain integer.
+        const writtenBab = parseInt(String(m.BaseAtk || m.BaseAttack || '').replace(/\s+/g, ''), 10);
+        state.basic['in-bab'] = Number.isFinite(writtenBab) ? String(writtenBab) : calculatedBab.toString();
 
         // 15. Skills
         if (m.Skills) {
@@ -2677,6 +2692,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const name = m.Name || b['in-name'] || 'Unnamed Creature';
         const cr = m.CR || b['in-cr'] || '1';
+        const mr = m.MR || b['in-mr'] || '';
         const xp = m.XP || b['in-xp'] || '';
         const align = b['in-alignment'] || m.Alignment || 'N';
         const size = b['in-size'] || m.Size || 'Medium';
@@ -2729,6 +2745,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const speed = m.Speed || b['in-speed'] || '30 ft.';
         const melee = m.Melee || (Array.isArray(d.melee) ? d.melee.map(a => a.rawText || '').filter(Boolean).join(', ') : '');
         const ranged = m.Ranged || (Array.isArray(d.ranged) ? d.ranged.map(a => a.rawText || '').filter(Boolean).join(', ') : '');
+        // "Power Attack: greatclub +12/+7 (2d8+16)" lines saved with the creature (server CombatOptions)
+        const combatOptions = String(m.CombatOptions || '').split(/;\s*(?=(?:Power Attack|Combat Expertise|Deadly Aim)\b)/).filter(Boolean);
         const space = b['in-space'] || m.Space || '5 ft.';
         const reach = b['in-reach'] || m.Reach || '5 ft.';
         const specialAttacks = m.SpecialAttacks || b['in-special-attacks'] || '';
@@ -2814,6 +2832,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="pf-cr-box">
                         <div class="pf-cr-label">CR</div>
                         <div class="pf-cr-value">${cr}</div>
+                        ${parseInt(mr, 10) > 0 ? `<div class="pf-mr-value">/MR ${escText(String(mr))}</div>` : ''}
                     </div>
                 </div>
                 ${xp ? `<div class="pf-property-line pf-xp-row"><span class="pf-label">XP</span> <span>${xp}</span></div>` : ''}
@@ -2841,6 +2860,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="pf-property-line"><span class="pf-label">Speed</span> <span>${speed}</span></div>
                 ${melee ? `<div class="pf-property-line"><span class="pf-label">Melee</span> <span>${melee}</span></div>` : ''}
                 ${ranged ? `<div class="pf-property-line"><span class="pf-label">Ranged</span> <span>${ranged}</span></div>` : ''}
+                ${combatOptions.map(line => { const i = line.indexOf(':'); return `<div class="pf-property-line pf-option-line"><span class="pf-label">${escText(line.slice(0, i))}</span> <span>${escText(line.slice(i + 1).trim())}</span></div>`; }).join('')}
                 <div class="pf-property-line"><span class="pf-label">Space</span> <span>${space}</span>; <span class="pf-label">Reach</span> <span>${reach}</span></div>
                 ${specialAttacks ? `<div class="pf-property-line"><span class="pf-label">Special Attacks</span> <span>${specialAttacks}</span></div>` : ''}
                 ${slas ? `<div class="pf-property-line" style="margin-top: 4px;"><span class="pf-label">Spell-Like Abilities</span><div style="white-space: pre-wrap; font-size: 0.95em; margin-top: 2px;">${slas}</div></div>` : ''}
@@ -2868,7 +2888,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="pf-stat-col"><div class="pf-label">CHA</div><div class="pf-stat-val">${cha}</div><div class="pf-stat-mod">${formatStatMod(cha)}</div></div>
                 </div>
                 <div class="pf-property-line"><span class="pf-label">Base Atk</span> <span>${bab}</span>; <span class="pf-label">CMB</span> <span>${cmb}</span>; <span class="pf-label">CMD</span> <span>${cmd}</span></div>
-                ${feats ? `<div class="pf-property-line"><span class="pf-label">Feats</span> <span>${feats}</span></div>` : ''}
+                ${feats ? `<div class="pf-property-line"><span class="pf-label">Feats</span> <span>${window.PMDBLib ? window.PMDBLib.featsHtml(feats) : feats}</span></div>` : ''}
                 ${(skills || racialMods) ? `<div class="pf-property-line">${skills ? `<span class="pf-label">Skills</span> <span>${skills}</span>` : ''}${racialMods ? `${skills ? '; ' : ''}<span class="pf-label">Racial Modifiers</span> ${escText(racialMods)}` : ''}</div>` : ''}
                 ${languages ? `<div class="pf-property-line"><span class="pf-label">Languages</span> <span>${languages}</span></div>` : ''}
                 ${sq ? `<div class="pf-property-line"><span class="pf-label">SQ</span> <span>${sq}</span></div>` : ''}

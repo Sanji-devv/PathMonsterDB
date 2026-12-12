@@ -52,9 +52,9 @@ class AppServer(socketserver.ThreadingTCPServer):
 
 
 class DualStackServer(AppServer):
-    """Listens on IPv6 and IPv4 at once. Browsers resolve "localhost" to ::1
-    first; with an IPv4-only server every new connection on Windows waited
-    ~2 s for the IPv6 attempt to be refused before falling back."""
+    # Listens on IPv6 and IPv4 at once. Browsers resolve "localhost" to ::1
+    # first; with an IPv4-only server every new connection on Windows waited
+    # ~2 s for the IPv6 attempt to be refused before falling back.
     address_family = socket.AF_INET6
 
     def server_bind(self):

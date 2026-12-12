@@ -149,6 +149,7 @@ window.buildEditorStateFromMonster = function(m) {
         basic: {
             'in-name': m.Name || m.name || 'Unknown Creature',
             'in-cr': m.CR || m.cr || '1',
+            'in-mr': parseInt(m.MR, 10) > 0 ? String(parseInt(m.MR, 10)) : '',
             'in-xp': m.XP || m.xp || '400',
             'in-alignment': 'N',
             'in-size': 'Medium',
@@ -189,6 +190,10 @@ window.buildEditorStateFromMonster = function(m) {
             'in-sr': m.SR || m.sr || '',
             'in-special-attacks': m.SpecialAttacks || m.special_attacks || '',
             'in-feats': m.Feats || m.feats || '',
+            // printed numbers of this stat block already count these feats (js/mechanics.js)
+            'in-feats-baseline': m.Feats || m.feats || '',
+            'in-combat-options': '',
+            'in-special-attacks-live': '',
             'in-skills': m.Skills || m.skills || '',
             'in-languages': m.Languages || m.languages || '',
             'in-sq': m.SQ || m.sq || '',
@@ -463,20 +468,28 @@ window.buildEditorStateFromMonster = function(m) {
     state.basic['in-will'] = formatS(m.Will || m.will);
 
     // 11. Melee & Ranged
+    // One row per attack; a row that follows " or " is an alternative full attack
+    // (join: 'or'), so "greatclub ... or 2 slams ..." keeps its meaning in the preview.
     function splitAttacks(str) {
         if (!str) return [];
-        return String(str).split(/,(?![^\(\)]*\))|\s+or\s+(?![^\(\)]*\))/g).map(s => s.trim()).filter(s => s);
+        const parts = String(str).split(/(,(?![^\(\)]*\))|\s+or\s+(?![^\(\)]*\)))/g);
+        const out = [];
+        let join = '';
+        parts.forEach((p, i) => {
+            if (i % 2 === 1) { if (p && !/^,/.test(p)) join = 'or'; return; }
+            const text = (p || '').trim();
+            if (!text) return;
+            out.push(join === 'or' && out.length ? { mode: 'raw', rawText: text, join: 'or' } : { mode: 'raw', rawText: text });
+            join = '';
+        });
+        return out;
     }
 
     if ((m.Melee || m.melee) && String(m.Melee || m.melee).trim()) {
-        splitAttacks(m.Melee || m.melee).forEach(atk => {
-            state.dynamic.melee.push({ mode: 'raw', rawText: atk });
-        });
+        splitAttacks(m.Melee || m.melee).forEach(atk => state.dynamic.melee.push(atk));
     }
     if ((m.Ranged || m.ranged) && String(m.Ranged || m.ranged).trim()) {
-        splitAttacks(m.Ranged || m.ranged).forEach(atk => {
-            state.dynamic.ranged.push({ mode: 'raw', rawText: atk });
-        });
+        splitAttacks(m.Ranged || m.ranged).forEach(atk => state.dynamic.ranged.push(atk));
     }
 
     // 12. Special Abilities
@@ -582,7 +595,9 @@ window.buildEditorStateFromMonster = function(m) {
     };
     let babMult = typeBabMap[typeValStr] || 0.75;
     let calculatedBab = Math.max(1, Math.floor(hdAmount * babMult));
-    state.basic['in-bab'] = m.BaseAtk || m.BaseAttack || calculatedBab.toString();
+    // #in-bab is a number input: "+7" would be rejected there and read as 0, so store a plain integer.
+    const writtenBab = parseInt(String(m.BaseAtk || m.BaseAttack || '').replace(/\s+/g, ''), 10);
+    state.basic['in-bab'] = Number.isFinite(writtenBab) ? String(writtenBab) : calculatedBab.toString();
 
     // 15. Skills
     if (m.Skills || m.skills) {
@@ -814,5 +829,332 @@ window.applyMonsterExtras = function (state, m) {
             b['in-spells-notes'] = String(m.Spells);
         }
     }
+    // Numbers typed in this stat block's text were written for these stats (js/mechanics.js,
+    // server/stat_shift.py baseline_from): HD, size, BAB, ability scores, armor and shield at import.
+    const numOf = v => { const x = String(v == null ? '' : v).trim().match(/^[+-]?\d+/); return x ? parseInt(x[0], 10) : null; };
+    const baseStats = { hd: numOf(b['in-hd-amount']) || 0, size: String(b['in-size'] || 'Medium'), bab: numOf(b['in-bab']) };
+    ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(s => { baseStats[s] = numOf(b['in-' + s]); });
+    baseStats.armor = String(b['in-armor-name'] || '');     // armor check penalty at import
+    baseStats.shield = String(b['in-shield-name'] || '');
+    b['in-stats-baseline'] = JSON.stringify(baseStats);
     return state;
 };
+
+// ======================================================================================
+// Library links (window.PMDBLib): spells, feats, special abilities, class powers; used by both pages
+// ======================================================================================
+// Library links for stat blocks: spell-like abilities -> data/spells.json,
+// feats -> data/feats.json, ability names -> the special ability libraries.
+// The name rules mirror .scrape/library_links.py (the clean stage of the
+// bestiary scraper), so a name the data clean-up links is linked here too.
+// Lookups are strict: a name either resolves through these rules or is
+// reported as having no library entry; there is no substring guessing.
+window.PMDBLib = window.PMDBLib || (function () {
+    'use strict';
+
+    // ---------------- keys ----------------
+    function featKey(name) {
+        return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function abilityKey(name) {
+        let n = String(name || '').toLowerCase().replace(/['’]/g, '');
+        n = n.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ');
+        n = n.replace(/^[^a-z0-9]+/, '');
+        n = n.replace(/\s[+-]?\d[\s\S]*$/, '');
+        n = n.replace(/[^a-z0-9]+/g, ' ');
+        return n.replace(/\s+/g, ' ').trim();
+    }
+
+    function splitTop(text, seps) {
+        seps = seps || ',;';
+        const out = [];
+        let depth = 0, cur = '';
+        for (const ch of String(text || '')) {
+            if (ch === '(' || ch === '[') depth++;
+            else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+            if (seps.includes(ch) && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+        }
+        out.push(cur);
+        return out.map(s => s.trim());
+    }
+
+    function escapeHtml(t) {
+        return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // ---------------- data ----------------
+    const extra = { classFeatures: null, spellSaves: null, powers: null };
+    let spellIndex = null, spellIndexSrc = null;
+    let featIndex = null, featIndexSrc = null;
+
+    function load(onReady) {
+        if (!window.PMDBData) return;
+        PMDBData.json('/data/spell_saves.json').then(d => { extra.spellSaves = d || {}; if (onReady) onReady(); })
+            .catch(e => console.warn('Could not load spell_saves.json:', e));
+        PMDBData.json('/data/class_features.json').then(d => { extra.classFeatures = d || {}; })
+            .catch(e => console.warn('Could not load class_features.json:', e));
+        // class powers used as spell-like abilities (touch of evil, acid dart ...), .scrape/library_links.py library stage
+        PMDBData.json('/data/powers.json').then(d => {
+            extra.powers = Object.values((d && d.powers) || {}).map(p => ({
+                name: p.name + (p.kind ? ` (${p.kind})` : ''),
+                description: p.description + (p.source ? `\n\nSource: ${p.source}` : '')
+            }));
+        }).catch(e => console.warn('Could not load powers.json:', e));
+    }
+
+    function spells() {
+        const db = window.allSpellsDB || [];
+        if (spellIndexSrc !== db || !spellIndex) {
+            spellIndex = new Map();
+            db.forEach(s => { if (s && s.name && !spellIndex.has(s.name.toLowerCase())) spellIndex.set(s.name.toLowerCase(), s); });
+            spellIndexSrc = db;
+        }
+        return spellIndex;
+    }
+
+    function feats() {
+        const db = window.allFeatsDB || [];
+        if (featIndexSrc !== db || !featIndex) {
+            featIndex = new Map();
+            db.forEach(f => { if (f && f.name && !featIndex.has(featKey(f.name))) featIndex.set(featKey(f.name), f); });
+            featIndexSrc = db;
+        }
+        return featIndex;
+    }
+
+    // ---------------- feats ----------------
+    const LINK_ALIASES = { heavyarmorproficiency: 'Armor Proficiency, Heavy' };
+    const TYPOS = { 'lighting reflexes': 'Lightning Reflexes', 'imp critical': 'Improved Critical',
+        'imp initiative': 'Improved Initiative', 'imp. critical': 'Improved Critical', 'imp. initiative': 'Improved Initiative' };
+    const MARK_TITLES = {
+        B: 'Bonus feat', M: 'Mythic feat', MF: 'Mythic feat', BM: 'Bonus mythic feat', MB: 'Bonus mythic feat', BMF: 'Bonus mythic feat'
+    };
+
+    function findFeat(name) {
+        const idx = feats();
+        const k = featKey(name);
+        if (idx.has(k)) return idx.get(k);
+        if (LINK_ALIASES[k]) return idx.get(featKey(LINK_ALIASES[k])) || null;
+        const m = k.match(/^(light|medium|heavy)armorproficiency$/);
+        if (m) return idx.get(featKey('Armor Proficiency, ' + m[1])) || null;
+        return null;
+    }
+
+    // "Weapon Finesse B", "Improved Critical (bite) M*", "Weapon FocusM (pincer)", "ToughnessB"
+    // -> { name, param, mark, star, feat }
+    function parseFeatToken(raw) {
+        let tok = String(raw || '').trim().replace(/^[\s:;.]+|[\s:;.]+$/g, '');
+        let star = '', mark = '';
+        let m = tok.match(/\s*(\*+)\s*$/);
+        if (m) { star = m[1]; tok = tok.slice(0, m.index).trim(); }
+        m = tok.match(/^([\s\S]*?[a-z0-9)\]])\s*(BMF|MF|BM|MB|B|M)$/);
+        if (m) {
+            tok = m[1].trim(); mark = m[2];
+            const m2 = tok.match(/\s*(\*+)\s*$/);
+            if (m2) { star = star || m2[1]; tok = tok.slice(0, m2.index).trim(); }
+        }
+        m = tok.match(/^([^([]+?)\s*([([][\s\S]*[)\]])?\s*$/);
+        let name = m ? m[1].trim() : tok;
+        const param = m && m[2] ? m[2].trim() : '';
+        if (!mark && !findFeat(name)) {
+            m = name.match(/^([\s\S]*?[a-z])\s*(BMF|MF|BM|MB|B|M)$/);
+            if (m && findFeat(m[1])) { name = m[1].trim(); mark = m[2]; }
+        }
+        const typo = TYPOS[name.toLowerCase()];
+        if (typo) name = typo;
+        return { name, param, mark, star, feat: findFeat(name) };
+    }
+
+    // Feat line as HTML: names stay as written, B/M markers become superscripts.
+    function featsHtml(text) {
+        return splitTop(text, ',').filter(Boolean).map(tok => {
+            const t = parseFeatToken(tok);
+            return escapeHtml(t.name + (t.param ? ' ' + t.param : '')) + markHtml(t);
+        }).join(', ');
+    }
+
+    function markHtml(t) {
+        const parts = [];
+        if (t.mark) parts.push(`<sup class="pf-feat-mark" title="${MARK_TITLES[t.mark] || ''}">${t.mark}</sup>`);
+        if (t.star) parts.push(`<sup class="pf-feat-mark">${escapeHtml(t.star)}</sup>`);
+        return parts.join('');
+    }
+
+    // ---------------- spells ----------------
+    const METAMAGIC = ['quickened', 'empowered', 'maximized', 'extended', 'heightened', 'still', 'silent', 'widened',
+        'enlarged', 'persistent', 'reach', 'selective', 'intensified', 'dazing', 'bouncing'];
+    const GRADES = ['greater', 'lesser', 'mass', 'communal', 'major', 'minor', 'improved', 'supreme'];
+    const SLA_LIST_ORDER = ['sorcerer/wizard', 'cleric/oracle', 'druid', 'bard'];
+
+    function spellCandidates(name) {
+        const raw = String(name || '').replace(/\s+/g, ' ').trim().replace(/^[\s,;.*]+|[\s,;.*]+$/g, '');
+        const m = raw.match(/^([\s\S]*?[a-z])(?:M|F|MF|DF|FM)$/) || raw.match(/^([\s\S]+?)\s+(?:M|F|MF|DF|FM|m|f|mf|df)$/);
+        let n = raw.toLowerCase();
+        const out = [n];
+        if (m) { n = m[1].trim().toLowerCase(); out.push(n); }
+        for (const meta of METAMAGIC) {
+            if (n.startsWith(meta + ' ')) { n = n.slice(meta.length + 1); out.push(n); break; }
+        }
+        const g = GRADES.join('|');
+        let mm = n.match(new RegExp('^(' + g + ')\\s+(.+)$'));
+        if (mm) out.push(`${mm[2]}, ${mm[1]}`);
+        mm = n.match(new RegExp('^(.+?),?\\s+(' + g + ')$'));
+        if (mm) out.push(`${mm[1]}, ${mm[2]}`);
+        return [...new Set(out)];
+    }
+
+    function findSpell(name) {
+        const idx = spells();
+        for (const c of spellCandidates(name)) if (idx.has(c)) return idx.get(c);
+        return null;
+    }
+
+    function slaLevel(spell) {
+        const levels = {};
+        String((spell && spell.spell_level) || '').split(',').forEach(part => {
+            const m = part.match(/^\s*(.+?)\s+(\d)\s*$/);
+            if (m && !(m[1].trim().toLowerCase() in levels)) levels[m[1].trim().toLowerCase()] = parseInt(m[2], 10);
+        });
+        for (const cls of SLA_LIST_ORDER) if (cls in levels) return levels[cls];
+        const vals = Object.values(levels);
+        return vals.length ? Math.min(...vals) : null;
+    }
+
+    // true: the official stat blocks give this spell a save DC; false: they never do; null: unknown.
+    function spellSave(spell) {
+        if (!spell || !extra.spellSaves) return null;
+        const v = extra.spellSaves[spell.name.toLowerCase()];
+        return v === true ? true : (v === false ? false : null);
+    }
+
+    // "dimension door, charm monster (DC 17), greater teleport (self plus 50 lbs. of objects only)"
+    function slaEntries(text) {
+        return splitTop(text, ',').filter(Boolean).map(tok => {
+            const m = tok.match(/^([^([]+?)\s*((?:\([\s\S]*\)|\[[\s\S]*\])\s*)?$/);
+            const name = m ? m[1].trim() : tok.trim();
+            const note = m && m[2] ? m[2].trim() : '';
+            return { text: tok, name, note, spell: findSpell(name) };
+        });
+    }
+
+    // The creature's own DC offset (DC - 10 - spell level), read from the DCs its SLAs already list.
+    function slaDcOffset(lines) {
+        const counts = new Map();
+        lines.forEach(line => slaEntries(line).forEach(e => {
+            const m = e.note.match(/\bDC\s*(\d+)/i);
+            const lvl = e.spell ? slaLevel(e.spell) : null;
+            if (m && lvl !== null) {
+                const off = parseInt(m[1], 10) - 10 - lvl;
+                counts.set(off, (counts.get(off) || 0) + 1);
+            }
+        }));
+        let best = null, bestN = 0;
+        counts.forEach((n, off) => { if (n > bestN) { best = off; bestN = n; } });
+        return best;
+    }
+
+    // ---------------- abilities ----------------
+    const ABILITY_ALIASES = [
+        [/^vulnerable to (.+)$/, 'vulnerability to $1'],
+        [/^vulnerability to (.+)$/, 'vulnerable to $1'],
+        [/^channel (?:positive|negative) energy$/, 'channel energy'],
+        [/^dr$/, 'damage reduction'],
+        [/^sr$/, 'spell resistance'],
+        [/^\d* ?on attack rolls against .+$/, 'hatred'],
+        [/^(.+) effects$/, '$1'],
+        [/^(.+)ies$/, '$1y'],
+        [/^(.+[^s])s$/, '$1'],
+    ];
+
+    function abilityCandidates(name) {
+        const key = abilityKey(name);
+        const out = key ? [key] : [];
+        ABILITY_ALIASES.forEach(([re, rep]) => { if (key && re.test(key)) out.push(key.replace(re, rep)); });
+        return [...new Set(out.filter(Boolean))];
+    }
+
+    // The creature's own Special Abilities (editor rows), name -> description HTML.
+    function ownAbilities() {
+        const out = new Map();
+        document.querySelectorAll('.sa-item').forEach(item => {
+            const n = item.querySelector('.sa-name');
+            const d = item.querySelector('.sa-desc');
+            const name = n ? (n.value || n.textContent || '') : '';
+            const desc = d ? (d.innerHTML || d.value || '').trim() : '';
+            if (name && desc) abilityCandidates(name).forEach(k => { if (!out.has(k)) out.set(k, { name, html: desc }); });
+        });
+        return out;
+    }
+
+    function abilityLists() {
+        const lists = [
+            ['Special ability', window.allSpecialAbilitiesDB], ['Aura', window.allAurasDB],
+            ['Immunity', window.allImmunitiesDB], ['Resistance', window.allResistancesDB],
+            ['Weakness', window.allWeaknessesDB],
+        ];
+        const cf = extra.classFeatures;
+        if (cf && typeof cf === 'object') {
+            lists.push(['Class feature', Object.keys(cf).map(k => ({ name: k, description: cf[k] }))]);
+        }
+        if (extra.powers) lists.push(['Class power', extra.powers]);
+        lists.push(['Feat', window.allFeatsDB]);
+        return lists;
+    }
+
+    // Strict lookup: { name, html, kind } or null. The creature's own text wins.
+    function findAbility(name) {
+        const cands = abilityCandidates(name);
+        if (!cands.length) return null;
+        const own = ownAbilities();
+        for (const c of cands) if (own.has(c)) return { name: own.get(c).name, html: own.get(c).html, kind: 'This creature' };
+        for (const [kind, list] of abilityLists()) {
+            if (!Array.isArray(list)) continue;
+            for (const c of cands) {
+                const hit = list.find(x => x && x.name && (abilityKey(x.name) === c || abilityKey(x.name) === 'aura of ' + c));
+                const desc = hit && (hit.description || hit.desc || hit.short_description);
+                if (desc) {
+                    return { name: hit.name, kind, html: escapeHtml(desc).replace(/\n/g, '<br>') };
+                }
+            }
+        }
+        return null;
+    }
+
+    // ---------------- spell modal (delegated click) ----------------
+    function spellModalHtml(spell, dcInfo) {
+        const rows = [];
+        if (spell.school) rows.push(`<strong>School:</strong> ${escapeHtml(spell.school)}`);
+        if (spell.spell_level) rows.push(`<strong>Level:</strong> ${escapeHtml(spell.spell_level)}`);
+        const lvl = slaLevel(spell);
+        if (lvl !== null) rows.push(`<strong>Spell-like ability level:</strong> ${lvl}`);
+        if (dcInfo) rows.push(`<strong>Save DC:</strong> ${escapeHtml(dcInfo)}`);
+        const desc = spell.description || spell.short_description || '';
+        return rows.join('<br>') + (desc ? `<br><br>${escapeHtml(desc).replace(/\n/g, '<br>')}` : '');
+    }
+
+    document.addEventListener('click', ev => {
+        const a = ev.target.closest && ev.target.closest('[data-pm-spell]');
+        if (!a || !window.showInfoModal) return;
+        ev.preventDefault();
+        const spell = findSpell(a.getAttribute('data-pm-spell'));
+        if (spell) window.showInfoModal(spell.name, spellModalHtml(spell, a.getAttribute('data-pm-dc') || ''), 'Spell');
+    });
+
+    // abilities and class powers in text (spell-like abilities that are not spells): info modal
+    document.addEventListener('click', ev => {
+        const a = ev.target.closest && ev.target.closest('[data-pm-ability]');
+        if (!a || !window.showInfoModal) return;
+        ev.preventDefault();
+        const hit = findAbility(a.getAttribute('data-pm-ability'));
+        if (hit) window.showInfoModal(hit.name, hit.html, hit.kind);
+    });
+
+    return {
+        featKey, abilityKey, splitTop, escapeHtml, load,
+        findFeat, parseFeatToken, featsHtml, markHtml,
+        spellCandidates, findSpell, slaLevel, spellSave, slaEntries, slaDcOffset,
+        abilityCandidates, findAbility,
+    };
+})();
